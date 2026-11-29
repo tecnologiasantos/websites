@@ -88,6 +88,7 @@ Responde SOLO en Español.`,
 .sb-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f7f9fc}
 .sb-msg{max-width:84%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.55;word-break:break-word}
 .sb-msg.bot{background:#fff;border:1px solid #e2e8f0;color:#1a202c;align-self:flex-start;border-bottom-left-radius:4px}
+.sb-msg.bot a{color:#1a56db;text-decoration:underline;overflow-wrap:anywhere}
 .sb-msg.bot ul{margin:6px 0 2px 16px;padding:0;display:flex;flex-direction:column;gap:3px}
 .sb-msg.user{background:#1a56db;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .sb-msg.typing{color:#4a5568;letter-spacing:3px}
@@ -163,11 +164,18 @@ Responde SOLO en Español.`,
 
   function renderMarkdown(text) {
     let s = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // Links: protect URLs before emphasis rules (so "_" in file names is kept) and make them clickable
+    const links = [];
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]*[^\s<.,;:!?)\]*'"]/g, (m, label, href) => {
+        links.push({ href: href || m, label: label || m });
+        return '\u0000' + (links.length - 1) + '\u0000';
+    });
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/__(.+?)__/g, '<strong>$1</strong>');
     s = s.replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/(^|\s)_(.+?)_(?=\s|$)/g, '$1<em>$2</em>');
     s = s.replace(/^#{1,6}\s+(.+)$/gm, '<strong>$1</strong>');
     s = s.replace(/(?:^|\n)[•\-]\s+(.+)/g, (_, item) => `<li>${item}</li>`);
     if (s.includes('<li>')) s = s.replace(/(<li>[\s\S]*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<a href="${links[i].href.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${links[i].label}</a>`);
     return s.replace(/\n/g, '<br>');
   }
 

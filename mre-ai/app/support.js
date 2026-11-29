@@ -121,6 +121,7 @@
 .hp-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f7f9fc}
 .hp-msg{max-width:86%;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-word}
 .hp-msg.bot{background:#fff;border:1px solid #e2e8f0;color:#1a202c;align-self:flex-start;border-bottom-left-radius:4px}
+.hp-msg.bot a{color:#1a56db;text-decoration:underline;overflow-wrap:anywhere}
 .hp-msg.bot ul{margin:6px 0 2px 16px;padding:0}
 .hp-msg.user{background:#1a56db;color:#fff;align-self:flex-end;border-bottom-right-radius:4px;white-space:pre-wrap}
 .hp-msg.info{align-self:stretch;max-width:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;white-space:pre-line}
@@ -154,17 +155,24 @@
 
   function renderMarkdown(text) {
     let s = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // Links: protect URLs before emphasis rules (so "_" in file names is kept) and make them clickable
+    const links = [];
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]*[^\s<.,;:!?)\]*'"]/g, (m, label, href) => {
+        links.push({ href: href || m, label: label || m });
+        return '\u0000' + (links.length - 1) + '\u0000';
+    });
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[\s(])\*(?!\s)(.+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
     s = s.replace(/^#{1,6}\s+(.+)$/gm, '<strong>$1</strong>');
     s = s.replace(/(?:^|\n)[•\-]\s+(.+)/g, (_, item) => `<li>${item}</li>`);
     if (s.includes('<li>')) s = s.replace(/(<li>[\s\S]*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<a href="${links[i].href.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${links[i].label}</a>`);
     return s.replace(/\n/g, '<br>');
   }
   function addMsg(kind, text) {
     const d = document.createElement('div');
     d.className = 'hp-msg ' + kind;
-    if (kind === 'bot') d.innerHTML = renderMarkdown(text); // escaped above; only <strong>, <em>, <ul>, <li>, <br> are added
+    if (kind === 'bot') d.innerHTML = renderMarkdown(text); // escaped above; only <strong>, <em>, <ul>, <li>, <br> and <a> (http/https) are added
     else d.textContent = text;
     els.msgs.appendChild(d);
     els.msgs.scrollTop = els.msgs.scrollHeight;

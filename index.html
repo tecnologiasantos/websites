@@ -588,6 +588,7 @@
         .chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
         .chat-msg{max-width:84%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.55;word-break:break-word;}
         .chat-msg.bot{background:var(--white);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;}
+        .chat-msg.bot a{color:#1a56db;text-decoration:underline;overflow-wrap:anywhere;}
         .chat-msg.bot ul{margin:6px 0 2px 16px;padding:0;display:flex;flex-direction:column;gap:3px;}
         .chat-msg.bot li{font-size:14px;line-height:1.5;}
         .chat-msg.user{background:var(--blue);color:white;align-self:flex-end;border-bottom-right-radius:4px;}
@@ -1254,7 +1255,7 @@
                 <span data-i18n="mt_more_lead">Want more details?</span>
                 <a id="mt-video-link" href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_invite_EN.mp4" target="_blank" rel="noopener" style="color:#1a56db;font-weight:600;text-decoration:none;white-space:nowrap;"><i class="fa-solid fa-circle-play"></i> <span data-i18n="mt_more_video">Watch the video</span></a>
                 <span aria-hidden="true">&middot;</span>
-                <a id="mt-manual-link" href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_User_Manual_EN.pdf" target="_blank" rel="noopener" style="color:#1a56db;font-weight:600;text-decoration:none;white-space:nowrap;"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="mt_more_manual">Read the user manual (PDF)</span></a>
+                <a id="mt-manual-link" href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_User_Manual_EN.pdf?v=2.1" target="_blank" rel="noopener" style="color:#1a56db;font-weight:600;text-decoration:none;white-space:nowrap;"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="mt_more_manual">Read the user manual (PDF)</span></a>
             </p>
         </div>
 
@@ -2229,7 +2230,7 @@ const i18n = {
         mt_chip_starter: 'Starter · Solo UPC', mt_chip_growth: 'Growth · UPC + JRC', mt_chip_ent: 'Enterprise · IA Completa + Insight',
         mt_cta: 'Abrir Plataforma MiraTech',
         mt_trial_cta: 'Prueba MRE·AI gratis en tu propia vacante →',
-        mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_more_manual: 'Lee el manual del usuario (PDF)',
+        mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_more_manual: 'Lee el manual de uso para empresas (PDF)',
         mt_demo_badge: 'Demo Gratuito Disponible',
         mt_demo_free: '3 evaluaciones · Sin tarjeta',
         mt_demo_title: 'Pruébalo gratis — sin cuenta',
@@ -2346,9 +2347,9 @@ let currentLang = 'en';
 
 const MRE_AI_MEDIA_BASE = 'https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/';
 const MRE_AI_MEDIA = {
-    en: { video: MRE_AI_MEDIA_BASE + 'english/MRE-AI_invite_EN.mp4',      manual: MRE_AI_MEDIA_BASE + 'english/MRE-AI_User_Manual_EN.pdf' },
-    pt: { video: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_convite_PT.mp4',  manual: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_User_Manual_PT.pdf' },
-    es: { video: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_invitacion_ES.mp4',  manual: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_User_Manual_ES.pdf' }
+    en: { video: MRE_AI_MEDIA_BASE + 'english/MRE-AI_invite_EN.mp4',      manual: MRE_AI_MEDIA_BASE + 'english/MRE-AI_User_Manual_EN.pdf?v=2.1' },
+    pt: { video: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_convite_PT.mp4',  manual: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_User_Manual_PT.pdf?v=2.1' },
+    es: { video: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_invitacion_ES.mp4',  manual: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_User_Manual_ES.pdf?v=2.1' }
 };
 
 function toggleLangMenu() {
@@ -2763,17 +2764,24 @@ function renderMarkdown(text) {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    // Links: protect URLs before emphasis rules (so "_" in file names is kept) and make them clickable
+    const links = [];
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]*[^\s<.,;:!?)\]*'"]/g, (m, label, href) => {
+        links.push({ href: href || m, label: label || m });
+        return '\u0000' + (links.length - 1) + '\u0000';
+    });
     // Bold **text** and __text__
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/__(.+?)__/g, '<strong>$1</strong>');
     // Italic *text* and _text_
     s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    s = s.replace(/_(.+?)_/g, '<em>$1</em>');
+    s = s.replace(/(^|\s)_(.+?)_(?=\s|$)/g, '$1<em>$2</em>');
     // Bullet list items (- item or • item)
     s = s.replace(/(?:^|\n)[•\-]\s+(.+)/g, (_, item) => `<li>${item}</li>`);
     if (s.includes('<li>')) s = s.replace(/(<li>[\s\S]*?<\/li>)+/g, m => `<ul>${m}</ul>`);
     // Line breaks
     s = s.replace(/\n/g, '<br>');
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<a href="${links[i].href.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${links[i].label}</a>`);
     return s;
 }
 

@@ -105,7 +105,7 @@ const T = {
     b_opening: 'Opening secure checkout…',
     b_members: 'Only the account holder or an administrator can buy or change the plan.',
     over_paid_title: 'You have used this month’s comparisons', over_paid_text: 'They refill on the date shown above. To continue now, an account holder or administrator can buy a pack below.',
-    over_title: 'You have used your trial', over_text: 'Thank you for trying MRE·AI. Write to support@tecnologiasantos.com to set up the MIRA pilot or a plan for your team.',
+    over_title: 'You have used your trial', over_text: 'Thank you for trying MRE·AI. To continue, the account holder or an administrator can choose a plan in Plan and billing. Questions: support@tecnologiasantos.com.',
     need_job: 'Paste the job description (at least 50 characters).', need_cv: 'Add at least one readable CV.',
     err: {
       already_subscribed: 'Your organization already has a plan. Use "Manage subscription" to change it.', billing_unavailable: 'Payments are not available yet. Please try again later.', billing_error: 'The payment provider returned an error. Please try again.', no_subscription: 'Your organization has no subscription yet.', invalid_plan: 'Unknown plan.',
@@ -222,7 +222,7 @@ const T = {
     b_opening: 'Abrindo o pagamento seguro…',
     b_members: 'Só o titular ou um administrador pode contratar ou alterar o plano.',
     over_paid_title: 'Você usou as comparações do mês', over_paid_text: 'Elas renovam na data indicada acima. Para continuar agora, o titular ou um administrador pode comprar um pacote abaixo.',
-    over_title: 'Você usou seu teste', over_text: 'Obrigado por experimentar o MRE·AI. Escreva para support@tecnologiasantos.com para preparar o piloto MIRA ou um plano para sua equipe.',
+    over_title: 'Você usou seu teste', over_text: 'Obrigado por experimentar o MRE·AI. Para continuar, o titular ou um administrador pode contratar um plano em Plano e cobrança. Dúvidas: support@tecnologiasantos.com.',
     need_job: 'Cole a descrição da vaga (pelo menos 50 caracteres).', need_cv: 'Adicione pelo menos um currículo legível.',
     err: {
       already_subscribed: 'Sua organização já tem um plano. Use "Gerenciar assinatura" para mudar.', billing_unavailable: 'Os pagamentos ainda não estão disponíveis. Tente mais tarde.', billing_error: 'O provedor de pagamento retornou um erro. Tente de novo.', no_subscription: 'Sua organização ainda não tem assinatura.', invalid_plan: 'Plano desconhecido.',
@@ -339,7 +339,7 @@ const T = {
     b_opening: 'Abriendo el pago seguro…',
     b_members: 'Solo el titular o un administrador puede contratar o cambiar el plan.',
     over_paid_title: 'Usaste las comparaciones del mes', over_paid_text: 'Se renuevan en la fecha indicada arriba. Para seguir ahora, el titular o un administrador puede comprar un paquete abajo.',
-    over_title: 'Usaste tu prueba', over_text: 'Gracias por probar MRE·AI. Escribe a support@tecnologiasantos.com para preparar el piloto MIRA o un plan para tu equipo.',
+    over_title: 'Usaste tu prueba', over_text: 'Gracias por probar MRE·AI. Para seguir, el titular o un administrador puede contratar un plan en Plan y facturación. Dudas: support@tecnologiasantos.com.',
     need_job: 'Pega la descripción de la vacante (al menos 50 caracteres).', need_cv: 'Agrega al menos un CV legible.',
     err: {
       already_subscribed: 'Tu organización ya tiene un plan. Usa "Gestionar suscripción" para cambiarlo.', billing_unavailable: 'Los pagos aún no están disponibles. Inténtalo más tarde.', billing_error: 'El proveedor de pago devolvió un error. Inténtalo de nuevo.', no_subscription: 'Tu organización aún no tiene suscripción.', invalid_plan: 'Plan desconocido.',

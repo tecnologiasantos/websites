@@ -696,6 +696,9 @@
         .mt-demo-internal:hover{border-color:#94a3b8;color:#1a202c;}
 
         .mira-demo-section { background: linear-gradient(135deg,#f0f4ff 0%,#f7f9fc 100%); }
+        .mt-video-wrap { max-width: 960px; margin: 0 0 48px; }
+        .mt-video-title { font-weight: 700; color: #1a202c; margin: 0 0 12px; font-size: 1.05rem; }
+        #mt-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #f5f4ed; border-radius: 14px; box-shadow: 0 10px 30px rgba(26, 86, 219, .15); border: 1px solid #e2e8f0; }
         .mira-demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center; margin-top:44px; }
         .mt-step { display:flex; align-items:flex-start; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
         .mt-step:last-of-type { border-bottom:none; }
@@ -1253,10 +1256,16 @@
         <div style="margin:22px 0 36px;"><a href="mre-ai/" id="mt-trial-cta" style="display:inline-block;background:#1a56db;color:#fff;padding:12px 22px;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(26,86,219,.3);" onclick="this.href='mre-ai/?lang='+currentLang" data-i18n="mt_trial_cta">Try MRE·AI free on your own vacancy →</a>
             <p id="mt-more" style="margin:14px 0 0;font-size:.92rem;color:#5b6475;">
                 <span data-i18n="mt_more_lead">Want more details?</span>
-                <a id="mt-video-link" href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_invite_EN.mp4" target="_blank" rel="noopener" style="color:#1a56db;font-weight:600;text-decoration:none;white-space:nowrap;"><i class="fa-solid fa-circle-play"></i> <span data-i18n="mt_more_video">Watch the video</span></a>
-                <span aria-hidden="true">&middot;</span>
                 <a id="mt-manual-link" href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_User_Manual_EN.pdf?v=2.1" target="_blank" rel="noopener" style="color:#1a56db;font-weight:600;text-decoration:none;white-space:nowrap;"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="mt_more_manual">Read the user manual (PDF)</span></a>
             </p>
+        </div>
+
+        <div class="mt-video-wrap">
+            <p class="mt-video-title" data-i18n="mt_video_title">See MRE·AI in under 3 minutes</p>
+            <video id="mt-video" controls playsinline preload="metadata" aria-label="MRE·AI overview video"
+                   src="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_portal_overview_EN_v3.mp4#t=1.5">
+                <a href="https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/english/MRE-AI_portal_overview_EN_v3.mp4">Watch the MRE·AI video</a>
+            </video>
         </div>
 
         <div class="mira-demo-grid">
@@ -1794,7 +1803,7 @@ const i18n = {
         mt_chip_starter: 'Starter · UPC only', mt_chip_growth: 'Growth · UPC + JRC', mt_chip_ent: 'Enterprise · Full AI + Insight',
         mt_cta: 'Open MiraTech Platform', mt_eval_btn: 'Internal Evaluator',
         mt_trial_cta: 'Try MRE·AI free on your own vacancy →',
-        mt_more_lead: 'Want more details?', mt_more_video: 'Watch the video', mt_more_manual: 'Read the user manual (PDF)',
+        mt_more_lead: 'Want more details?', mt_more_video: 'Watch the video', mt_video_title: 'See MRE·AI in under 3 minutes', mt_more_manual: 'Read the user manual (PDF)',
         mt_demo_badge: 'Free Demo Available',
         mt_demo_free: '3 evals · No credit card',
         mt_demo_title: 'Try it free — no account needed',
@@ -2012,7 +2021,7 @@ const i18n = {
         mt_chip_starter: 'Starter · Apenas UPC', mt_chip_growth: 'Growth · UPC + JRC', mt_chip_ent: 'Enterprise · IA Completa + Insight',
         mt_cta: 'Abrir Plataforma MiraTech', mt_eval_btn: 'Avaliador Interno',
         mt_trial_cta: 'Teste o MRE·AI grátis na sua própria vaga →',
-        mt_more_lead: 'Quer saber mais?', mt_more_video: 'Assista ao vídeo', mt_more_manual: 'Leia o manual de uso para empresas (PDF)',
+        mt_more_lead: 'Quer saber mais?', mt_more_video: 'Assista ao vídeo', mt_video_title: 'Conheça o MRE·AI em menos de 3 minutos', mt_more_manual: 'Leia o manual de uso para empresas (PDF)',
         mt_demo_badge: 'Demo Gratuito Disponível',
         mt_demo_free: '3 avaliações · Sem cartão',
         mt_demo_title: 'Experimente grátis — sem cadastro',
@@ -2230,7 +2239,7 @@ const i18n = {
         mt_chip_starter: 'Starter · Solo UPC', mt_chip_growth: 'Growth · UPC + JRC', mt_chip_ent: 'Enterprise · IA Completa + Insight',
         mt_cta: 'Abrir Plataforma MiraTech',
         mt_trial_cta: 'Prueba MRE·AI gratis en tu propia vacante →',
-        mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_more_manual: 'Lee el manual de uso para empresas (PDF)',
+        mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_video_title: 'Conoce MRE·AI en menos de 3 minutos', mt_more_manual: 'Lee el manual de uso para empresas (PDF)',
         mt_demo_badge: 'Demo Gratuito Disponible',
         mt_demo_free: '3 evaluaciones · Sin tarjeta',
         mt_demo_title: 'Pruébalo gratis — sin cuenta',
@@ -2347,9 +2356,9 @@ let currentLang = 'en';
 
 const MRE_AI_MEDIA_BASE = 'https://pub-109afecec0824786b780682bd13d191a.r2.dev/marketing/miratech/MRE-AI/';
 const MRE_AI_MEDIA = {
-    en: { video: MRE_AI_MEDIA_BASE + 'english/MRE-AI_invite_EN.mp4',      manual: MRE_AI_MEDIA_BASE + 'english/MRE-AI_User_Manual_EN.pdf?v=2.1' },
-    pt: { video: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_convite_PT.mp4',  manual: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_User_Manual_PT.pdf?v=2.1' },
-    es: { video: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_invitacion_ES.mp4',  manual: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_User_Manual_ES.pdf?v=2.1' }
+    en: { video: MRE_AI_MEDIA_BASE + 'english/MRE-AI_portal_overview_EN_v3.mp4',      manual: MRE_AI_MEDIA_BASE + 'english/MRE-AI_User_Manual_EN.pdf?v=2.1' },
+    pt: { video: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_portal_overview_PT_v3.mp4',  manual: MRE_AI_MEDIA_BASE + 'portuguese/MRE-AI_User_Manual_PT.pdf?v=2.1' },
+    es: { video: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_portal_overview_ES_v3.mp4',  manual: MRE_AI_MEDIA_BASE + 'spanish/MRE-AI_User_Manual_ES.pdf?v=2.1' }
 };
 
 function toggleLangMenu() {
@@ -2387,9 +2396,13 @@ function setLang(lang) {
 
     // MRE·AI video and user manual links in the visitor's language
     const mre = MRE_AI_MEDIA[lang] || MRE_AI_MEDIA.en;
-    const mv = document.getElementById('mt-video-link');
+    const mv = document.getElementById('mt-video');
     const mm = document.getElementById('mt-manual-link');
-    if (mv) mv.href = mre.video;
+    if (mv && !mv.src.startsWith(mre.video)) {
+        mv.pause();
+        mv.src = mre.video + '#t=1.5';
+        mv.load();
+    }
     if (mm) mm.href = mre.manual;
 
     // Update chatbot labels

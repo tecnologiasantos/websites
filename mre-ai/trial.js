@@ -771,6 +771,104 @@ const T = {
   }, ['Puedes enviar hasta 50 CVs a la vez: cada 5 CVs usan 1 comparación, y todos quedan en el mismo ranking.', 'Cada comparación guarda la descripción de la vacante, para que agregues más CVs en los días siguientes (hasta 50 en total). Se guarda 30 días después de los últimos CVs agregados.']);
 })();
 
+// ── Approval before moving on (2026-12-01) ───────────────────────────────────
+(function () {
+  const add = (lang, texts, act, err) => { Object.assign(T[lang], texts); Object.assign(T[lang].act, act); Object.assign(T[lang].err, err); };
+  add('en', {
+    ap_title: 'Approval before moving on',
+    ap_lead: 'The client approves before your team moves on. Until the rule is met, the candidate waits for approval and cannot change stage.',
+    ap_m: { B: 'Before the interview', C: 'Before the offer' }, ap_m_short: { B: 'interview', C: 'offer' },
+    ap_rule: { all: 'All approve', majority: 'Majority', any: 'Any one' },
+    ap_days: 'Time to answer', ap_days_n: n => `${n} day${n === 1 ? '' : 's'}`,
+    ap_approvers: 'Approvers (up to 5)', ap_add: '+ Add approver', ap_name_ph: 'Name', ap_email_ph: 'E-mail', ap_role_ph: 'Role (e.g. Area manager)', ap_remove: 'Remove',
+    ap_need: 'Add at least one approver for each moment switched on, with name and e-mail.',
+    ap_send: 'Send for approval', ap_dlg_lead: 'Each approver gets a personal link by e-mail, with no account, and answers Advance, Maybe or Do not advance. Only Advance counts as approval.',
+    ap_moment: 'Moment', ap_pick: 'Candidates', ap_note: 'Message to the approvers (optional)', ap_close: 'Close', ap_ok: 'Send',
+    ap_sent: (n, d) => `Sent to ${n} approver${n === 1 ? '' : 's'}. Deadline: ${d}.`, ap_none_pick: 'No candidate can be sent at this moment.', ap_need_pick: 'Choose at least one candidate.',
+    ap_count: (a, n) => `${a} of ${n} approved`, ap_waiting: (names, d) => `Waiting for ${names} (until ${d})`,
+    ap_st: { pending: 'Waiting for approval', approved: 'Approved', held: 'Not approved', overridden: 'Moved on without approval' }, ap_expired: 'deadline passed',
+    ap_none: 'Not sent for approval yet', ap_over_by: (n, d, r) => `${n} on ${d}: “${r}”`,
+    ap_override: 'Move on without approval', ap_ov_title: 'Move on without approval?', ap_ov_text: 'The deadline passed and the approvers did not answer. The reason is kept in the audit log.', ap_ov_reason: 'Reason',
+    ap_requests: 'Approval requests', ap_resend: 'Send the link again', ap_resent: n => `Link sent again to ${n}.`,
+    ap_req_line: (m, by, d, until, exp) => `${m} · by ${by} · ${d} · ${exp ? 'deadline passed' : 'until ' + until}`,
+    ap_appr_line: (n, r, a, total, v) => `${n}${r ? ' · ' + r : ''}: ${a} of ${total} answered${v ? '' : ' · not opened yet'}`,
+    ap_sp_title: 'Your approval', ap_sp_lead: (m, r) => `The team asks your approval to move on to the ${m}. Rule: ${r.toLowerCase()}. Only “Advance” counts as approval.`,
+    ap_sp_until: d => `Please answer by ${d}.`, ap_sp_you: (n, r) => `You answer as ${n}${r ? ' · ' + r : ''}. This link is personal: do not forward it.`,
+    ap_sp_others: 'Other approvers', ap_sp_others_none: 'No other approver has answered yet.', ap_sp_locked: 'The team has already moved on with this candidate: the answer can no longer change.',
+    ap_sp_sc: 'Interview scorecards', ap_sp_sent: 'Answers sent. You can change them until the team moves on with the candidate.',
+  }, { 'job.approval': 'Changed a job’s approvers', 'approval.request': 'Sent candidates for approval', 'approval.respond': 'An approver answered', 'approval.view': 'An approver opened the link', 'approval.resend': 'Sent the approval link again', 'approval.override': 'Moved on without approval' }, {
+    approval_required: 'This candidate needs approval before moving on. Use “Send for approval”.',
+    approval_pending: 'Some of these candidates are already waiting for approval.', approval_not_required: 'This job does not ask for approval at this moment.',
+    approval_closed: 'The team has already moved on with this candidate.', approval_not_expired: 'The approvers still have time to answer.',
+    approval_held: 'The approvers did not approve this candidate. Talk to them, or send the candidate for approval again.', approval_done: 'No candidate of this request is waiting for approval.',
+    approval_not_requested: 'Send this candidate for approval first.', reason_required: 'Write the reason (at least 5 characters).',
+    too_many_approvers: 'A job can have at most 5 approvers.', invalid_approver: 'Give each approver a name and a valid, different e-mail, and at least one moment.',
+    approvers_required: 'Add at least one approver for each moment switched on.', invalid_rule: 'Choose a rule.', invalid_days: 'The deadline is 1 to 7 days.', invalid_moment: 'Choose the moment.',
+  });
+  add('pt', {
+    ap_title: 'Aprovação antes de seguir',
+    ap_lead: 'O cliente aprova antes de a equipe seguir. Enquanto a regra não é cumprida, o candidato fica aguardando aprovação e não muda de etapa.',
+    ap_m: { B: 'Antes da entrevista', C: 'Antes da proposta' }, ap_m_short: { B: 'entrevista', C: 'proposta' },
+    ap_rule: { all: 'Todos aprovam', majority: 'Maioria', any: 'Qualquer um' },
+    ap_days: 'Prazo para responder', ap_days_n: n => `${n} dia${n === 1 ? '' : 's'}`,
+    ap_approvers: 'Aprovadores (até 5)', ap_add: '+ Adicionar aprovador', ap_name_ph: 'Nome', ap_email_ph: 'E-mail', ap_role_ph: 'Papel (ex.: Gestor da área)', ap_remove: 'Remover',
+    ap_need: 'Adicione ao menos um aprovador, com nome e e-mail, para cada momento ligado.',
+    ap_send: 'Enviar para aprovação', ap_dlg_lead: 'Cada aprovador recebe um link pessoal por e-mail, sem precisar de conta, e responde Avançar, Talvez ou Não avançar. Só Avançar conta como aprovação.',
+    ap_moment: 'Momento', ap_pick: 'Candidatos', ap_note: 'Mensagem aos aprovadores (opcional)', ap_close: 'Fechar', ap_ok: 'Enviar',
+    ap_sent: (n, d) => `Enviado para ${n} ${n === 1 ? 'aprovador' : 'aprovadores'}. Prazo: ${d}.`, ap_none_pick: 'Nenhum candidato pode ser enviado neste momento.', ap_need_pick: 'Escolha ao menos um candidato.',
+    ap_count: (a, n) => `${a} de ${n} aprovaram`, ap_waiting: (names, d) => `Aguardando ${names} (vence ${d})`,
+    ap_st: { pending: 'Aguardando aprovação', approved: 'Aprovado', held: 'Não aprovado', overridden: 'Seguiu sem aprovação' }, ap_expired: 'prazo vencido',
+    ap_none: 'Ainda não enviado para aprovação', ap_over_by: (n, d, r) => `${n} em ${d}: “${r}”`,
+    ap_override: 'Seguir sem aprovação', ap_ov_title: 'Seguir sem aprovação?', ap_ov_text: 'O prazo venceu e os aprovadores não responderam. O motivo fica registrado na auditoria.', ap_ov_reason: 'Motivo',
+    ap_requests: 'Pedidos de aprovação', ap_resend: 'Reenviar link', ap_resent: n => `Link reenviado para ${n}.`,
+    ap_req_line: (m, by, d, until, exp) => `${m} · por ${by} · ${d} · ${exp ? 'prazo vencido' : 'até ' + until}`,
+    ap_appr_line: (n, r, a, total, v) => `${n}${r ? ' · ' + r : ''}: respondeu ${a} de ${total}${v ? '' : ' · ainda não abriu'}`,
+    ap_sp_title: 'Sua aprovação', ap_sp_lead: (m, r) => `A equipe pede sua aprovação para seguir para a ${m}. Regra: ${r.toLowerCase()}. Só “Avançar” conta como aprovação.`,
+    ap_sp_until: d => `Responda até ${d}.`, ap_sp_you: (n, r) => `Você responde como ${n}${r ? ' · ' + r : ''}. Este link é pessoal: não encaminhe.`,
+    ap_sp_others: 'Outros aprovadores', ap_sp_others_none: 'Nenhum outro aprovador respondeu ainda.', ap_sp_locked: 'A equipe já seguiu com este candidato: a resposta não pode mais mudar.',
+    ap_sp_sc: 'Fichas de entrevista', ap_sp_sent: 'Respostas enviadas. Você pode mudar até a equipe seguir com o candidato.',
+  }, { 'job.approval': 'Mudou os aprovadores de uma vaga', 'approval.request': 'Enviou candidatos para aprovação', 'approval.respond': 'Um aprovador respondeu', 'approval.view': 'Um aprovador abriu o link', 'approval.resend': 'Reenviou o link de aprovação', 'approval.override': 'Seguiu sem aprovação' }, {
+    approval_required: 'Este candidato precisa de aprovação antes de seguir. Use “Enviar para aprovação”.',
+    approval_pending: 'Alguns destes candidatos já aguardam aprovação.', approval_not_required: 'Esta vaga não pede aprovação neste momento.',
+    approval_closed: 'A equipe já seguiu com este candidato.', approval_not_expired: 'Os aprovadores ainda estão no prazo para responder.',
+    approval_held: 'Os aprovadores não aprovaram este candidato. Converse com eles, ou envie o candidato para aprovação de novo.', approval_done: 'Nenhum candidato deste pedido aguarda aprovação.',
+    approval_not_requested: 'Envie este candidato para aprovação primeiro.', reason_required: 'Escreva o motivo (ao menos 5 caracteres).',
+    too_many_approvers: 'Uma vaga pode ter no máximo 5 aprovadores.', invalid_approver: 'Dê a cada aprovador um nome, um e-mail válido e diferente dos outros, e ao menos um momento.',
+    approvers_required: 'Adicione ao menos um aprovador para cada momento ligado.', invalid_rule: 'Escolha uma regra.', invalid_days: 'O prazo é de 1 a 7 dias.', invalid_moment: 'Escolha o momento.',
+  });
+  add('es', {
+    ap_title: 'Aprobación antes de seguir',
+    ap_lead: 'El cliente aprueba antes de que el equipo siga. Mientras la regla no se cumple, el candidato queda esperando aprobación y no cambia de etapa.',
+    ap_m: { B: 'Antes de la entrevista', C: 'Antes de la propuesta' }, ap_m_short: { B: 'entrevista', C: 'propuesta' },
+    ap_rule: { all: 'Todos aprueban', majority: 'Mayoría', any: 'Cualquiera' },
+    ap_days: 'Plazo para responder', ap_days_n: n => `${n} día${n === 1 ? '' : 's'}`,
+    ap_approvers: 'Aprobadores (hasta 5)', ap_add: '+ Agregar aprobador', ap_name_ph: 'Nombre', ap_email_ph: 'Correo', ap_role_ph: 'Rol (ej.: Gerente del área)', ap_remove: 'Quitar',
+    ap_need: 'Agrega al menos un aprobador, con nombre y correo, para cada momento activado.',
+    ap_send: 'Enviar para aprobación', ap_dlg_lead: 'Cada aprobador recibe un enlace personal por correo, sin cuenta, y responde Avanzar, Tal vez o No avanzar. Solo Avanzar cuenta como aprobación.',
+    ap_moment: 'Momento', ap_pick: 'Candidatos', ap_note: 'Mensaje a los aprobadores (opcional)', ap_close: 'Cerrar', ap_ok: 'Enviar',
+    ap_sent: (n, d) => `Enviado a ${n} ${n === 1 ? 'aprobador' : 'aprobadores'}. Plazo: ${d}.`, ap_none_pick: 'Ningún candidato puede enviarse en este momento.', ap_need_pick: 'Elige al menos un candidato.',
+    ap_count: (a, n) => `${a} de ${n} aprobaron`, ap_waiting: (names, d) => `Esperando a ${names} (vence ${d})`,
+    ap_st: { pending: 'Esperando aprobación', approved: 'Aprobado', held: 'No aprobado', overridden: 'Siguió sin aprobación' }, ap_expired: 'plazo vencido',
+    ap_none: 'Aún no enviado para aprobación', ap_over_by: (n, d, r) => `${n} el ${d}: “${r}”`,
+    ap_override: 'Seguir sin aprobación', ap_ov_title: '¿Seguir sin aprobación?', ap_ov_text: 'El plazo venció y los aprobadores no respondieron. El motivo queda registrado en la auditoría.', ap_ov_reason: 'Motivo',
+    ap_requests: 'Pedidos de aprobación', ap_resend: 'Reenviar enlace', ap_resent: n => `Enlace reenviado a ${n}.`,
+    ap_req_line: (m, by, d, until, exp) => `${m} · por ${by} · ${d} · ${exp ? 'plazo vencido' : 'hasta ' + until}`,
+    ap_appr_line: (n, r, a, total, v) => `${n}${r ? ' · ' + r : ''}: respondió ${a} de ${total}${v ? '' : ' · aún no abrió'}`,
+    ap_sp_title: 'Tu aprobación', ap_sp_lead: (m, r) => `El equipo pide tu aprobación para seguir a la ${m}. Regla: ${r.toLowerCase()}. Solo “Avanzar” cuenta como aprobación.`,
+    ap_sp_until: d => `Responde hasta el ${d}.`, ap_sp_you: (n, r) => `Respondes como ${n}${r ? ' · ' + r : ''}. Este enlace es personal: no lo reenvíes.`,
+    ap_sp_others: 'Otros aprobadores', ap_sp_others_none: 'Ningún otro aprobador respondió todavía.', ap_sp_locked: 'El equipo ya siguió con este candidato: la respuesta ya no puede cambiar.',
+    ap_sp_sc: 'Fichas de entrevista', ap_sp_sent: 'Respuestas enviadas. Puedes cambiarlas hasta que el equipo siga con el candidato.',
+  }, { 'job.approval': 'Cambió los aprobadores de una vacante', 'approval.request': 'Envió candidatos para aprobación', 'approval.respond': 'Un aprobador respondió', 'approval.view': 'Un aprobador abrió el enlace', 'approval.resend': 'Reenvió el enlace de aprobación', 'approval.override': 'Siguió sin aprobación' }, {
+    approval_required: 'Este candidato necesita aprobación antes de seguir. Usa “Enviar para aprobación”.',
+    approval_pending: 'Algunos de estos candidatos ya esperan aprobación.', approval_not_required: 'Esta vacante no pide aprobación en este momento.',
+    approval_closed: 'El equipo ya siguió con este candidato.', approval_not_expired: 'Los aprobadores todavía están dentro del plazo.',
+    approval_held: 'Los aprobadores no aprobaron a este candidato. Habla con ellos, o envía el candidato para aprobación de nuevo.', approval_done: 'Ningún candidato de este pedido espera aprobación.',
+    approval_not_requested: 'Envía primero este candidato para aprobación.', reason_required: 'Escribe el motivo (al menos 5 caracteres).',
+    too_many_approvers: 'Una vacante puede tener como máximo 5 aprobadores.', invalid_approver: 'Da a cada aprobador un nombre, un correo válido y distinto de los demás, y al menos un momento.',
+    approvers_required: 'Agrega al menos un aprobador para cada momento activado.', invalid_rule: 'Elige una regla.', invalid_days: 'El plazo es de 1 a 7 días.', invalid_moment: 'Elige el momento.',
+  });
+})();
+
 // ── Language ────────────────────────────────────────────────────────────────
 function detectLang() {
   const q = new URLSearchParams(location.search).get('lang');

@@ -947,6 +947,240 @@
     await api('POST', '/api/jobs/notices', { id: jobId, received: now.received, advanced: now.advanced, filled: now.filled, lang: now.lang || null, messages });
   }
 
+  // ── Interview scheduling: job settings (interviews on) ───────────────────
+  // GET/POST /api/jobs/interviews: on/off, format, who interviews, link or address, note.
+  let ivForm = null;
+  const ivOn = () => feat('interviews');
+  function renderIvForm(r, loading) {
+    const box = $('j-iv'); box.textContent = '';
+    box.hidden = !(ivOn() || feat('interviews_locked'));
+    if (box.hidden) { ivForm = null; return; }
+    box.appendChild(el('div', 'small', t('ivj_title'))).style.fontWeight = '700';
+    if (!ivOn()) {
+      const lk = el('div', 'msg info'); lk.appendChild(document.createTextNode(t('ivj_locked') + ' '));
+      const a = el('a', '', t('mt_plans')); a.href = '#plans'; a.addEventListener('click', e => { e.preventDefault(); const p = $('plans'); if (p) { p.hidden = false; p.scrollIntoView({ behavior: 'smooth' }); } });
+      lk.appendChild(a); box.appendChild(lk); ivForm = null; return;
+    }
+    if (!r) { box.appendChild(el('p', 'muted small', loading ? t('u_loading') : t('nt_saved_first'))); ivForm = null; return; }
+    const cfg = r.config || {};
+    ivForm = { enabled: !!r.enabled, format: cfg.format || 'video', interviewer_id: cfg.interviewer_id || '', location: cfg.location || '', note: cfg.note || '' };
+    ivForm.initial = JSON.stringify(ivForm);
+    box.appendChild(el('div', 'muted small', t('ivj_lead')));
+    const lab = el('label', 'check'); lab.style.margin = '6px 0 0';
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = ivForm.enabled;
+    lab.append(cb, el('span', '', t('ivj_on'))); box.appendChild(lab);
+    const opts = el('div'); box.appendChild(opts);
+    const draw = () => {
+      opts.textContent = ''; opts.hidden = !ivForm.enabled;
+      const fr = el('div', 'ap-cfg-row'); fr.style.margin = '8px 0';
+      fr.appendChild(el('span', 'small', t('ivj_format')));
+      const fs = el('select'); fs.setAttribute('aria-label', t('ivj_format'));
+      ['video', 'phone', 'in_person'].forEach(k => { const o = el('option', '', t('ivj_fmt')[k]); o.value = k; fs.appendChild(o); });
+      fs.value = ivForm.format; fs.addEventListener('change', () => { ivForm.format = fs.value; draw(); });
+      fr.appendChild(fs); opts.appendChild(fr);
+      if (ivForm.format !== 'phone') {
+        const f = el('div', 'field'); f.style.margin = '6px 0';
+        const l = el('label', 'small', ivForm.format === 'video' ? t('ivj_loc_video') : t('ivj_loc_addr')); l.htmlFor = 'iv-loc';
+        const inp = el('input'); inp.id = 'iv-loc'; inp.maxLength = 400; inp.value = ivForm.location; if (ivForm.format === 'video') { inp.type = 'url'; inp.placeholder = 'https://meet.google.com/…'; }
+        inp.addEventListener('input', () => { ivForm.location = inp.value.trim(); });
+        f.append(l, inp); opts.appendChild(f);
+      }
+      const wr = el('div', 'ap-cfg-row'); wr.style.margin = '8px 0';
+      wr.appendChild(el('span', 'small', t('ivj_who')));
+      const ws = el('select'); ws.setAttribute('aria-label', t('ivj_who'));
+      const o0 = el('option', '', t('ivj_who_author')); o0.value = ''; ws.appendChild(o0);
+      (r.team || []).forEach(u => { const o = el('option', '', u.name + (u.configured ? '' : t('ivj_noagenda'))); o.value = u.id; ws.appendChild(o); });
+      ws.value = ivForm.interviewer_id; ws.addEventListener('change', () => { ivForm.interviewer_id = ws.value; });
+      wr.appendChild(ws); opts.appendChild(wr);
+      const nf = el('div', 'field'); nf.style.margin = '6px 0';
+      const nl = el('label', 'small', t('ivj_note')); nl.htmlFor = 'iv-note';
+      const ta = el('textarea'); ta.id = 'iv-note'; ta.maxLength = 300; ta.rows = 2; ta.placeholder = t('ivj_note_ph'); ta.value = ivForm.note;
+      ta.addEventListener('input', () => { ivForm.note = ta.value.trim(); });
+      nf.append(nl, ta); opts.appendChild(nf);
+      const pv = el('details', 'nt-msgs'); pv.appendChild(el('summary', 'small', t('ivj_preview')));
+      ['invite', 'booked', 'reminder', 'rescheduled', 'canceled'].forEach(k => {
+        const p = r.preview && r.preview[k]; if (!p) return;
+        const b = el('div', 'nt-prev'); b.appendChild(el('b', 'small', p.subject)); b.appendChild(el('pre', '', p.text)); pv.appendChild(b);
+      });
+      opts.appendChild(pv);
+    };
+    cb.addEventListener('change', () => { ivForm.enabled = cb.checked; draw(); });
+    draw();
+  }
+  async function saveIvForm(jobId) {
+    if (!ivForm || !ivOn()) return;
+    const { initial, ...now } = ivForm;
+    if (JSON.stringify(now) === initial) return;
+    await api('POST', '/api/jobs/interviews', { id: jobId, enabled: now.enabled, format: now.format, interviewer_id: now.interviewer_id || null,
+      location: now.format === 'phone' ? null : (now.location || null), note: now.note || null });
+  }
+
+  // ── My interview calendar (each recruiter, once) ─────────────────────────
+  // GET/POST /api/interviews/availability
+  let agenda = null;
+  async function loadAgenda() {
+    $('ia').hidden = !ivOn();
+    if (!ivOn()) return;
+    try { agenda = await api('GET', '/api/interviews/availability'); renderAgenda(); } catch (e) { $('ia').hidden = true; }
+  }
+  function renderAgenda() {
+    if (!agenda) return;
+    const a = agenda.availability, body = $('ia-body'); body.textContent = '';
+    $('ia-state').textContent = agenda.configured ? '' : '· ' + t('iv_not_set');
+    if (!agenda.configured) $('ia-det').open = true;
+    const days = el('div', 'ia-days');
+    [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+      const k = String(d), list = a.windows[k] || (a.windows[k] = []);
+      const row = el('div', 'ia-day');
+      row.appendChild(el('b', 'small', t('iv_days')[d]));
+      const ranges = el('div', 'ia-ranges');
+      list.forEach((r, i) => {
+        const rr = el('span', 'ia-range');
+        const f = el('input'); f.type = 'time'; f.step = 300; f.value = r[0]; f.setAttribute('aria-label', `${t('iv_days')[d]} ${t('iv_from')}`);
+        const z = el('input'); z.type = 'time'; z.step = 300; z.value = r[1]; z.setAttribute('aria-label', `${t('iv_days')[d]} ${t('iv_to')}`);
+        f.addEventListener('change', () => { r[0] = f.value; }); z.addEventListener('change', () => { r[1] = z.value; });
+        const x = el('button', 'btn btn-ghost btn-sm', '×'); x.type = 'button'; x.title = t('iv_rm'); x.setAttribute('aria-label', t('iv_rm'));
+        x.addEventListener('click', () => { list.splice(i, 1); renderAgenda(); });
+        rr.append(el('span', 'small muted', t('iv_from')), f, el('span', 'small muted', t('iv_to')), z, x);
+        ranges.appendChild(rr);
+      });
+      const ad = el('button', 'btn btn-ghost btn-sm', t('iv_add')); ad.type = 'button';
+      ad.addEventListener('click', () => { const last = list[list.length - 1]; list.push(last ? [last[1], last[1] < '23:00' ? String(Math.min(23, +last[1].slice(0, 2) + 2)).padStart(2, '0') + last[1].slice(2) : '23:59'] : ['14:00', '17:00']); renderAgenda(); });
+      ranges.appendChild(ad);
+      row.appendChild(ranges); days.appendChild(row);
+    });
+    body.appendChild(days);
+    const grid = el('div', 'ia-grid');
+    const sel = (label, key, values, fmt) => {
+      const w = el('label', 'small ia-opt'); w.appendChild(el('span', '', label));
+      const s = el('select'); values.forEach(v => { const o = el('option', '', fmt ? fmt(v) : String(v)); o.value = v; s.appendChild(o); });
+      s.value = String(a[key]); s.addEventListener('change', () => { a[key] = Number(s.value); });
+      w.appendChild(s); grid.appendChild(w);
+    };
+    sel(t('iv_duration'), 'duration_min', [30, 45, 60], t('iv_min'));
+    sel(t('iv_gap'), 'gap_min', [0, 10, 15], t('iv_min'));
+    sel(t('iv_perday'), 'max_per_day', Array.from({ length: 20 }, (_, i) => i + 1));
+    sel(t('iv_notice'), 'min_notice_hours', [0, 2, 4, 12, 24, 48, 72]);
+    sel(t('iv_ahead'), 'max_days_ahead', [7, 14, 21, 30, 45, 60]);
+    const tw = el('label', 'small ia-opt'); tw.appendChild(el('span', '', t('iv_tz')));
+    const ts = el('select'); const o0 = el('option', '', t('iv_tz_company')(agenda.company_timezone)); o0.value = ''; ts.appendChild(o0);
+    let zones = []; try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { zones = []; }
+    if (a.timezone && !zones.includes(a.timezone)) zones.unshift(a.timezone);
+    zones.forEach(z => { const o = el('option', '', z.replace(/_/g, ' ')); o.value = z; ts.appendChild(o); });
+    ts.value = a.timezone || ''; ts.addEventListener('change', () => { a.timezone = ts.value || null; });
+    tw.appendChild(ts); grid.appendChild(tw);
+    body.appendChild(grid);
+    const bw = el('div', 'ia-blocked'); bw.appendChild(el('div', 'small', t('iv_blocked'))).style.fontWeight = '600';
+    const chips = el('div', 'ia-chips');
+    (a.blocked || []).forEach((d, i) => {
+      const c = el('span', 'chip on', d + ' ×'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.title = t('iv_rm');
+      const rm = () => { a.blocked.splice(i, 1); renderAgenda(); };
+      c.addEventListener('click', rm); c.addEventListener('keydown', e => { if (e.key === 'Enter') rm(); });
+      chips.appendChild(c);
+    });
+    const di = el('input'); di.type = 'date'; di.setAttribute('aria-label', t('iv_blocked_add'));
+    const db = el('button', 'btn btn-ghost btn-sm', t('iv_blocked_add')); db.type = 'button';
+    db.addEventListener('click', () => { if (di.value && !(a.blocked || []).includes(di.value)) { (a.blocked = a.blocked || []).push(di.value); a.blocked.sort(); renderAgenda(); } });
+    bw.append(chips, di, db); body.appendChild(bw);
+  }
+  $('ia-save').addEventListener('click', async () => {
+    if (!agenda) return;
+    const a = agenda.availability, btn = $('ia-save'); btn.disabled = true;
+    const windows = Object.fromEntries(Object.entries(a.windows).filter(([, l]) => l.length));
+    try {
+      agenda = await api('POST', '/api/interviews/availability', { windows, duration_min: a.duration_min, gap_min: a.gap_min, max_per_day: a.max_per_day,
+        min_notice_hours: a.min_notice_hours, max_days_ahead: a.max_days_ahead, blocked: a.blocked || [], timezone: a.timezone || null });
+      renderAgenda(); showMsg($('ia-msg'), 'ok', t('iv_saved'));
+    } catch (err) { if (err.status === 401) return gate(); showMsg($('ia-msg'), 'err', err.message); }
+    finally { btn.disabled = false; }
+  });
+
+  // ── Interview on the board card and in its details ───────────────────────
+  const fmtWhen = ms => new Date(ms).toLocaleString(LANG === 'pt' ? 'pt-BR' : LANG, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function bdInterviewIcon(c, icons) {
+    const iv = c.interview; if (!iv || c.stage !== 'interview') return;
+    if (iv.interviewer_gone && ['waiting', 'booked', 'rescheduled'].includes(iv.status)) { const s = el('span', 'bd-ic warn', '⚠ 📅'); s.title = t('iv_gone'); icons.appendChild(s); }
+    if (['booked', 'rescheduled'].includes(iv.status)) {
+      const s = el('span', 'bd-ic' + (iv.ask_outcome ? ' warn' : ''), '📅 ' + fmtWhen(iv.starts_at)); s.title = iv.ask_outcome ? t('iv_held') : t('iv_st')[iv.status]; icons.appendChild(s);
+    } else if (iv.status === 'waiting' && iv.has_contact) icons.appendChild(el('span', 'bd-ic muted', '📅 ' + t('iv_waiting')));
+    else if (iv.status === 'no_show') icons.appendChild(el('span', 'bd-ic warn', '📅 ' + t('iv_st').no_show));
+  }
+  function renderBdInterview(c) {
+    const box = $('bd-d-iv'); box.textContent = '';
+    if (!ivOn() || !['interview', 'offer'].includes(c.stage) && !c.interview) return;
+    const iv = c.interview;
+    const canEdit = canEditQ({ author: { mine: c.mine } });
+    box.appendChild(el('div', 'small', t('iv_sec'))).style.cssText = 'font-weight:700;margin-top:12px';
+    const post = async (path, body, okKey) => {
+      try { const r = await api('POST', path, { evaluation_id: c.evaluation_id, candidate_id: c.candidate_id, ...body }); c.interview = r.interview; showMsg($('bd-d-msg'), 'ok', t(okKey)); renderBdInterview(c); loadBoard(); }
+      catch (err) { if (err.status === 401) return gate(); showMsg($('bd-d-msg'), 'err', err.message); }
+    };
+    if (iv) {
+      const parts = [t('iv_st')[iv.status] || iv.status];
+      if (iv.starts_at && ['booked', 'rescheduled', 'done', 'no_show', 'canceled'].includes(iv.status)) parts.push(new Date(iv.starts_at).toLocaleString(LANG === 'pt' ? 'pt-BR' : LANG, { dateStyle: 'full', timeStyle: 'short' }));
+      parts.push(t('ivj_fmt')[iv.format]);
+      if (iv.interviewer_name) parts.push(iv.interviewer_name);
+      if (iv.booked_by && ['booked', 'rescheduled'].includes(iv.status)) parts.push(iv.booked_by === 'candidate' ? t('iv_by_cand') : t('iv_by_rec'));
+      if (iv.candidate_reschedules) parts.push(t('iv_resched_n')(iv.candidate_reschedules));
+      box.appendChild(el('div', 'muted small', parts.join(' · ')));
+      if (iv.location && iv.format === 'video') { const a = el('a', 'small', iv.location); a.href = iv.location; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+      else if (iv.location) box.appendChild(el('div', 'small', iv.location));
+      if (!iv.has_contact) box.appendChild(el('div', 'muted small', t('iv_noemail')));
+      else if (!iv.can_email) box.appendChild(el('div', 'muted small', t('iv_unsub')));
+      if (iv.interviewer_gone && ['waiting', 'booked', 'rescheduled'].includes(iv.status)) {
+        box.appendChild(el('div', 'msg warn small', t('iv_gone')));
+        if (isManager() && team) {
+          const row = el('div', 'ap-row'); const s = el('select'); s.setAttribute('aria-label', t('iv_reassign'));
+          team.filter(u => u.status === 'active').forEach(u => { const o = el('option', '', u.name); o.value = u.id; s.appendChild(o); });
+          const b = el('button', 'btn btn-ghost btn-sm', t('iv_reassign')); b.type = 'button';
+          b.addEventListener('click', () => post('/api/interviews/reassign', { interviewer_id: s.value }, 'iv_ok_reassign'));
+          row.append(s, b); box.appendChild(row);
+        }
+      }
+    }
+    if (!canEdit) return;
+    const acts = el('div', 'ap-row');
+    const btn = (label, fn, primary) => { const b = el('button', 'btn btn-sm ' + (primary ? 'btn-primary' : 'btn-ghost'), label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); return b; };
+    const live = iv && ['booked', 'rescheduled'].includes(iv.status);
+    if (iv && iv.ask_outcome) {
+      box.appendChild(el('div', 'small', t('iv_held'))).style.marginTop = '6px';
+      btn(t('iv_yes'), () => post('/api/interviews/outcome', { outcome: 'done' }, 'iv_ok_outcome'), true);
+      btn(t('iv_noshow'), () => post('/api/interviews/outcome', { outcome: 'no_show' }, 'iv_ok_outcome'));
+    }
+    const setBox = el('div'); setBox.hidden = true;
+    const openSet = () => {
+      setBox.textContent = ''; setBox.hidden = false;
+      const row = el('div', 'ap-row');
+      const w = el('input'); w.type = 'datetime-local'; w.setAttribute('aria-label', t('iv_when'));
+      const base = live && !iv.ask_outcome ? new Date(iv.starts_at) : new Date(Date.now() + 864e5);
+      const pad = n => String(n).padStart(2, '0');
+      w.value = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}T${pad(base.getHours())}:${pad(Math.floor(base.getMinutes() / 5) * 5)}`;
+      const d = el('input'); d.type = 'number'; d.min = 15; d.max = 240; d.step = 5; d.value = iv && iv.ends_at && iv.starts_at ? Math.round((iv.ends_at - iv.starts_at) / 6e4) : 30; d.style.width = '80px'; d.setAttribute('aria-label', t('iv_dur'));
+      row.append(w, d, el('span', 'small muted', t('iv_dur')));
+      setBox.appendChild(row);
+      const nl = el('label', 'check'); const ncb = el('input'); ncb.type = 'checkbox'; ncb.checked = !!(iv && iv.can_email); ncb.disabled = !(iv && iv.can_email);
+      nl.append(ncb, el('span', 'small', t('iv_notify'))); setBox.appendChild(nl);
+      const ok = el('button', 'btn btn-primary btn-sm', t('iv_go')); ok.type = 'button';
+      ok.addEventListener('click', () => { const ms = new Date(w.value).getTime(); post('/api/interviews/set', { starts_at: ms, duration_min: Number(d.value), notify: ncb.checked }, 'iv_ok_set'); });
+      setBox.appendChild(ok);
+    };
+    if (live && !iv.ask_outcome) btn(t('iv_resched'), openSet);
+    if (!live || (iv && iv.ask_outcome)) { if (!iv || ['waiting', 'canceled', 'no_show', 'done'].includes(iv.status) || iv.ask_outcome) btn(t('iv_manual'), openSet); }
+    if (iv && ['waiting', 'booked', 'rescheduled'].includes(iv.status) && !iv.ask_outcome) {
+      btn(t('iv_cancel'), () => {
+        setBox.textContent = ''; setBox.hidden = false;
+        const l1 = el('label', 'check'); const c1 = el('input'); c1.type = 'checkbox'; c1.disabled = !iv.can_email; l1.append(c1, el('span', 'small', t('iv_notify')));
+        const l2 = el('label', 'check'); const c2 = el('input'); c2.type = 'checkbox'; c2.disabled = !iv.can_email; l2.append(c2, el('span', 'small', t('iv_newlink_cb')));
+        const ok = el('button', 'btn btn-primary btn-sm', t('iv_cancel')); ok.type = 'button';
+        ok.addEventListener('click', () => post('/api/interviews/cancel', { notify: c1.checked, new_link: c2.checked }, 'iv_ok_cancel'));
+        setBox.append(l1, l2, ok);
+      });
+    }
+    if (iv && iv.can_new_link) btn(t('iv_newlink'), () => post('/api/interviews/new-link', {}, 'iv_ok_link'));
+    if (acts.childNodes.length) box.appendChild(acts);
+    box.appendChild(setBox);
+  }
+
   // ── Company time zone (notices' sending hours, days of the indicators) ───
   function renderTz() {
     const row = $('tz-row'); if (!row) return;
@@ -1074,6 +1308,7 @@
     if (c.approval) icons.appendChild(el('span', 'bd-ic ap', '🔒 ' + t('bd_appr')(c.approval.approved, c.approval.needed)));
     const sent = (c.notices || []).filter(n => n.status === 'sent').length;
     if (sent) { const s = el('span', 'bd-ic', '✉ ' + sent); s.title = t('bd_sent')(sent); icons.appendChild(s); }
+    bdInterviewIcon(c, icons);
     if (c.stale) { const s = el('span', 'bd-ic warn', '⚠ ' + t('bd_stale_t')); icons.appendChild(s); }
     if (c.contact && c.contact.bounced) { const s = el('span', 'bd-ic warn', '⚠ ✉'); s.title = t('bd_bounced'); icons.appendChild(s); }
     else if (c.contact && c.contact.unsubscribed) { const s = el('span', 'bd-ic muted', '✉̸'); s.title = t('bd_unsub'); icons.appendChild(s); }
@@ -1179,6 +1414,7 @@
       apb.appendChild(b);
     }
     $('bd-d-msg').hidden = true;
+    renderBdInterview(c);
     renderBdContact(c);
     const ul = $('bd-d-hist'); ul.textContent = '';
     if (!(c.notices || []).length) ul.appendChild(el('li', 'muted small', t('bd_hist_none')));
@@ -1417,6 +1653,7 @@
     card(t('mt_tth'), m.time_to_hire.avg_days === null ? '—' : `${num(m.time_to_hire.avg_days)} d`, m.time_to_hire.avg_days === null ? t('mt_tth_none') : t('mt_tth_avg')(num(m.time_to_hire.avg_days)));
     const srcTot = m.sources.email + m.sources.upload;
     card(t('mt_sources'), num(srcTot), `${t('mt_src_email')}: ${num(m.sources.email)} · ${t('mt_src_upload')}: ${num(m.sources.upload)}`);
+    if (m.interviews && feat('interviews')) card(t('mt_iv'), num(m.interviews.booked), t('mt_iv_sub')(num(m.interviews.booked), num(m.interviews.rescheduled), num(m.interviews.canceled), num(m.interviews.no_show), num(m.interviews.waiting)));
     card(t('mt_notices'), num(m.notices.sent), `${num(m.notices.sent)} ${t('mt_sent')} · ${num(m.notices.bounced)} ${t('mt_bounced')}`);
     m.approvers.forEach(a => card(`${t('mt_approvers')} · ${t('ap_m')[a.moment] || a.moment}`, a.avg_hours === null ? t('mt_few') : `${num(a.avg_hours)} h`, ''));
     if (m.time_to_hire.jobs.length) {
@@ -1578,7 +1815,7 @@
     renderMe();
   }
 
-  function rerender() { if (me) { renderMe(); renderCvs(); renderHistory(); renderTeam(); if (auditEvents) renderAudit(); if (current) renderResults(current); renderReferral(); renderJobs(); setCurrentJob(currentJob); renderIntake(); renderTz(); if (board) renderBoard(); } }
+  function rerender() { if (me) { if (agenda) renderAgenda(); renderMe(); renderCvs(); renderHistory(); renderTeam(); if (auditEvents) renderAudit(); if (current) renderResults(current); renderReferral(); renderJobs(); setCurrentJob(currentJob); renderIntake(); renderTz(); if (board) renderBoard(); } }
 
   // ── Job description analysis (Raio-X da Vaga inside MRE·AI) ─────────────
   // Only the job text is sent; CVs stay in this page. Free: never spends a comparison.
@@ -1959,7 +2196,8 @@
       const st = el('button', 'btn btn-ghost btn-sm', j.status === 'open' ? t('j_close') : t('j_reopen')); st.type = 'button';
       st.addEventListener('click', () => j.status === 'open'
         ? askConfirm({ title: t('j_close_title'), text: t('j_close_text'), ok: t('j_close'),
-          check: feat('board') ? t('jc_filled') : null, checked: false, action: (_, notify) => setJobStatus(j, 'closed', notify) })
+          check: feat('board') ? t('jc_filled') : null, checked: false, check2: ivOn() ? t('jc_iv') : null,
+          action: (_, notify, notifyIv) => setJobStatus(j, 'closed', notify, notifyIv) })
         : setJobStatus(j, 'open'));
       if (!me.perms || me.perms.jobs !== false) acts.append(ed, st);
       if (me.perms && me.perms.compare === false) acts.querySelectorAll('.btn-primary').forEach(x => x.remove());
@@ -1991,8 +2229,10 @@
       renderApForm(null); renderNtForm(null, true);
       try { const r = await api('GET', '/api/jobs/get?id=' + encodeURIComponent(j.id)); $('j-desc').value = r.job.job_text; renderApForm(r.job.approval); } catch (err) { showMsg($('j-msg'), 'err', err.message); }
       if (feat('board')) api('GET', '/api/jobs/notices?id=' + encodeURIComponent(j.id)).then(r => { if (editingJob && editingJob.id === j.id) renderNtForm(r); }).catch(() => { if (editingJob && editingJob.id === j.id) renderNtForm(null); });
+      renderIvForm(null, true);
+      if (ivOn()) api('GET', '/api/jobs/interviews?id=' + encodeURIComponent(j.id)).then(r => { if (editingJob && editingJob.id === j.id) renderIvForm(r); }).catch(() => { if (editingJob && editingJob.id === j.id) renderIvForm(null); });
     } else {
-      renderApForm(null); renderNtForm(null);
+      renderApForm(null); renderNtForm(null); renderIvForm(null);
       $('j-title').value = ''; $('j-slug').value = '';
       $('j-desc').value = $('job').value.trim();   // the description already typed in the comparison, if any
     }
@@ -2022,6 +2262,7 @@
       }
       await saveApForm(editingJob.id);
       await saveNtForm(editingJob.id);
+      await saveIvForm(editingJob.id);
       closeJobForm();
       await loadJobs();
       // The new comparison follows the job just saved, unless a round is half-way.
@@ -2030,10 +2271,14 @@
     finally { btn.disabled = false; }
   }
 
-  async function setJobStatus(j, status, notify) {
+  async function setJobStatus(j, status, notify, notifyIv) {
     try {
-      const r = await api('POST', '/api/jobs/status', notify ? { id: j.id, status, notify_screening: true } : { id: j.id, status });
+      const body = { id: j.id, status };
+      if (notify) body.notify_screening = true;
+      if (notifyIv) body.notify_interviews = true;
+      const r = await api('POST', '/api/jobs/status', body);
       if (r.notified) showMsg($('j-mb-msg'), 'ok', t('jc_notified')(r.notified));
+      if (r.interviews_canceled) showMsg($('j-mb-msg'), 'ok', [r.notified ? t('jc_notified')(r.notified) : '', t('jc_iv_done')(r.interviews_canceled)].filter(Boolean).join(' '));
       if (status === 'closed' && currentJob && currentJob.id === j.id) {
         setCurrentJob(null); $('job').value = ''; $('job').dispatchEvent(new Event('input')); criteria = []; renderCriteria();
       }
@@ -2144,6 +2389,7 @@
     loadReferral();
     renderBonus();
     loadInsights();
+    loadAgenda();
     if (billingFlag === 'success') afterCheckout();
   }
 
@@ -2184,7 +2430,7 @@
   });
 
   // ── Generic confirmation dialog ──────────────────────────────────────────
-  function askConfirm({ title, text, ok, danger, typed, typedLabel, reason, check, checked, action }) {
+  function askConfirm({ title, text, ok, danger, typed, typedLabel, reason, check, checked, check2, action }) {
     const d = $('cf-dlg'), okb = $('cf-ok'), w = $('cf-word'), msg = $('cf-msg');
     $('cf-title').textContent = title; $('cf-text').textContent = text || '';
     $('cf-title').className = danger ? '' : 'neutral';
@@ -2193,12 +2439,13 @@
     $('cf-typed').hidden = !typed;
     $('cf-reason-f').hidden = !reason; $('cf-reason').value = '';
     $('cf-check-f').hidden = !check; $('cf-check').checked = !!checked; $('cf-check-l').textContent = check || '';
+    $('cf-check2-f').hidden = !check2; $('cf-check2').checked = false; $('cf-check2-l').textContent = check2 || '';
     if (typed) { $('cf-word-label').textContent = typedLabel || t('del_type')(typed); w.placeholder = typed; }
     const ready = () => { okb.disabled = !!typed && w.value.trim().toLowerCase() !== typed.toLowerCase(); };
     w.oninput = ready; ready();
     okb.onclick = async () => {
       okb.disabled = true;
-      try { await action($('cf-reason').value.trim(), !!check && $('cf-check').checked); d.close(); }
+      try { await action($('cf-reason').value.trim(), !!check && $('cf-check').checked, !!check2 && $('cf-check2').checked); d.close(); }
       catch (err) { if (err.status === 401) { d.close(); return gate(); } showMsg(msg, 'err', err.message); ready(); }
     };
     $('cf-cancel').onclick = () => d.close();

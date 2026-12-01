@@ -205,6 +205,7 @@
       top.appendChild(el('div', 'score', String(c.score)));
       card.appendChild(top);
       const tr = el('div', 'track'); const bar = el('i'); bar.style.width = Math.max(2, c.score) + '%'; tr.appendChild(bar); card.appendChild(tr);
+      const apBox = el('div', 'ap no-print'); apBox.dataset.cand = c.id; card.appendChild(apBox);
       criteriaBlock(card, ev.ranking.criteria, c);
       const cols = el('div', 'cols');
       [['s', 'r_strengths', c.strengths], ['g', 'r_gaps', c.gaps]].forEach(([k, key, items]) => {
@@ -221,6 +222,7 @@
     loadShares(ev);
     loadScorecards(ev);
     loadStages(ev);
+    loadApprovals(ev);
   }
 
   // ── Hiring stage per candidate ──────────────────────────────────────────
@@ -231,7 +233,7 @@
   async function loadStages(ev) {
     if (stagesFor !== ev.id) { stagesMap = {}; stagesFor = ev.id; stageFilter = 'all'; }
     renderStages();
-    try { const r = await api('GET', '/api/stages?evaluation_id=' + encodeURIComponent(ev.id)); if (stagesFor === ev.id) { stagesMap = r.stages || {}; renderStages(); } }
+    try { const r = await api('GET', '/api/stages?evaluation_id=' + encodeURIComponent(ev.id)); if (stagesFor === ev.id) { stagesMap = r.stages || {}; renderStages(); if (aps) renderApprovals(); } }
     catch (err) { if (err.status === 401) return gate(); }
   }
   function stageSelect(id) {
@@ -241,7 +243,7 @@
     sel.addEventListener('change', async () => {
       const prev = stageOf(id), v = sel.value;
       stagesMap[id] = { stage: v }; renderStages();
-      try { const r = await api('POST', '/api/stages', { evaluation_id: current.id, candidate_id: id, stage: v }); stagesMap[id] = r; renderStages(); }
+      try { const r = await api('POST', '/api/stages', { evaluation_id: current.id, candidate_id: id, stage: v }); stagesMap[id] = r; renderStages(); if (aps) loadApprovals(current); }
       catch (err) { if (err.status === 401) return gate(); stagesMap[id] = { stage: prev }; renderStages(); showMsg($('q-all-msg'), 'err', err.message); }
     });
     return sel;
@@ -688,6 +690,208 @@
     } finally { $('sh-ok').disabled = false; }
   });
   $('sh-copy').addEventListener('click', e => copyText($('sh-url').value, e.currentTarget));
+
+  // ── Approval before moving on (approvals.js in the Worker) ──────────────
+  // The job names the client's approvers; the team sends chosen candidates; each approver answers through a
+  // personal link. While the job's rule is not met, the Worker refuses to move the candidate on.
+  let aps = null, apsFor = null;
+  const apOn = () => feat('approvals');
+  const candName = id => loadNames(current.id)[id] || (LANG === 'en' ? 'Candidate ' : 'Candidato ') + id;
+  async function loadApprovals(ev) {
+    if (apsFor !== ev.id) { aps = null; apsFor = ev.id; }
+    renderApprovals();
+    if (!apOn()) return;
+    try { const r = await api('GET', '/api/approvals?evaluation_id=' + encodeURIComponent(ev.id)); if (apsFor === ev.id) { aps = r; renderApprovals(); } }
+    catch (err) { if (err.status === 401) return gate(); aps = null; renderApprovals(); }
+  }
+  const apMoments = () => (aps ? ['B', 'C'].filter(m => aps.required[m]) : []);
+  function renderApprovals() {
+    const moments = apMoments();
+    $('ap-send').hidden = !current || !moments.length || (me && me.perms && me.perms.share === false);
+    document.querySelectorAll('#res-list .ap').forEach(box => {
+      box.textContent = '';
+      if (!moments.length) return;
+      const id = box.dataset.cand, mine = (aps.candidates || {})[id] || {};
+      moments.forEach(m => {
+        const a = mine[m], st = stageOf(id);
+        // Not sent yet: show the moment only where the candidate is now (B in screening, C in interview).
+        if (!a && (m === 'B' ? st !== 'screening' : st !== 'interview')) return;
+        const line = el('div', 'ap-line');
+        line.appendChild(el('span', 'ap-m', t('ap_m')[m]));
+        if (!a) { line.appendChild(el('span', 'ap-badge none', t('ap_none'))); box.appendChild(line); return; }
+        line.appendChild(el('span', 'ap-badge ' + a.status, t('ap_st')[a.status]));
+        if (a.status === 'pending') {
+          line.appendChild(el('span', 'muted small', ' ' + t('ap_count')(a.approved, a.total)));
+          if (a.waiting.length) line.appendChild(el('span', 'muted small', ' · ' + (a.expired ? t('ap_expired') : t('ap_waiting')(a.waiting.join(', '), fmtDate(a.due_at)))));
+        } else if (a.status !== 'overridden') line.appendChild(el('span', 'muted small', ' ' + t('ap_count')(a.approved, a.total)));
+        if (a.can_override) {
+          const b = el('button', 'btn btn-ghost btn-sm', t('ap_override')); b.type = 'button';
+          b.addEventListener('click', () => {
+            // Here the reason is required: the label says so until the dialog closes.
+            const lab = $('cf-reason-f').querySelector('label'); lab.textContent = t('ap_ov_reason');
+            $('cf-dlg').addEventListener('close', () => { lab.textContent = t('cf_reason'); }, { once: true });
+            askConfirm({ title: t('ap_ov_title'), text: t('ap_ov_text'), ok: t('ap_override'), reason: true,
+              action: async reason => { await api('POST', '/api/approvals/override', { evaluation_id: current.id, candidate_id: id, moment: m, reason }); await loadApprovals(current); } });
+          });
+          line.appendChild(b);
+        }
+        box.appendChild(line);
+        // Each approver's answer and comment, with name and date
+        if (a.answers.length || a.override) {
+          const ul = el('ul', 'panel');
+          a.answers.forEach(x => {
+            const li = el('li');
+            li.appendChild(el('span', 'dec ' + x.decision, t('dec')[x.decision]));
+            li.appendChild(el('span', 'muted small', ` ${x.approver_name}${x.approver_role ? ' (' + x.approver_role + ')' : ''} · ${fmtDate(x.updated_at)}` + (x.comment ? ` — “${x.comment}”` : '')));
+            ul.appendChild(li);
+          });
+          if (a.override) ul.appendChild(el('li', 'muted small', t('ap_over_by')(a.override.name || '—', fmtDate(a.override.at), a.override.reason)));
+          box.appendChild(ul);
+        }
+      });
+    });
+    // Requests, with each approver's progress and "send the link again"
+    const list = $('ap-req-list'); list.textContent = '';
+    const reqs = aps && apOn() ? aps.requests || [] : [];
+    $('ap-reqs').hidden = !current || !reqs.length;
+    reqs.slice().reverse().forEach(r => {
+      const card = el('div', 'share');
+      const top = el('div', 'share-top');
+      top.appendChild(el('span', 'muted', t('ap_req_line')(t('ap_m')[r.moment], r.author_name || '—', fmtDate(r.created_at), fmtDate(r.expires_at), r.expired)));
+      if (r.waiting) {
+        const b = el('button', 'btn btn-ghost btn-sm', t('ap_resend')); b.type = 'button';
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          try { const x = await api('POST', '/api/approvals/resend', { request_id: r.id }); showMsg($('ap-msg'), 'ok', t('ap_resent')(x.sent_to.join(', ') || '—')); await loadApprovals(current); }
+          catch (err) { if (err.status === 401) return gate(); showMsg($('ap-msg'), 'err', err.message); }
+          finally { b.disabled = false; }
+        });
+        top.appendChild(b);
+      }
+      card.appendChild(top);
+      card.appendChild(el('div', 'small', r.candidates.map(candName).join(' · ')));
+      const ul = el('ul');
+      r.approvers.forEach(a => ul.appendChild(el('li', 'muted small', t('ap_appr_line')(a.name, a.role, a.answered, r.candidates.length, a.viewed))));
+      card.appendChild(ul);
+      list.appendChild(card);
+    });
+  }
+
+  const apDlg = $('ap-dlg');
+  let apMoment = null;
+  function apPickList() {
+    const pick = $('ap-pick'); pick.textContent = '';
+    const mine = (aps && aps.candidates) || {};
+    let any = false;
+    current.ranking.candidates.forEach((c, i) => {
+      const st = stageOf(c.id), a = (mine[c.id] || {})[apMoment];
+      const out = st === 'rejected' || st === 'withdrew' || (apMoment === 'B' ? st !== 'screening' : ['offer', 'hired'].includes(st));
+      const busy = a && ['pending', 'approved', 'overridden'].includes(a.status);
+      if (out || busy) return;
+      any = true;
+      const lab = el('label', 'check'); lab.style.marginBottom = '0';
+      const box = el('input'); box.type = 'checkbox'; box.value = c.id; box.checked = false;
+      lab.appendChild(box); lab.appendChild(el('span', '', `${i + 1}. ${candName(c.id)} · ${c.score}` + (a && a.status === 'held' ? ` · ${t('ap_st').held}` : '')));
+      pick.appendChild(lab);
+    });
+    if (!any) pick.appendChild(el('div', 'muted small', t('ap_none_pick')));
+  }
+  function openApproval() {
+    if (!current || !aps) return;
+    const moments = apMoments();
+    apMoment = moments.includes('B') && current.ranking.candidates.some(c => stageOf(c.id) === 'screening') ? 'B' : moments[moments.length - 1];
+    const box = $('ap-moments'); box.textContent = '';
+    moments.forEach(m => {
+      const lab = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'ap-m'; r.value = m; r.checked = m === apMoment;
+      r.addEventListener('change', () => { apMoment = m; apPickList(); });
+      lab.appendChild(r); lab.appendChild(el('span', '', `${t('ap_m')[m]} · ${t('ap_rule')[aps.rules[m]]}`)); box.appendChild(lab);
+    });
+    apPickList();
+    $('ap-note').value = ''; $('ap-dlg-msg').hidden = true; $('ap-ok').hidden = false; $('ap-form').hidden = false;
+    if (apDlg.showModal) apDlg.showModal();
+  }
+  $('ap-send').addEventListener('click', openApproval);
+  $('ap-cancel').addEventListener('click', () => apDlg.close());
+  $('ap-ok').addEventListener('click', async () => {
+    const ids = [...$('ap-pick').querySelectorAll('input:checked')].map(x => x.value);
+    if (!ids.length) return showMsg($('ap-dlg-msg'), 'err', t('ap_need_pick'));
+    if (ids.length > MAX_SHARE) return showMsg($('ap-dlg-msg'), 'err', t('sh_max')(MAX_SHARE));
+    $('ap-ok').disabled = true;
+    try {
+      const r = await api('POST', '/api/approvals', { evaluation_id: current.id, moment: apMoment, candidates: ids, note: $('ap-note').value.trim(), lang: LANG });
+      $('ap-form').hidden = true; $('ap-ok').hidden = true;
+      showMsg($('ap-dlg-msg'), 'ok', t('ap_sent')(r.request.approvers.length, fmtDate(r.request.expires_at)));
+      loadApprovals(current);
+    } catch (err) {
+      if (err.status === 401) { apDlg.close(); return gate(); }
+      showMsg($('ap-dlg-msg'), 'err', err.message);
+    } finally { $('ap-ok').disabled = false; }
+  });
+
+  // Job form: approvers, moments and deadline (saved with the job).
+  let apForm = null;
+  function renderApForm(cfg) {
+    const box = $('j-ap'); box.textContent = '';
+    box.hidden = !apOn();
+    if (!apOn()) { apForm = null; return; }
+    apForm = cfg ? JSON.parse(JSON.stringify(cfg)) : { approvers: [], moments: {}, days: 3 };
+    apForm.initial = JSON.stringify({ a: apForm.approvers, m: apForm.moments, d: apForm.days });
+    box.appendChild(el('div', 'small', t('ap_title'))).style.fontWeight = '700';
+    box.appendChild(el('div', 'muted small', t('ap_lead')));
+    const ms = el('div', 'ap-cfg');
+    ['B', 'C'].forEach(m => {
+      const row = el('div', 'ap-cfg-row');
+      const lab = el('label', 'check'); lab.style.margin = '0';
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!apForm.moments[m];
+      const sel = el('select'); ['all', 'majority', 'any'].forEach(r => { const o = el('option', '', t('ap_rule')[r]); o.value = r; sel.appendChild(o); });
+      sel.value = apForm.moments[m] || 'all'; sel.disabled = !cb.checked; sel.setAttribute('aria-label', t('ap_m')[m]);
+      cb.addEventListener('change', () => { apForm.moments[m] = cb.checked ? sel.value : null; sel.disabled = !cb.checked; });
+      sel.addEventListener('change', () => { if (cb.checked) apForm.moments[m] = sel.value; });
+      lab.appendChild(cb); lab.appendChild(el('span', '', t('ap_m')[m]));
+      row.appendChild(lab); row.appendChild(sel); ms.appendChild(row);
+    });
+    const dr = el('div', 'ap-cfg-row'); dr.appendChild(el('span', 'small', t('ap_days')));
+    const ds = el('select'); for (let d = 1; d <= 7; d++) { const o = el('option', '', t('ap_days_n')(d)); o.value = d; ds.appendChild(o); }
+    ds.value = apForm.days || 3; ds.addEventListener('change', () => { apForm.days = Number(ds.value); }); dr.appendChild(ds); ms.appendChild(dr);
+    box.appendChild(ms);
+    box.appendChild(el('div', 'small', t('ap_approvers'))).style.cssText = 'font-weight:600;margin-top:8px';
+    const list = el('div', 'ap-list'); box.appendChild(list);
+    const addBtn = el('button', 'btn btn-ghost btn-sm', t('ap_add')); addBtn.type = 'button';
+    const draw = () => {
+      list.textContent = '';
+      apForm.approvers.forEach((a, i) => {
+        const row = el('div', 'ap-row');
+        [['name', 'ap_name_ph', 100], ['email', 'ap_email_ph', 120], ['role', 'ap_role_ph', 60]].forEach(([k, ph, max]) => {
+          const inp = el('input'); inp.maxLength = max; inp.placeholder = t(ph); inp.setAttribute('aria-label', t(ph)); inp.value = a[k] || '';
+          if (k === 'email') inp.type = 'email';
+          inp.addEventListener('input', () => { a[k] = inp.value.trim(); });
+          row.appendChild(inp);
+        });
+        ['B', 'C'].forEach(m => {
+          const lab = el('label', 'check'); lab.style.margin = '0';
+          const cb = el('input'); cb.type = 'checkbox'; cb.checked = (a.moments || ['B', 'C']).includes(m);
+          cb.addEventListener('change', () => { const s = new Set(a.moments || ['B', 'C']); cb.checked ? s.add(m) : s.delete(m); a.moments = ['B', 'C'].filter(x => s.has(x)); });
+          lab.appendChild(cb); lab.appendChild(el('span', 'small', t('ap_m_short')[m])); row.appendChild(lab);
+        });
+        const rm = el('button', 'btn btn-ghost btn-sm', t('ap_remove')); rm.type = 'button';
+        rm.addEventListener('click', () => { apForm.approvers.splice(i, 1); draw(); });
+        row.appendChild(rm);
+        list.appendChild(row);
+      });
+      addBtn.hidden = apForm.approvers.length >= 5;
+    };
+    addBtn.addEventListener('click', () => { apForm.approvers.push({ name: '', email: '', role: '', moments: ['B', 'C'] }); draw(); });
+    draw(); box.appendChild(addBtn);
+  }
+  // Saves the job's approval settings when they changed. Throws with a translated message on errors.
+  async function saveApForm(jobId) {
+    if (!apForm || !apOn()) return;
+    const approvers = apForm.approvers.filter(a => a.name || a.email);
+    const moments = Object.fromEntries(Object.entries(apForm.moments).filter(([, v]) => v));
+    if (JSON.stringify({ a: approvers, m: moments, d: apForm.days }) === JSON.stringify({ a: JSON.parse(apForm.initial).a, m: Object.fromEntries(Object.entries(JSON.parse(apForm.initial).m).filter(([, v]) => v)), d: JSON.parse(apForm.initial).d })) return;
+    if (Object.keys(moments).some(m => !approvers.some(a => (a.moments || []).includes(m))) || approvers.some(a => !a.name || !a.email)) throw new Error(t('ap_need'));
+    await api('POST', '/api/jobs/approval', { id: jobId, approvers, moments, days: apForm.days });
+  }
 
   // ── Refer and earn ───────────────────────────────────────────────────────
   let referral = null;
@@ -1349,8 +1553,10 @@
     $('j-msg').hidden = true; $('j-form').hidden = false;
     if (j) {
       $('j-title').value = j.title; $('j-slug').value = j.slug; $('j-desc').value = '';
-      try { const r = await api('GET', '/api/jobs/get?id=' + encodeURIComponent(j.id)); $('j-desc').value = r.job.job_text; } catch (err) { showMsg($('j-msg'), 'err', err.message); }
+      renderApForm(null);
+      try { const r = await api('GET', '/api/jobs/get?id=' + encodeURIComponent(j.id)); $('j-desc').value = r.job.job_text; renderApForm(r.job.approval); } catch (err) { showMsg($('j-msg'), 'err', err.message); }
     } else {
+      renderApForm(null);
       $('j-title').value = ''; $('j-slug').value = '';
       $('j-desc').value = $('job').value.trim();   // the description already typed in the comparison, if any
     }
@@ -1369,13 +1575,16 @@
       if (editingJob === 'new') {
         const body = { title, job_text };
         if (slug) body.slug = slug;
-        pick = (await api('POST', '/api/jobs', body)).job.id;
+        const created = (await api('POST', '/api/jobs', body)).job;
+        pick = created.id;
+        editingJob = created;   // saved: a retry after an approval error must not create it twice
       } else {
         const body = { id: editingJob.id, title, job_text };
         if (slug && slug !== editingJob.slug) body.slug = slug;
         await api('POST', '/api/jobs/update', body);
         if (currentJob && currentJob.id === editingJob.id) pick = editingJob.id;
       }
+      await saveApForm(editingJob.id);
       closeJobForm();
       await loadJobs();
       // The new comparison follows the job just saved, unless a round is half-way.

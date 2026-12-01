@@ -17,6 +17,8 @@
   }
   let data = null;
   const picks = {}, notes = {}, ratings = {};
+  // An approver's personal link (approval before moving on): the name comes with the link.
+  const ap = () => data && data.approval;
 
   const label = c => c.label || (LANG === 'en' ? 'Candidate ' : 'Candidato ') + c.id;
   // The evaluation calls candidates "Candidate A"; show the label the recruiter chose instead.
@@ -33,7 +35,14 @@
     $('sp-from').textContent = t('sp_from')(data.author_name || '—', data.organization || '—');
     $('sp-note').hidden = !data.note;
     if (data.note) $('sp-note').textContent = `${t('sp_note')}: ${data.note}`;
-    $('sp-valid').textContent = t('sp_valid')(fmtDate(data.expires_at));
+    $('sp-valid').textContent = ap() ? t('ap_sp_until')(fmtDate(data.approval.due_at)) : t('sp_valid')(fmtDate(data.expires_at));
+    if (ap()) {
+      document.querySelector('#sp h1').textContent = t('ap_sp_title');
+      $('sp-from').textContent = t('sp_from')(data.author_name || '—', data.organization || '—') + ' ' +
+        t('ap_sp_lead')(t('ap_m_short')[data.approval.moment], t('ap_rule')[data.approval.rule]);
+      $('sp-panel').textContent = t('ap_sp_you')(data.approval.approver_name, data.approval.approver_role);
+      $('sp-name').closest('.field').hidden = true;
+    }
     const list = $('sp-list'); list.textContent = '';
     data.candidates.forEach(c => {
       const card = el('div', 'cand');
@@ -83,17 +92,47 @@
         });
         d.appendChild(ol); card.appendChild(d);
       }
+      // Moment C: the interview scorecards the team filled in
+      if (ap() && c.scorecards && c.scorecards.length) {
+        const d = el('details', 'iq'); d.open = true;
+        d.appendChild(el('summary', '', `${t('ap_sp_sc')} (${c.scorecards.length})`));
+        const ul = el('ul', 'panel');
+        c.scorecards.forEach(sc => {
+          const li = el('li');
+          li.appendChild(el('span', 'dec ' + sc.recommendation, t('dec')[sc.recommendation]));
+          li.appendChild(el('span', 'muted small', ` ${sc.interviewer_name || '—'} · ${sc.overall}/5` + (sc.notes ? ` — “${sc.notes}”` : '')));
+          ul.appendChild(li);
+        });
+        d.appendChild(ul); card.appendChild(d);
+      }
       // Answer
       card.appendChild(el('div', 'small', t('sp_answer'))).style.cssText = 'font-weight:700;margin-top:14px';
+      const locked = !!(ap() && c.locked);
+      if (locked) card.appendChild(el('div', 'msg info', t('ap_sp_locked')));
       const dec = el('div', 'decide');
       ['advance', 'maybe', 'reject'].forEach(v => {
-        const lab = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'dec-' + c.id; r.value = v; r.checked = picks[c.id] === v;
+        const lab = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'dec-' + c.id; r.value = v; r.checked = picks[c.id] === v; r.disabled = locked;
         r.addEventListener('change', () => { picks[c.id] = v; });
         lab.appendChild(r); lab.appendChild(el('span', '', t('dec')[v])); dec.appendChild(lab);
       });
       card.appendChild(dec);
-      // Optional overall rating 1–5
-      const rt = el('div', 'decide sp-rate');
+      // The other approvers' answers, shown only after this approver answered the candidate
+      let othersBox = null;
+      if (ap() && c.others) {
+        const box = othersBox = el('div', 'small'); box.style.marginTop = '8px';
+        box.appendChild(el('div', '', t('ap_sp_others'))).style.fontWeight = '700';
+        if (!c.others.length) box.appendChild(el('div', 'muted', t('ap_sp_others_none')));
+        const ul = el('ul', 'panel');
+        c.others.forEach(o => {
+          const li = el('li');
+          li.appendChild(el('span', 'dec ' + o.decision, t('dec')[o.decision]));
+          li.appendChild(el('span', 'muted small', ` ${o.name}${o.role ? ' (' + o.role + ')' : ''}` + (o.comment ? ` — “${o.comment}”` : '')));
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      // Optional overall rating 1–5 (hiring-manager links only)
+      const rt = el('div', 'decide sp-rate'); rt.hidden = !!ap();
       rt.appendChild(el('span', 'small muted', t('sp_rate')));
       for (let v = 1; v <= 5; v++) {
         const lab = el('label'); const r = el('input'); r.type = 'radio'; r.name = 'rate-' + c.id; r.value = v; r.checked = ratings[c.id] === v;
@@ -101,9 +140,10 @@
         lab.appendChild(r); lab.appendChild(el('span', '', String(v))); rt.appendChild(lab);
       }
       card.appendChild(rt);
-      const ta = el('textarea'); ta.maxLength = 500; ta.placeholder = t('sp_comment'); ta.setAttribute('aria-label', t('sp_comment'));
+      const ta = el('textarea'); ta.maxLength = 500; ta.disabled = locked; ta.placeholder = t('sp_comment'); ta.setAttribute('aria-label', t('sp_comment'));
       ta.value = notes[c.id] || ''; ta.addEventListener('input', () => { notes[c.id] = ta.value; });
       card.appendChild(ta);
+      if (othersBox) card.appendChild(othersBox);
       list.appendChild(card);
     });
   }
@@ -119,6 +159,7 @@
     (data.responses || []).forEach(r => { picks[r.candidate_id] = r.decision; notes[r.candidate_id] = r.comment || ''; if (r.overall) ratings[r.candidate_id] = r.overall; if (r.reviewer_name && !$('sp-name').value) $('sp-name').value = r.reviewer_name; });
     try { const n = localStorage.getItem(NAME_KEY); if (n && !$('sp-name').value) $('sp-name').value = n; } catch (e) {}
     $('sp-panel').textContent = data.other_reviewers ? t('sp_others')(data.other_reviewers) : t('sp_panel');
+    if (ap()) document.title = `${t('ap_sp_title')} · MRE·AI`;
     $('sp-loading').hidden = true; $('sp').hidden = false;
     render();
   }
@@ -126,14 +167,20 @@
   $('sp-send').addEventListener('click', async () => {
     const msg = $('sp-msg'); msg.hidden = true;
     const reviewer = $('sp-name').value.trim();
-    const decisions = data.candidates.filter(c => picks[c.id]).map(c => ({ id: c.id, decision: picks[c.id], comment: (notes[c.id] || '').trim(), overall: ratings[c.id] || null }));
+    const decisions = data.candidates.filter(c => picks[c.id] && !(ap() && c.locked)).map(c => ({ id: c.id, decision: picks[c.id], comment: (notes[c.id] || '').trim(), overall: ratings[c.id] || null }));
     if (!decisions.length) return showMsg(msg, 'err', t('sp_need_one'));
-    if (!reviewer) { $('sp-name').focus(); return showMsg(msg, 'err', t('sp_need_name')); }
+    if (!reviewer && !ap()) { $('sp-name').focus(); return showMsg(msg, 'err', t('sp_need_name')); }
     const btn = $('sp-send'); btn.disabled = true;
     try {
       await api('POST', '/api/s/respond', { token, reviewer_name: reviewer, reviewer_id: reviewerId, decisions });
-      try { localStorage.setItem(NAME_KEY, reviewer); } catch (e) {}
-      showMsg(msg, 'ok', t('sp_sent'));
+      if (ap()) {
+        // Show the other approvers' answers now that this one answered
+        try { data = await api('POST', '/api/s/view', { token, reviewer_id: reviewerId }); render(); } catch (e) {}
+        showMsg(msg, 'ok', t('ap_sp_sent'));
+      } else {
+        try { localStorage.setItem(NAME_KEY, reviewer); } catch (e) {}
+        showMsg(msg, 'ok', t('sp_sent'));
+      }
     } catch (err) {
       showMsg(msg, 'err', err.message);
       if (err.status === 410 || err.status === 404) gone(err.message);

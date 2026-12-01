@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>MRE·AI free trial · Tecnologia Santos</title>
-<link rel="stylesheet" href="../trial.css?v=20261128e">
+<link rel="stylesheet" href="../trial.css?v=20261201a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../theme-app.css?v=20261128e">
-<script src="../trial.js?v=20261128f"></script>
+<script src="../trial.js?v=20261201a"></script>
 </head>
 <body>
 <nav class="nav">
@@ -71,6 +71,7 @@
         <div class="field"><label for="j-slug" data-t="j_slug">Short name in the address</label><input id="j-slug" maxlength="48" data-tp="j_slug_auto">
           <div class="hint"><span id="j-addr-prev"></span></div></div>
         <div class="field"><label for="j-desc" data-t="j_desc">Job description</label><textarea id="j-desc" maxlength="6000"></textarea></div>
+        <div class="j-ap" id="j-ap" hidden></div>
         <div id="j-msg" class="msg" hidden></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-primary btn-sm" id="j-save" data-t="j_save">Save job</button>
@@ -177,6 +178,7 @@
         <div class="res-actions no-print">
           <button type="button" class="btn btn-ghost btn-sm" id="add-cvs" data-t="b_add_cvs" hidden>Add CVs to this job</button>
           <button type="button" class="btn btn-primary btn-sm" id="share" data-t="b_share">Share with hiring manager</button>
+          <button type="button" class="btn btn-primary btn-sm" id="ap-send" data-t="ap_send" hidden>Send for approval</button>
           <button type="button" class="btn btn-ghost btn-sm" id="print" data-t="b_print">Print or save as PDF</button>
           <button type="button" class="btn btn-ghost btn-sm" id="export-csv" data-t="b_csv">Download for Excel (CSV)</button>
           <button type="button" class="btn btn-ghost btn-sm" id="crit-report-btn" data-t="b_crit_report" hidden>Criteria report</button>
@@ -196,6 +198,11 @@
       <div class="shares no-print" id="shares" hidden>
         <h3 data-t="sh_list">Shared with hiring managers</h3>
         <div id="share-list"></div>
+      </div>
+      <div class="shares no-print" id="ap-reqs" hidden>
+        <h3 data-t="ap_requests">Approval requests</h3>
+        <div id="ap-msg" class="msg" hidden></div>
+        <div id="ap-req-list"></div>
       </div>
     </section>
 
@@ -319,6 +326,24 @@
     </div>
   </dialog>
 
+  <dialog id="ap-dlg" class="dlg">
+    <h3 class="neutral" data-t="ap_send">Send for approval</h3>
+    <p class="muted small" data-t="ap_dlg_lead"></p>
+    <div id="ap-form">
+      <div class="small" style="font-weight:600;margin-top:12px" data-t="ap_moment">Moment</div>
+      <div class="decide" id="ap-moments"></div>
+      <div class="small" style="font-weight:600;margin-top:12px" data-t="ap_pick">Candidates</div>
+      <div class="pick" id="ap-pick"></div>
+      <label class="small" for="ap-note" style="font-weight:600" data-t="ap_note">Message to the approvers (optional)</label>
+      <textarea id="ap-note" maxlength="500"></textarea>
+    </div>
+    <div id="ap-dlg-msg" class="msg" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="ap-cancel" data-t="ap_close">Close</button>
+      <button type="button" class="btn btn-primary btn-sm" id="ap-ok" data-t="ap_ok">Send</button>
+    </div>
+  </dialog>
+
   <dialog id="cf-dlg" class="dlg">
     <h3 id="cf-title"></h3>
     <p class="muted small" id="cf-text"></p>
@@ -350,7 +375,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html">Privacy Policy</a> · <a href="../../terms-of-service.html">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261128e"></script>
+<script src="app.js?v=20261201a"></script>
 <script src="../plans.js?v=20261127c"></script>
 </body>
 </html>

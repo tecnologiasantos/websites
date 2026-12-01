@@ -342,3 +342,22 @@ footer a{color:inherit}
 .in-row select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--white)}
 .j-new-cvs{background:#e6fffa;color:#234e52;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
 .in-job{background:#e6fffa;border:1px solid #81e6d9;border-radius:10px;padding:10px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+
+/* Approval before moving on (2026-12-01) */
+.ap{margin:8px 0 2px}
+.ap:empty{display:none}
+.ap-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;margin:4px 0}
+.ap-line .btn{margin-left:auto}
+.ap-m{font-weight:700;font-size:12px;color:var(--text)}
+.ap-badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--amber-light);color:var(--amber)}
+.ap-badge.approved,.ap-badge.overridden{background:var(--teal-light);color:var(--teal)}
+.ap-badge.held{background:var(--danger-light);color:var(--danger)}
+.ap-badge.none{background:#edf2f7;color:#4a5568;font-weight:600}
+.ap ul.panel{margin:2px 0 6px}
+.j-ap{border-top:1px solid var(--border);margin:6px 0 12px;padding-top:12px}
+.ap-cfg{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0}
+.ap-cfg-row{display:flex;align-items:center;gap:8px}
+.ap-cfg select,.ap-row input{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
+.ap-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.ap-row input{flex:1 1 150px;min-width:120px}
+.ap-row label.check,.ap-cfg label.check{display:inline-flex;align-items:center;gap:4px;width:auto;flex:0 0 auto}

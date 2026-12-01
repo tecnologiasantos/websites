@@ -161,7 +161,7 @@ footer a{color:inherit}
 /* job upload + delete dialog */
 .job-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .job-head label{margin:0}
-.dlg{border:none;border-radius:var(--radius);padding:24px;max-width:480px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.dlg{margin:auto;border:none;border-radius:var(--radius);padding:24px;max-width:480px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .dlg::backdrop{background:rgba(15,23,42,.55)}
 .dlg h3{margin-top:0;color:var(--danger)}
 .del-list{margin:10px 0 14px;padding-left:18px}

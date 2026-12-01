@@ -897,7 +897,7 @@
   // GET/POST /api/jobs/notices: which notices go out, their language and one optional message per notice.
   let ntForm = null;
   const NT_MSG_KINDS = ['received', 'advanced', 'closed', 'filled'];
-  function renderNtForm(r) {
+  function renderNtForm(r, loading) {
     const box = $('j-nt'); box.textContent = '';
     box.hidden = !feat('board');
     if (box.hidden) { ntForm = null; return; }
@@ -936,7 +936,7 @@
         const p = r.preview[k]; if (!p) return;
         const b = el('div', 'nt-prev'); b.appendChild(el('b', 'small', p.subject)); b.appendChild(el('pre', '', p.text)); pv.appendChild(b);
       });
-    } else pv.appendChild(el('p', 'muted small', t('nt_saved_first')));
+    } else pv.appendChild(el('p', 'muted small', loading ? t('u_loading') : t('nt_saved_first')));   // a saved job: its texts are on their way
     box.appendChild(pv);
   }
   async function saveNtForm(jobId) {
@@ -1114,10 +1114,29 @@
     } catch (err) {
       if (err.status === 401) return gate();
       showMsg($('bd-msg'), 'err', err.message);
+      // The message says "use Send for approval": put that button right here, not only in the ranking.
+      if (err.code === 'approval_required' && past.some(e => e.id === c.evaluation_id)) {
+        const b = el('button', 'btn btn-primary btn-sm', t('ap_send')); b.type = 'button'; b.style.marginLeft = '8px';
+        b.addEventListener('click', () => bdSendForApproval(c));
+        $('bd-msg').appendChild(b);
+      }
       if (opts.fromDialog) throw err;
     } finally {
       bdBusy.delete(key);
     }
+  }
+  // "Send for approval" from the board: opens the candidate's comparison and the same dialog as the
+  // ranking, with this candidate already ticked.
+  async function bdSendForApproval(c) {
+    const ev = past.find(e => e.id === c.evaluation_id);
+    if (!ev) return;
+    const d = $('bd-dlg'); if (d.open) d.close();
+    renderResults(ev);
+    await loadApprovals(ev);
+    if (!aps) return;
+    openApproval();
+    const box = $('ap-pick').querySelector(`input[value="${CSS.escape(String(c.candidate_id))}"]`);
+    if (box) box.checked = true;
   }
   // Closing a candidate: the "Process closed" notice only goes out when the recruiter ticks it here.
   function askClose(c, stage) {
@@ -1154,6 +1173,11 @@
       c.author_name ? t('bd_by')(c.author_name) : ''].filter(Boolean).join(' · ');
     const apb = $('bd-d-ap'); apb.textContent = '';
     if (c.approval) apb.appendChild(el('div', 'msg info', `🔒 ${t('ap_m')[c.approval.moment] || ''}: ${t('bd_appr')(c.approval.approved, c.approval.needed)} · ${t('bd_locked')}`));
+    else if (bdApprovalOn && ['screening', 'interview'].includes(c.stage) && past.some(e => e.id === c.evaluation_id)) {
+      const b = el('button', 'btn btn-ghost btn-sm', t('ap_send')); b.type = 'button';
+      b.addEventListener('click', () => bdSendForApproval(c));
+      apb.appendChild(b);
+    }
     $('bd-d-msg').hidden = true;
     renderBdContact(c);
     const ul = $('bd-d-hist'); ul.textContent = '';
@@ -1964,9 +1988,9 @@
     $('j-msg').hidden = true; $('j-form').hidden = false;
     if (j) {
       $('j-title').value = j.title; $('j-slug').value = j.slug; $('j-desc').value = '';
-      renderApForm(null); renderNtForm(null);
+      renderApForm(null); renderNtForm(null, true);
       try { const r = await api('GET', '/api/jobs/get?id=' + encodeURIComponent(j.id)); $('j-desc').value = r.job.job_text; renderApForm(r.job.approval); } catch (err) { showMsg($('j-msg'), 'err', err.message); }
-      if (feat('board')) api('GET', '/api/jobs/notices?id=' + encodeURIComponent(j.id)).then(r => { if (editingJob && editingJob.id === j.id) renderNtForm(r); }).catch(() => {});
+      if (feat('board')) api('GET', '/api/jobs/notices?id=' + encodeURIComponent(j.id)).then(r => { if (editingJob && editingJob.id === j.id) renderNtForm(r); }).catch(() => { if (editingJob && editingJob.id === j.id) renderNtForm(null); });
     } else {
       renderApForm(null); renderNtForm(null);
       $('j-title').value = ''; $('j-slug').value = '';

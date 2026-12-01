@@ -159,7 +159,8 @@
     (data.responses || []).forEach(r => { picks[r.candidate_id] = r.decision; notes[r.candidate_id] = r.comment || ''; if (r.overall) ratings[r.candidate_id] = r.overall; if (r.reviewer_name && !$('sp-name').value) $('sp-name').value = r.reviewer_name; });
     try { const n = localStorage.getItem(NAME_KEY); if (n && !$('sp-name').value) $('sp-name').value = n; } catch (e) {}
     $('sp-panel').textContent = data.other_reviewers ? t('sp_others')(data.other_reviewers) : t('sp_panel');
-    if (ap()) document.title = `${t('ap_sp_title')} · MRE·AI`;
+    // An approval link keeps its own tab title (the <title> data-t would put "shortlist" back on a language change)
+    if (ap()) { delete document.querySelector('title').dataset.t; document.title = `${t('ap_sp_title')} · MRE·AI`; }
     $('sp-loading').hidden = true; $('sp').hidden = false;
     render();
   }

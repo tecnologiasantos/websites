@@ -976,6 +976,7 @@
   const BD_OPEN = ['screening', 'approval', 'interview', 'offer', 'hired'];
   const BD_CLOSED = ['rejected', 'withdrew'];
   let board = null, bdJob = null, bdTab = 'screening', bdApprovalOn = false, bdDrag = null;
+  const bdBusy = new Set(); // cards with a move on its way to the server
   const bdKey = c => c.evaluation_id + '|' + c.candidate_id;
   function bdName(c) {
     const nm = loadNames(c.evaluation_id)[c.candidate_id];
@@ -1096,10 +1097,17 @@
     if (c.column === 'approval') return showMsg($('bd-msg'), 'err', t('bd_locked'));
     if ((stage === 'rejected' || stage === 'withdrew') && !opts.confirmed) return askClose(c, stage);
     if (stage === c.stage) return;
+    // One move per card at a time: a second change event (a select firing twice, a drop right after the
+    // menu) would repeat the POST after the first one went through, and its refusal used to leave a red
+    // "needs approval" message over a move that worked.
+    const key = bdKey(c);
+    if (bdBusy.has(key)) return;
+    bdBusy.add(key);
     const body = { evaluation_id: c.evaluation_id, candidate_id: c.candidate_id, stage };
     if (opts.notify) { body.notify_candidate = true; if (opts.message) body.message = opts.message; }
     try {
       const r = await api('POST', '/api/stages', body);
+      c.stage = stage; // the old card object, if anything still points at it, now matches the server
       showMsg($('bd-msg'), 'ok', t('bd_moved')(bdName(c), t('bd_col')[stage]) + (r.notice_queued ? ' ✉ ' + t('bd_notice_q') : ''));
       if (current && current.id === c.evaluation_id) loadStages(current);
       await loadBoard();
@@ -1107,6 +1115,8 @@
       if (err.status === 401) return gate();
       showMsg($('bd-msg'), 'err', err.message);
       if (opts.fromDialog) throw err;
+    } finally {
+      bdBusy.delete(key);
     }
   }
   // Closing a candidate: the "Process closed" notice only goes out when the recruiter ticks it here.

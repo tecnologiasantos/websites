@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>MRE·AI free trial · Tecnologia Santos</title>
-<link rel="stylesheet" href="../trial.css?v=20261201a">
+<link rel="stylesheet" href="../trial.css?v=20261201b">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../theme-app.css?v=20261128e">
-<script src="../trial.js?v=20261201a"></script>
+<script src="../trial.js?v=20261201b"></script>
 </head>
 <body>
 <nav class="nav">
@@ -72,6 +72,7 @@
           <div class="hint"><span id="j-addr-prev"></span></div></div>
         <div class="field"><label for="j-desc" data-t="j_desc">Job description</label><textarea id="j-desc" maxlength="6000"></textarea></div>
         <div class="j-ap" id="j-ap" hidden></div>
+        <div class="j-nt" id="j-nt" hidden></div>
         <div id="j-msg" class="msg" hidden></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-primary btn-sm" id="j-save" data-t="j_save">Save job</button>
@@ -99,7 +100,30 @@
           <div class="muted small" id="in-privacy"></div>
         </div>
         <div id="in-unassigned"></div>
+        <div class="tz-row" id="tz-row" hidden>
+          <label for="tz-sel" data-t="tz_label">Company time zone</label>
+          <div class="j-mb-row"><select id="tz-sel"></select>
+            <button type="button" class="btn btn-ghost btn-sm" id="tz-save" data-t="tz_save">Save</button></div>
+          <div class="muted small" data-t="tz_hint"></div>
+          <div id="tz-msg" class="msg" hidden></div>
+        </div>
       </div>
+    </section>
+
+    <section class="card no-print" id="board" hidden>
+      <div class="bar bd-head">
+        <div><div class="label" data-t="bd_title">Job board</div><h2 style="margin:0" id="bd-job"></h2><div class="muted small" id="bd-sub"></div></div>
+        <div class="bd-tools">
+          <span class="bd-stale" id="bd-stale-w"><label class="small" for="bd-stale" data-t="bd_stale">Flag stalled after</label><select id="bd-stale"></select></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="bd-reload" data-t="bd_reload">Refresh</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="bd-close" data-t="bd_close">Close board</button>
+        </div>
+      </div>
+      <div id="bd-msg" class="msg" hidden></div>
+      <div class="bd-tabs" id="bd-tabs" role="tablist"></div>
+      <div class="bd-cols" id="bd-cols"></div>
+      <details class="bd-closed" id="bd-closed"><summary id="bd-closed-sum"></summary><div class="bd-cols bd-cols-closed" id="bd-closed-cols"></div></details>
+      <p class="muted small" data-t="bd_note"></p>
     </section>
 
     <section class="card no-print" id="new">
@@ -222,9 +246,27 @@
         <h2 style="margin:0" data-t="in_title">Leadership dashboard</h2>
         <div class="in-period" id="in-period"></div>
       </div>
+      <div class="in-range" id="in-range" hidden>
+        <label class="small"><span data-t="mt_from">From</span> <input type="date" id="in-from"></label>
+        <label class="small"><span data-t="mt_to">To</span> <input type="date" id="in-to"></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="in-apply" data-t="mt_apply">Apply</button>
+      </div>
       <div class="in-cards" id="in-cards"></div>
       <div id="in-people"></div>
       <p class="muted small" id="in-note"></p>
+      <div class="mt" id="mt" hidden>
+        <div class="bar" style="margin:14px 0 6px">
+          <div><h3 style="margin:0" data-t="mt_title">Hiring indicators</h3><div class="muted small" id="mt-period"></div></div>
+          <div class="mt-tools no-print-mt">
+            <select id="mt-job" aria-label="Job"></select>
+            <button type="button" class="btn btn-ghost btn-sm" id="mt-csv" data-t="mt_csv">Download CSV</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="mt-print" data-t="mt_print">Print or save as PDF</button>
+          </div>
+        </div>
+        <div id="mt-body"></div>
+        <div id="mt-msg" class="msg" hidden></div>
+        <p class="muted small" data-t="mt_few_note"></p>
+      </div>
     </section>
 
     <section class="card no-print ref-card" id="referral" hidden>
@@ -344,6 +386,41 @@
     </div>
   </dialog>
 
+  <dialog id="bd-dlg" class="dlg bd-dlg">
+    <h3 class="neutral" id="bd-d-title"></h3>
+    <div class="muted small" id="bd-d-meta"></div>
+    <div class="bd-d-ap" id="bd-d-ap"></div>
+    <div id="bd-d-ct"></div>
+    <div class="small" style="font-weight:700;margin-top:12px" data-t="bd_hist">Notices</div>
+    <ul class="bd-d-hist" id="bd-d-hist"></ul>
+    <div id="bd-d-msg" class="msg" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="bd-d-rank" data-t="bd_open_rank">Open the ranking</button>
+      <button type="button" class="btn btn-primary btn-sm" id="bd-d-close" data-t="ap_close">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="cl-dlg" class="dlg">
+    <h3 class="neutral" data-t="cl_title">Close the process for this candidate?</h3>
+    <p class="muted small" id="cl-who"></p>
+    <div class="small" style="font-weight:600;margin-top:10px" data-t="cl_why">How it ended</div>
+    <label class="check" style="margin:6px 0 0"><input type="radio" name="cl-why" value="rejected" checked><span data-t="cl_rejected">The team is not moving on</span></label>
+    <label class="check" style="margin:4px 0 0"><input type="radio" name="cl-why" value="withdrew"><span data-t="cl_withdrew">The candidate withdrew</span></label>
+    <div id="cl-nt">
+      <label class="check" style="margin:12px 0 0"><input type="checkbox" id="cl-notify"><span data-t="cl_notify">Send the notice</span></label>
+      <div class="field" id="cl-msg-f" style="margin:6px 0 0" hidden>
+        <label for="cl-msg" class="small" data-t="cl_msg"></label>
+        <textarea id="cl-msg" maxlength="500" rows="3"></textarea>
+      </div>
+    </div>
+    <p class="muted small" id="cl-none" data-t="cl_no_contact" hidden></p>
+    <div id="cl-err" class="msg" hidden></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="cl-cancel" data-t="cl_cancel">Cancel</button>
+      <button type="button" class="btn btn-primary btn-sm" id="cl-ok" data-t="cl_ok">Close process</button>
+    </div>
+  </dialog>
+
   <dialog id="cf-dlg" class="dlg">
     <h3 id="cf-title"></h3>
     <p class="muted small" id="cf-text"></p>
@@ -351,6 +428,7 @@
       <label for="cf-word" class="small" id="cf-word-label"></label>
       <input type="text" id="cf-word" autocomplete="off" spellcheck="false">
     </div>
+    <label class="check" id="cf-check-f" style="margin:12px 0 0" hidden><input type="checkbox" id="cf-check"><span id="cf-check-l"></span></label>
     <div class="field" id="cf-reason-f" style="margin:12px 0 0" hidden>
       <label for="cf-reason" class="small" data-t="cf_reason"></label>
       <input type="text" id="cf-reason" maxlength="300" autocomplete="off">
@@ -375,7 +453,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html">Privacy Policy</a> · <a href="../../terms-of-service.html">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261201a"></script>
+<script src="app.js?v=20261201b"></script>
 <script src="../plans.js?v=20261127c"></script>
 </body>
 </html>

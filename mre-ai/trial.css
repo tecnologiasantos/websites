@@ -428,3 +428,6 @@ footer a{color:inherit}
   body.print-mt #insights{display:block!important;box-shadow:none;border:0}
   body.print-mt .no-print-mt,body.print-mt #in-period,body.print-mt #in-range{display:none!important}
 }
+.ap-row label.check input,.ap-cfg label.check input{flex:0 0 auto;min-width:0;width:16px}
+.j-nt .field textarea{min-height:56px}
+.j-nt select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:var(--white);color:var(--text)}

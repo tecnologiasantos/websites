@@ -7,11 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title data-t="doc_app">MRE·AI free trial · Tecnologia Santos</title>
-<link rel="stylesheet" href="../trial.css?v=20261201e">
+<link rel="stylesheet" href="../trial.css?v=20261202a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../theme-app.css?v=20261128e">
-<script src="../trial.js?v=20261201e"></script>
+<script src="../trial.js?v=20261202a"></script>
 </head>
 <body>
 <nav class="nav">
@@ -73,6 +73,7 @@
         <div class="field"><label for="j-desc" data-t="j_desc">Job description</label><textarea id="j-desc" maxlength="6000"></textarea></div>
         <div class="j-ap" id="j-ap" hidden></div>
         <div class="j-nt" id="j-nt" hidden></div>
+        <div class="j-nt j-iv" id="j-iv" hidden></div>
         <div id="j-msg" class="msg" hidden></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn btn-primary btn-sm" id="j-save" data-t="j_save">Save job</button>
@@ -108,6 +109,16 @@
           <div id="tz-msg" class="msg" hidden></div>
         </div>
       </div>
+    </section>
+
+    <section class="card no-print" id="ia" hidden>
+      <details id="ia-det">
+        <summary><span class="label" data-t="iv_title">My interview calendar</span> <span class="muted small" id="ia-state"></span></summary>
+        <p class="muted small" data-t="iv_lead"></p>
+        <div id="ia-body"></div>
+        <div id="ia-msg" class="msg" hidden></div>
+        <button type="button" class="btn btn-primary btn-sm" id="ia-save" data-t="iv_save">Save calendar</button>
+      </details>
     </section>
 
     <section class="card no-print" id="board" hidden>
@@ -390,6 +401,7 @@
     <h3 class="neutral" id="bd-d-title"></h3>
     <div class="muted small" id="bd-d-meta"></div>
     <div class="bd-d-ap" id="bd-d-ap"></div>
+    <div id="bd-d-iv"></div>
     <div id="bd-d-ct"></div>
     <div class="small" style="font-weight:700;margin-top:12px" data-t="bd_hist">Notices</div>
     <ul class="bd-d-hist" id="bd-d-hist"></ul>
@@ -429,6 +441,7 @@
       <input type="text" id="cf-word" autocomplete="off" spellcheck="false">
     </div>
     <label class="check" id="cf-check-f" style="margin:12px 0 0" hidden><input type="checkbox" id="cf-check"><span id="cf-check-l"></span></label>
+    <label class="check" id="cf-check2-f" style="margin:8px 0 0" hidden><input type="checkbox" id="cf-check2"><span id="cf-check2-l"></span></label>
     <div class="field" id="cf-reason-f" style="margin:12px 0 0" hidden>
       <label for="cf-reason" class="small" data-t="cf_reason"></label>
       <input type="text" id="cf-reason" maxlength="300" autocomplete="off">
@@ -453,7 +466,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html" data-t="foot_privacy">Privacy Policy</a> · <a href="../../terms-of-service.html" data-t="foot_terms">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261201e"></script>
+<script src="app.js?v=20261202a"></script>
 <script src="../plans.js?v=20261127c"></script>
 </body>
 </html>

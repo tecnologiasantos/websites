@@ -431,3 +431,25 @@ footer a{color:inherit}
 .ap-row label.check input,.ap-cfg label.check input{flex:0 0 auto;min-width:0;width:16px}
 .j-nt .field textarea{min-height:56px}
 .j-nt select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:var(--white);color:var(--text)}
+
+/* Interview scheduling (2026-12-02): My calendar, candidate's page */
+#ia summary{cursor:pointer;list-style:revert}
+.ia-days{display:grid;gap:8px;margin:10px 0}
+.ia-day{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:start}
+.ia-ranges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ia-range{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:8px;padding:2px 4px}
+.ia-range input,.ia-opt select,.ia-blocked input{border:1px solid var(--border);border-radius:8px;padding:4px 6px;font:inherit;font-size:13px}
+.ia-range input{border:0;padding:2px}
+.ia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.ia-opt{display:flex;flex-direction:column;gap:4px}
+.ia-blocked{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ia-blocked>div{flex:1 0 100%}
+.ia-chips{display:flex;flex-wrap:wrap;gap:4px}
+@media (max-width:520px){.ia-day{grid-template-columns:1fr}}
+.i-days{display:grid;gap:12px;margin:12px 0}
+.i-day b{display:block;margin-bottom:6px}
+.i-slots{display:flex;flex-wrap:wrap;gap:6px}
+.i-slot{border:1px solid var(--border);background:transparent;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;min-width:72px}
+.i-slot[aria-pressed="true"]{border-color:var(--accent,#2563eb);background:var(--accent,#2563eb);color:#fff}
+.i-when{font-size:18px;font-weight:600;margin:6px 0}
+.i-bar{padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}

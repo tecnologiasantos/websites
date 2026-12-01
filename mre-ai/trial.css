@@ -353,7 +353,7 @@ footer a{color:inherit}
 .ap-badge.approved,.ap-badge.overridden{background:var(--teal-light);color:var(--teal)}
 .ap-badge.held{background:var(--danger-light);color:var(--danger)}
 .ap-badge.none{background:#edf2f7;color:#4a5568;font-weight:600}
-.ap ul.panel{margin:2px 0 6px}
+.ap ul.panel{margin:2px 0 6px;padding-left:0;list-style:none}
 .j-ap{border-top:1px solid var(--border);margin:6px 0 12px;padding-top:12px}
 .ap-cfg{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0}
 .ap-cfg-row{display:flex;align-items:center;gap:8px}

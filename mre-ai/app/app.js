@@ -1343,7 +1343,7 @@
     try {
       const r = await api('POST', '/api/stages', body);
       c.stage = stage; // the old card object, if anything still points at it, now matches the server
-      showMsg($('bd-msg'), 'ok', t('bd_moved')(bdName(c), t('bd_col')[stage]) + (r.notice_queued ? ' ✉ ' + t('bd_notice_q') : ''));
+      showMsg($('bd-msg'), 'ok', t('bd_moved')(bdName(c), t('bd_col')[stage]) + (r.notice_queued ? ' ✉ ' + t('bd_notice_q') : r.notice_skipped && t('bd_notice_skip')[r.notice_skipped] ? ' ' + t('bd_notice_skip')[r.notice_skipped] : ''));
       if (current && current.id === c.evaluation_id) loadStages(current);
       await loadBoard();
     } catch (err) {

@@ -920,7 +920,7 @@ const T = {
     u_lead_nojob: org => `You get notices from ${org} about a job, sent by MRE·AI.`, u_confirm: 'Stop notices about this job',
     u_done: 'Done. You will not get more notices about this job.', u_gone: 'This link is no longer valid. Contacts are deleted at the end of the process.',
     u_privacy: 'MRE·AI keeps your e-mail only during the hiring process and deletes it 30 days after the last change. Your CV text is never stored.',
-  }, { 'contact.save': 'Saved a candidate’s contact', 'contact.remove': 'Stopped a candidate’s notices', 'contact.unsubscribe': 'A candidate opted out of notices',
+  }, { 'contact.save': 'Saved a candidate’s contact', 'contact.phone': 'Saved a candidate’s phone', 'contact.remove': 'Stopped a candidate’s notices', 'contact.unsubscribe': 'A candidate opted out of notices',
     'job.notices': 'Changed a job’s notices', 'job.stale_days': 'Changed when a job flags stalled candidates', 'settings.timezone': 'Changed the time zone' }, {
     message_deadline: 'The message cannot promise a deadline.', message_reason: 'The closing message cannot give a reason.', message_too_long: 'Each message is limited to 500 characters.',
     invalid_email: 'Type a valid e-mail address.', invalid_timezone: 'Choose a valid time zone.', invalid_lang: 'Choose a valid language.',
@@ -971,7 +971,7 @@ const T = {
     u_lead_nojob: org => `Você recebe avisos da ${org} sobre uma vaga, enviados pelo MRE·AI.`, u_confirm: 'Não quero mais receber avisos desta vaga',
     u_done: 'Pronto. Você não vai receber mais avisos desta vaga.', u_gone: 'Este link não vale mais. Os contatos são apagados ao fim do processo.',
     u_privacy: 'O MRE·AI guarda seu e-mail só durante o processo seletivo e o apaga 30 dias depois da última mudança. O texto do seu currículo nunca é armazenado.',
-  }, { 'contact.save': 'Salvou o contato de um candidato', 'contact.remove': 'Parou os avisos de um candidato', 'contact.unsubscribe': 'Um candidato saiu da lista de avisos',
+  }, { 'contact.save': 'Salvou o contato de um candidato', 'contact.phone': 'Salvou o telefone de um candidato', 'contact.remove': 'Parou os avisos de um candidato', 'contact.unsubscribe': 'Um candidato saiu da lista de avisos',
     'job.notices': 'Mudou os avisos de uma vaga', 'job.stale_days': 'Mudou o alerta de parado de uma vaga', 'settings.timezone': 'Mudou o fuso horário' }, {
     message_deadline: 'A mensagem não pode prometer prazo.', message_reason: 'A mensagem de encerramento não pode dar motivo.', message_too_long: 'Cada mensagem tem no máximo 500 caracteres.',
     invalid_email: 'Digite um e-mail válido.', invalid_timezone: 'Escolha um fuso horário válido.', invalid_lang: 'Escolha um idioma válido.',
@@ -1022,7 +1022,7 @@ const T = {
     u_lead_nojob: org => `Recibes avisos de ${org} sobre una vacante, enviados por MRE·AI.`, u_confirm: 'No quiero recibir más avisos de esta vacante',
     u_done: 'Listo. No recibirás más avisos de esta vacante.', u_gone: 'Este enlace ya no es válido. Los contactos se borran al final del proceso.',
     u_privacy: 'MRE·AI guarda tu correo solo durante el proceso de selección y lo borra 30 días después del último cambio. El texto de tu CV nunca se almacena.',
-  }, { 'contact.save': 'Guardó el contacto de un candidato', 'contact.remove': 'Detuvo los avisos de un candidato', 'contact.unsubscribe': 'Un candidato salió de la lista de avisos',
+  }, { 'contact.save': 'Guardó el contacto de un candidato', 'contact.phone': 'Guardó el teléfono de un candidato', 'contact.remove': 'Detuvo los avisos de un candidato', 'contact.unsubscribe': 'Un candidato salió de la lista de avisos',
     'job.notices': 'Cambió los avisos de una vacante', 'job.stale_days': 'Cambió la alerta de detenido de una vacante', 'settings.timezone': 'Cambió la zona horaria' }, {
     message_deadline: 'El mensaje no puede prometer un plazo.', message_reason: 'El mensaje de cierre no puede dar un motivo.', message_too_long: 'Cada mensaje tiene como máximo 500 caracteres.',
     invalid_email: 'Escribe un correo válido.', invalid_timezone: 'Elige una zona horaria válida.', invalid_lang: 'Elige un idioma válido.',
@@ -1051,7 +1051,7 @@ const T = {
     iv_newlink_cb: 'Send a new link to choose another time', iv_held: 'Was the interview held?', iv_yes: 'Yes', iv_noshow: 'Did not attend', iv_newlink: 'Send a new link',
     iv_gone: '⚠ The interviewer left the team or was blocked. Reassign it.', iv_reassign: 'Reassign', iv_noemail: 'No e-mail for this candidate: book by hand; only the interviewer gets the invitation.',
     iv_unsub: 'This candidate left the notices list: no link or reminder goes out. You can book by hand.',
-    iv_ok_set: 'Interview booked. The invitations are on their way.', iv_ok_cancel: 'Interview canceled.', iv_ok_link: 'New link sent.', iv_ok_outcome: 'Saved.', iv_ok_reassign: 'Reassigned.',
+    iv_ok_set: 'Interview booked. The invitations are on their way.', iv_ok_resched: 'Interview rescheduled. The invitations are on their way.', iv_phone: 'Phone (for phone interviews)', iv_phone_ph: 'e.g. +55 16 99999-0000', iv_phone_save: 'Save phone', iv_phone_ok: 'Phone saved.', iv_phone_note: 'Goes only into the interviewer’s invitation, never to the candidate, and is deleted with the contact.', iv_phone_need: 'Save the e-mail first, then the phone.', iv_ok_cancel: 'Interview canceled.', iv_ok_link: 'New link sent.', iv_ok_outcome: 'Saved.', iv_ok_reassign: 'Reassigned.',
     iv_go: 'Save', iv_back: 'Back',
     jc_iv: 'Tell the candidates with a booked interview that it was canceled', jc_iv_done: n => `${n} interview${n === 1 ? '' : 's'} canceled.`,
     mt_iv: 'Interviews', mt_iv_sub: (b, r, c, n, w) => `${b} booked · ${r} rescheduled · ${c} canceled · ${n} did not attend · ${w} not chosen yet`,
@@ -1072,7 +1072,7 @@ const T = {
     invalid_gap: 'Choose 0, 10 or 15 minutes.', invalid_limit: 'Choose between 1 and 20 per day.', invalid_notice: 'Choose between 0 and 168 hours.', invalid_ahead: 'Choose between 1 and 60 days.',
     invalid_blocked: 'Check the blocked days.', invalid_format: 'Choose the format.', location_required: 'Fill in the video call link or the address.', invalid_location: 'Paste the full video call link (https://…).',
     note_too_long: 'The note is limited to 300 characters.', invalid_interviewer: 'Choose someone of the team.', invalid_time: 'Choose a future date and time.',
-    new_link_closed: 'A new link cannot be sent for this interview.', invalid_outcome: 'Choose an answer.',
+    new_link_closed: 'A new link cannot be sent for this interview.', invalid_outcome: 'Choose an answer.', invalid_phone: 'Type a valid phone number, with area code.', contact_required: 'Save the candidate’s e-mail first.',
   });
   add('pt', {
     doc_i: 'Entrevista · MRE·AI · Tecnologia Santos',
@@ -1092,7 +1092,7 @@ const T = {
     iv_newlink_cb: 'Enviar novo link para escolher outro horário', iv_held: 'Entrevista realizada?', iv_yes: 'Sim', iv_noshow: 'Não compareceu', iv_newlink: 'Enviar novo link',
     iv_gone: '⚠ Quem entrevista saiu da equipe ou foi bloqueado. Reatribua.', iv_reassign: 'Reatribuir', iv_noemail: 'Sem e-mail do candidato: marque à mão; só quem entrevista recebe o convite.',
     iv_unsub: 'Este candidato saiu da lista de avisos: não recebe link nem lembrete. Você pode marcar à mão.',
-    iv_ok_set: 'Entrevista marcada. Os convites estão a caminho.', iv_ok_cancel: 'Entrevista cancelada.', iv_ok_link: 'Novo link enviado.', iv_ok_outcome: 'Registrado.', iv_ok_reassign: 'Reatribuída.',
+    iv_ok_set: 'Entrevista marcada. Os convites estão a caminho.', iv_ok_resched: 'Entrevista remarcada. Os convites estão a caminho.', iv_phone: 'Telefone (para entrevista por telefone)', iv_phone_ph: 'ex.: +55 16 99999-0000', iv_phone_save: 'Salvar telefone', iv_phone_ok: 'Telefone salvo.', iv_phone_note: 'Vai só no convite de quem entrevista, nunca para o candidato, e é apagado junto com o contato.', iv_phone_need: 'Salve primeiro o e-mail, depois o telefone.', iv_ok_cancel: 'Entrevista cancelada.', iv_ok_link: 'Novo link enviado.', iv_ok_outcome: 'Registrado.', iv_ok_reassign: 'Reatribuída.',
     iv_go: 'Salvar', iv_back: 'Voltar',
     jc_iv: 'Avisar os candidatos com entrevista marcada que ela foi cancelada', jc_iv_done: n => `${n} entrevista${n === 1 ? '' : 's'} cancelada${n === 1 ? '' : 's'}.`,
     mt_iv: 'Entrevistas', mt_iv_sub: (b, r, c, n, w) => `${b} marcadas · ${r} remarcadas · ${c} canceladas · ${n} não compareceram · ${w} ainda não escolheram`,
@@ -1113,7 +1113,7 @@ const T = {
     invalid_gap: 'Escolha 0, 10 ou 15 minutos.', invalid_limit: 'Escolha entre 1 e 20 por dia.', invalid_notice: 'Escolha entre 0 e 168 horas.', invalid_ahead: 'Escolha entre 1 e 60 dias.',
     invalid_blocked: 'Confira os dias bloqueados.', invalid_format: 'Escolha o formato.', location_required: 'Preencha o link da videochamada ou o endereço.', invalid_location: 'Cole o link completo da videochamada (https://…).',
     note_too_long: 'A observação tem no máximo 300 caracteres.', invalid_interviewer: 'Escolha alguém da equipe.', invalid_time: 'Escolha uma data e hora futuras.',
-    new_link_closed: 'Não é possível enviar novo link para esta entrevista.', invalid_outcome: 'Escolha uma resposta.',
+    new_link_closed: 'Não é possível enviar novo link para esta entrevista.', invalid_outcome: 'Escolha uma resposta.', invalid_phone: 'Digite um telefone válido, com DDD.', contact_required: 'Salve primeiro o e-mail do candidato.',
   });
   add('es', {
     doc_i: 'Entrevista · MRE·AI · Tecnologia Santos',
@@ -1133,7 +1133,7 @@ const T = {
     iv_newlink_cb: 'Enviar un nuevo enlace para elegir otro horario', iv_held: '¿Se realizó la entrevista?', iv_yes: 'Sí', iv_noshow: 'No asistió', iv_newlink: 'Enviar nuevo enlace',
     iv_gone: '⚠ Quien entrevista salió del equipo o fue bloqueado. Reasígnala.', iv_reassign: 'Reasignar', iv_noemail: 'Sin correo del candidato: agenda a mano; solo quien entrevista recibe la invitación.',
     iv_unsub: 'Este candidato salió de la lista de avisos: no recibe enlace ni recordatorio. Puedes agendar a mano.',
-    iv_ok_set: 'Entrevista agendada. Las invitaciones van en camino.', iv_ok_cancel: 'Entrevista cancelada.', iv_ok_link: 'Nuevo enlace enviado.', iv_ok_outcome: 'Registrado.', iv_ok_reassign: 'Reasignada.',
+    iv_ok_set: 'Entrevista agendada. Las invitaciones van en camino.', iv_ok_resched: 'Entrevista reprogramada. Las invitaciones van en camino.', iv_phone: 'Teléfono (para entrevista por teléfono)', iv_phone_ph: 'ej.: +52 55 1234 5678', iv_phone_save: 'Guardar teléfono', iv_phone_ok: 'Teléfono guardado.', iv_phone_note: 'Va solo en la invitación de quien entrevista, nunca al candidato, y se borra junto con el contacto.', iv_phone_need: 'Guarda primero el correo, después el teléfono.', iv_ok_cancel: 'Entrevista cancelada.', iv_ok_link: 'Nuevo enlace enviado.', iv_ok_outcome: 'Registrado.', iv_ok_reassign: 'Reasignada.',
     iv_go: 'Guardar', iv_back: 'Volver',
     jc_iv: 'Avisar a los candidatos con entrevista agendada que fue cancelada', jc_iv_done: n => `${n} entrevista${n === 1 ? '' : 's'} cancelada${n === 1 ? '' : 's'}.`,
     mt_iv: 'Entrevistas', mt_iv_sub: (b, r, c, n, w) => `${b} agendadas · ${r} reprogramadas · ${c} canceladas · ${n} no asistieron · ${w} aún no eligieron`,
@@ -1154,7 +1154,7 @@ const T = {
     invalid_gap: 'Elige 0, 10 o 15 minutos.', invalid_limit: 'Elige entre 1 y 20 por día.', invalid_notice: 'Elige entre 0 y 168 horas.', invalid_ahead: 'Elige entre 1 y 60 días.',
     invalid_blocked: 'Revisa los días bloqueados.', invalid_format: 'Elige el formato.', location_required: 'Completa el enlace de la videollamada o la dirección.', invalid_location: 'Pega el enlace completo de la videollamada (https://…).',
     note_too_long: 'La nota tiene como máximo 300 caracteres.', invalid_interviewer: 'Elige a alguien del equipo.', invalid_time: 'Elige una fecha y hora futuras.',
-    new_link_closed: 'No es posible enviar un nuevo enlace para esta entrevista.', invalid_outcome: 'Elige una respuesta.',
+    new_link_closed: 'No es posible enviar un nuevo enlace para esta entrevista.', invalid_outcome: 'Elige una respuesta.', invalid_phone: 'Escribe un teléfono válido, con código de área.', contact_required: 'Guarda primero el correo del candidato.',
   });
 })();
 

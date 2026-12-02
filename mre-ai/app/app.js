@@ -1161,7 +1161,7 @@
       const nl = el('label', 'check'); const ncb = el('input'); ncb.type = 'checkbox'; ncb.checked = !!(iv && iv.can_email); ncb.disabled = !(iv && iv.can_email);
       nl.append(ncb, el('span', 'small', t('iv_notify'))); setBox.appendChild(nl);
       const ok = el('button', 'btn btn-primary btn-sm', t('iv_go')); ok.type = 'button';
-      ok.addEventListener('click', () => { const ms = new Date(w.value).getTime(); post('/api/interviews/set', { starts_at: ms, duration_min: Number(d.value), notify: ncb.checked }, 'iv_ok_set'); });
+      ok.addEventListener('click', () => { const ms = new Date(w.value).getTime(); post('/api/interviews/set', { starts_at: ms, duration_min: Number(d.value), notify: ncb.checked }, live && !iv.ask_outcome ? 'iv_ok_resched' : 'iv_ok_set'); });
       setBox.appendChild(ok);
     };
     if (live && !iv.ask_outcome) btn(t('iv_resched'), openSet);
@@ -1465,6 +1465,24 @@
       box.appendChild(rm);
     }
     box.appendChild(el('div', 'muted small', t('bd_ct_note')));
+    // Candidate's phone (phone interviews): only the interviewer's invitation carries it.
+    if (ivOn()) {
+      const pr = el('div', 'ap-row');
+      const ph = el('input'); ph.type = 'tel'; ph.maxLength = 40; ph.placeholder = t('iv_phone_ph'); ph.setAttribute('aria-label', t('iv_phone')); ph.value = (ct && ct.phone) || '';
+      const ps = el('button', 'btn btn-ghost btn-sm', t('iv_phone_save')); ps.type = 'button';
+      ps.addEventListener('click', async () => {
+        if (!c.contact) return showMsg($('bd-d-msg'), 'err', t('iv_phone_need'));
+        ps.disabled = true;
+        try {
+          const r = await api('POST', '/api/contacts/phone', { evaluation_id: c.evaluation_id, candidate_id: c.candidate_id, phone: ph.value.trim() });
+          c.contact.phone = r.phone; showMsg($('bd-d-msg'), 'ok', t('iv_phone_ok'));
+        } catch (err) { if (err.status === 401) return gate(); showMsg($('bd-d-msg'), 'err', err.message); }
+        finally { ps.disabled = false; }
+      });
+      box.appendChild(el('div', 'small', t('iv_phone'))).style.cssText = 'font-weight:600;margin-top:8px';
+      pr.append(ph, ps); box.appendChild(pr);
+      box.appendChild(el('div', 'muted small', t('iv_phone_note')));
+    }
   }
 
   // ── Refer and earn ───────────────────────────────────────────────────────

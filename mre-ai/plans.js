@@ -11,21 +11,23 @@
   const CYCLE_KEY = 'ts_trial_cycle';
   const SUPPORT = 'support@tecnologiasantos.com';
 
-  // Prices per plan: [monthly, 3 months, annual, annual per-month equivalent]
+  // Prices per plan: [monthly, 3 months, annual]
+  // The per-month equivalent (3 months and annual) is calculated in render(), always to the cent.
   const PRICES = {
     USD: {
-      essencial: [9, 24, 78, 6.5],
-      profissional: [19, 50, 164, 13.67],
-      equipe: [39, 104, 337, 28.08],
+      essencial: [9, 24, 78],
+      profissional: [19, 50, 164],
+      equipe: [39, 104, 337],
       pacote: 5,
     },
     BRL: {
-      essencial: [29, 77, 249, 21],
-      profissional: [59, 157, 509, 42],
-      equipe: [119, 316, 1029, 86],
+      essencial: [29, 77, 249],
+      profissional: [59, 157, 509],
+      equipe: [119, 316, 1029],
       pacote: 19,
     },
   };
+  const MONTHS = [1, 3, 12]; // months covered by each cycle (monthly, 3 months, annual)
   const PLANS = [
     { id: 'essencial', credits: 40 },
     { id: 'profissional', credits: 150, featured: true },
@@ -143,7 +145,7 @@
 .plan.featured{border:2px solid var(--blue)}
 .plan .pill{position:absolute;top:-13px;left:24px}
 .plan-price{font-size:32px;font-weight:800;line-height:1.1}
-.plan-price small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
+.plan-price small{font-size:14px;font-weight:600;color:var(--muted)}
 .plan-eq{font-size:13px;color:var(--teal);font-weight:600;min-height:20px}
 .plan-cr{font-weight:700;color:var(--blue)}
 .plan .btn{margin-top:auto}
@@ -198,11 +200,12 @@
     const cards = PLANS.map(p => {
       const pr = P[p.id];
       const name = tx('n_' + p.id);
-      const eq = ci === 2 ? tx('pl_equiv')(money(pr[3], cur)) : '';
+      // Per-month equivalent for 3 months and annual, same rule in R$ and US$ (rounded to the cent)
+      const eq = ci > 0 ? tx('pl_equiv')(money(Math.round(pr[ci] / MONTHS[ci] * 100) / 100, cur)) : '';
       return `<div class="plan${p.featured ? ' featured' : ''}">
         ${p.featured ? `<span class="pill">${esc(tx('pl_popular'))}</span>` : ''}
         <h3>${esc(name)}</h3>
-        <div class="plan-price">${money(pr[ci], cur)}<small>${esc(per)}</small></div>
+        <div class="plan-price">${money(pr[ci], cur)} <small>${esc(per)}</small></div>
         <div class="plan-eq">${esc(eq)}</div>
         <div class="plan-cr">${esc(tx('pl_credits')(p.credits))}</div>
         <p class="muted small">${esc(tx('d_' + p.id))}</p>

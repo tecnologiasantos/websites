@@ -1,4 +1,4 @@
-// MRE·AI free trial · pricing plans (Tabela de preços v1.0, 21/11/2026)
+// MRE·AI free trial · pricing plans (Tabela de preços v1.1, 02/12/2026: preço de lançamento)
 // Load AFTER trial.js. Renders into <div id="plans"></div>.
 // On the public page the buttons open an e-mail. Inside the app, app.js sets window.TS_PLANS =
 // { currency: 'BRL'|'USD'|null (fixed account currency), checkout({plan, cycle, currency}, btn), pack({currency}, btn) }
@@ -27,6 +27,14 @@
       pacote: 19,
     },
   };
+  // Launch pricing (02/12/2026): the prices above are launch prices for subscriptions started by 31/03/2027,
+  // locked in for 12 months. FULL = the regular monthly price shown struck through (null = fixed price, no strike).
+  // 3-month and annual full prices keep the same cycle discounts (scaled from the launch prices).
+  const FULL = {
+    USD: { essencial: null, profissional: 39, equipe: 89, pacote: 8 },
+    BRL: { essencial: null, profissional: 119, equipe: 279, pacote: 29 },
+  };
+  const AGENCY_FROM = { BRL: 397, USD: null };   // Agency plan: sales contact only, no checkout
   const MONTHS = [1, 3, 12]; // months covered by each cycle (monthly, 3 months, annual)
   const PLANS = [
     { id: 'essencial', credits: 40 },
@@ -37,7 +45,15 @@
   const TXT = {
     pt: {
       pl_label: 'Planos MRE·AI',
-      pl_title: 'Gostou do teste? Escolha um plano',
+      pl_title: 'Planos simples, preço de lançamento',
+      pl_badge: 'Preço de lançamento até 31/03/2027 · garantido por 12 meses',
+      pl_fixed: 'Preço fixo', pl_launch: p => `Lançamento −${p}%`,
+      pl_cvs: n => `até ${n.toLocaleString('pt-BR')} currículos`,
+      n_agencia: 'Agência', pl_from: v => `a partir de ${v}/mês`, pl_agency_limit: 'Sob medida, com vários usuários',
+      d_agencia: 'Aprovação do cliente, quadro de vagas, avisos automáticos, entrevistas agendadas pelo candidato e indicadores para mostrar ao cliente.',
+      pl_cta_agency: 'Fale conosco',
+      pl_agency_subject: 'MRE·AI · Plano Agência',
+      pl_agency_body: 'Olá! Quero saber mais sobre o plano Agência do MRE·AI.\n\nEmpresa:\nNome:\nTelefone:\n',
       pl_lead: 'Cada comparação avalia 1 vaga com até 5 currículos e devolve um ranking de 0 a 100, com pontos fortes, lacunas e justificativa.',
       pl_monthly: 'Mensal', pl_quarterly: '3 meses', pl_annual: 'Anual',
       pl_save_q: 'economize ~11%', pl_save_a: 'economize ~28%',
@@ -49,7 +65,7 @@
       n_essencial: 'Essencial', n_profissional: 'Profissional', n_equipe: 'Equipe', n_pacote: 'Pacote avulso',
       d_essencial: 'Para quem contrata de vez em quando.',
       d_profissional: 'Para RH e recrutadores com vagas abertas todo mês.',
-      d_equipe: 'Para equipes de recrutamento e consultorias.',
+      d_equipe: 'Para equipes de recrutamento e consultorias com volume.',
       d_pacote: '25 comparações, válidas por 60 dias. Para picos de contratação ou para completar o plano.',
       pl_cta: 'Contratar', pl_cta_pack: 'Comprar pacote',
       pl_rules: [
@@ -60,13 +76,21 @@
       ],
       pl_upgrade: 'Precisa de vagas, busca de talentos, chat e pipeline? O MiraTech Premium já inclui o MRE·AI, com até 500 comparações por mês.',
       pl_upgrade_link: 'Conhecer a MiraTech',
-      pl_note: 'Valores sujeitos a alteração. Dúvidas: ' + SUPPORT,
+      pl_note: '* Preço de lançamento válido para assinaturas feitas até 31/03/2027, garantido por 12 meses a partir da assinatura. Quem já assina também tem o preço garantido por 12 meses. Depois desse prazo, a renovação segue o preço vigente, com aviso por e-mail com pelo menos 30 dias de antecedência. Cancele quando quiser: o plano fica ativo até o fim do período pago. Dúvidas: ' + SUPPORT,
       pl_subject: (plan, cycle, cur) => `MRE·AI · Plano ${plan} (${cycle}, ${cur})`,
       pl_body: 'Olá! Quero contratar este plano do MRE·AI.\n\nEmpresa:\nNome:\n',
     },
     en: {
       pl_label: 'MRE·AI plans',
-      pl_title: 'Liked the trial? Choose a plan',
+      pl_title: 'Simple plans, launch pricing',
+      pl_badge: 'Launch price until March 31, 2027 · locked in for 12 months',
+      pl_fixed: 'Fixed price', pl_launch: p => `Launch −${p}%`,
+      pl_cvs: n => `up to ${n.toLocaleString('en')} CVs`,
+      n_agencia: 'Agency', pl_from: v => `from ${v}/month`, pl_agency_limit: 'Tailored, with multiple users',
+      d_agencia: 'Client approval, job board, automatic notices, candidate self-scheduled interviews and reports to show your clients.',
+      pl_cta_agency: 'Talk to us',
+      pl_agency_subject: 'MRE·AI · Agency plan',
+      pl_agency_body: 'Hi! I would like to know more about the MRE·AI Agency plan.\n\nCompany:\nName:\nPhone:\n',
       pl_lead: 'Each comparison scores 1 job description against up to 5 CVs and returns a 0–100 ranking with strengths, gaps and reasoning.',
       pl_monthly: 'Monthly', pl_quarterly: '3 months', pl_annual: 'Annual',
       pl_save_q: 'save ~11%', pl_save_a: 'save ~28%',
@@ -78,7 +102,7 @@
       n_essencial: 'Essential', n_profissional: 'Professional', n_equipe: 'Team', n_pacote: 'Top-up pack',
       d_essencial: 'For occasional hiring.',
       d_profissional: 'For HR and recruiters with open roles every month.',
-      d_equipe: 'For recruiting teams and IT consultancies.',
+      d_equipe: 'For recruiting teams and consultancies hiring at volume.',
       d_pacote: '25 comparisons, valid for 60 days. For hiring peaks or to top up your plan.',
       pl_cta: 'Subscribe', pl_cta_pack: 'Buy pack',
       pl_rules: [
@@ -89,13 +113,21 @@
       ],
       pl_upgrade: 'Need job posts, talent search, chat and pipeline too? MiraTech Premium already includes MRE·AI, with up to 500 comparisons per month.',
       pl_upgrade_link: 'Discover MiraTech',
-      pl_note: 'Prices subject to change. Questions: ' + SUPPORT,
+      pl_note: '* Launch price applies to subscriptions started by March 31, 2027 and is locked in for 12 months from the subscription date. Current subscribers also keep their price for 12 months. After that, renewals follow the price in effect, with at least 30 days\' notice by e-mail. Cancel anytime: your plan stays active until the end of the paid period. Questions: ' + SUPPORT,
       pl_subject: (plan, cycle, cur) => `MRE·AI · ${plan} plan (${cycle}, ${cur})`,
       pl_body: 'Hi! I would like to subscribe to this MRE·AI plan.\n\nCompany:\nName:\n',
     },
     es: {
       pl_label: 'Planes MRE·AI',
-      pl_title: '¿Te gustó la prueba? Elige un plan',
+      pl_title: 'Planes simples, precio de lanzamiento',
+      pl_badge: 'Precio de lanzamiento hasta el 31/03/2027 · garantizado por 12 meses',
+      pl_fixed: 'Precio fijo', pl_launch: p => `Lanzamiento −${p}%`,
+      pl_cvs: n => `hasta ${n.toLocaleString('es')} currículos`,
+      n_agencia: 'Agencia', pl_from: v => `desde ${v}/mes`, pl_agency_limit: 'A medida, con varios usuarios',
+      d_agencia: 'Aprobación del cliente, tablero de vacantes, avisos automáticos, entrevistas agendadas por el candidato e indicadores para mostrar al cliente.',
+      pl_cta_agency: 'Hablemos',
+      pl_agency_subject: 'MRE·AI · Plan Agencia',
+      pl_agency_body: '¡Hola! Quiero saber más sobre el plan Agencia de MRE·AI.\n\nEmpresa:\nNombre:\nTeléfono:\n',
       pl_lead: 'Cada comparación evalúa 1 vacante con hasta 5 CVs y devuelve un ranking de 0 a 100, con fortalezas, brechas y justificación.',
       pl_monthly: 'Mensual', pl_quarterly: '3 meses', pl_annual: 'Anual',
       pl_save_q: 'ahorra ~11%', pl_save_a: 'ahorra ~28%',
@@ -107,7 +139,7 @@
       n_essencial: 'Esencial', n_profissional: 'Profesional', n_equipe: 'Equipo', n_pacote: 'Paquete adicional',
       d_essencial: 'Para quien contrata de vez en cuando.',
       d_profissional: 'Para RR. HH. y reclutadores con vacantes abiertas cada mes.',
-      d_equipe: 'Para equipos de reclutamiento y consultoras de TI.',
+      d_equipe: 'Para equipos de reclutamiento y consultoras con volumen.',
       d_pacote: '25 comparaciones, válidas por 60 días. Para picos de contratación o para completar tu plan.',
       pl_cta: 'Contratar', pl_cta_pack: 'Comprar paquete',
       pl_rules: [
@@ -118,7 +150,7 @@
       ],
       pl_upgrade: '¿Necesitas también vacantes, búsqueda de talento, chat y pipeline? MiraTech Premium ya incluye MRE·AI, con hasta 500 comparaciones por mes.',
       pl_upgrade_link: 'Conocer MiraTech',
-      pl_note: 'Valores sujetos a cambios. Dudas: ' + SUPPORT,
+      pl_note: '* Precio de lanzamiento válido para suscripciones realizadas hasta el 31/03/2027, garantizado por 12 meses desde la suscripción. Quienes ya están suscritos también mantienen su precio por 12 meses. Después, la renovación sigue el precio vigente, con aviso por correo con al menos 30 días de anticipación. Cancela cuando quieras: el plan sigue activo hasta el final del período pagado. Dudas: ' + SUPPORT,
       pl_subject: (plan, cycle, cur) => `MRE·AI · Plan ${plan} (${cycle}, ${cur})`,
       pl_body: '¡Hola! Quiero contratar este plan de MRE·AI.\n\nEmpresa:\nNombre:\n',
     },
@@ -156,7 +188,16 @@
 .plans-foot ul{margin-left:18px;font-size:14px;color:var(--muted);display:grid;gap:4px}
 .upgrade{background:var(--blue-light);border-radius:var(--radius);padding:20px;color:#1e3a8a;font-size:14px}
 .upgrade a{font-weight:700;display:inline-block;margin-top:8px}
-.plans-note{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+.plans-note{text-align:center;font-size:12px;color:var(--muted);margin:16px auto 0;max-width:820px}
+.plans-badge{display:inline-block;margin-top:12px;font-size:13px;font-weight:700;color:var(--teal);background:var(--teal-light);border-radius:999px;padding:5px 14px}
+.plan-was{font-size:18px;font-weight:600;color:var(--muted);text-decoration:line-through;margin-right:6px}
+.pack .plan-was{font-size:15px}
+.plan-tag{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--teal-light);color:var(--teal)}
+.plan-tag.fixed{background:var(--blue-light);color:var(--blue)}
+.plan-cvs{font-weight:500;color:var(--muted)}
+.agency{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:18px}
+.agency .plan-price{font-size:20px}
+.agency>div:first-child{flex:1 1 420px}
 @media print{.plans{display:none!important}}`;
 
   const tx = k => (T[LANG] && T[LANG][k]) || T.en[k];
@@ -181,6 +222,16 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
+  // Full (struck-through) price for a plan in the current cycle; null when the plan has a fixed price
+  function fullPrice(cur, id, ci) {
+    const f = FULL[cur][id];
+    if (!f) return null;
+    if (id === 'pacote') return f;
+    const pr = PRICES[cur][id];
+    return ci === 0 ? f : Math.round(pr[ci] * f / pr[0]);
+  }
+  const pct = (launch, full) => Math.round((1 - launch / full) * 100);
+
   function mailto(planName, cycleName, cur) {
     return 'mailto:' + SUPPORT +
       '?subject=' + encodeURIComponent(tx('pl_subject')(planName, cycleName, cur === 'BRL' ? 'R$' : 'US$')) +
@@ -200,14 +251,16 @@
     const cards = PLANS.map(p => {
       const pr = P[p.id];
       const name = tx('n_' + p.id);
+      const full = fullPrice(cur, p.id, ci);
       // Per-month equivalent for 3 months and annual, same rule in R$ and US$ (rounded to the cent)
       const eq = ci > 0 ? tx('pl_equiv')(money(Math.round(pr[ci] / MONTHS[ci] * 100) / 100, cur)) : '';
       return `<div class="plan${p.featured ? ' featured' : ''}">
         ${p.featured ? `<span class="pill">${esc(tx('pl_popular'))}</span>` : ''}
         <h3>${esc(name)}</h3>
-        <div class="plan-price">${money(pr[ci], cur)} <small>${esc(per)}</small></div>
+        <div class="plan-price">${full ? `<span class="plan-was">${money(full, cur)}</span>` : ''}${money(pr[ci], cur)} <small>${esc(per)}</small></div>
+        <span class="plan-tag${full ? '' : ' fixed'}">${esc(full ? tx('pl_launch')(pct(pr[ci], full)) : tx('pl_fixed'))}</span>
         <div class="plan-eq">${esc(eq)}</div>
-        <div class="plan-cr">${esc(tx('pl_credits')(p.credits))}</div>
+        <div class="plan-cr">${esc(tx('pl_credits')(p.credits))} <span class="plan-cvs">(${esc(tx('pl_cvs')(p.credits * 5))})</span></div>
         <p class="muted small">${esc(tx('d_' + p.id))}</p>
         ${hook()
           ? `<button type="button" class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" data-buy="${p.id}">${esc(tx('pl_cta'))}</button>`
@@ -224,6 +277,7 @@
         <div class="label">${esc(tx('pl_label'))}</div>
         <h2>${esc(tx('pl_title'))}</h2>
         <p class="lead">${esc(tx('pl_lead'))}</p>
+        <span class="plans-badge">${esc(tx('pl_badge'))}</span>
       </div>
       ${packOnly ? '' : `<div class="plans-ctl">
         <div class="seg">${seg([['m', tx('pl_monthly')], ['q', tx('pl_quarterly'), tx('pl_save_q')], ['a', tx('pl_annual'), tx('pl_save_a')]], state.cycle, 'cycle')}</div>
@@ -233,12 +287,19 @@
       <div class="card pack">
         <div><h3>${esc(tx('n_pacote'))}</h3><p class="muted small">${esc(tx('d_pacote'))}</p></div>
         <div style="display:flex;gap:16px;align-items:center">
-          <div class="plan-price">${money(P.pacote, cur)}</div>
+          <div class="plan-price">${fullPrice(cur, 'pacote', 0) ? `<span class="plan-was">${money(fullPrice(cur, 'pacote', 0), cur)}</span>` : ''}${money(P.pacote, cur)}</div>
           ${hook()
             ? `<button type="button" class="btn btn-ghost" data-pack>${esc(tx('pl_cta_pack'))}</button>`
             : `<a class="btn btn-ghost" href="${mailto(tx('n_pacote'), '25', cur)}">${esc(tx('pl_cta_pack'))}</a>`}
         </div>
       </div>
+      ${packOnly ? '' : `<div class="card agency">
+        <div><h3>${esc(tx('n_agencia'))}</h3><p class="plan-cr" style="margin:2px 0 4px">${esc(tx('pl_agency_limit'))}</p><p class="muted small">${esc(tx('d_agencia'))}</p></div>
+        <div style="display:flex;gap:16px;align-items:center">
+          ${AGENCY_FROM[cur] ? `<div class="plan-price">${esc(tx('pl_from')(money(AGENCY_FROM[cur], cur)))}</div>` : ''}
+          <a class="btn btn-ghost" href="mailto:${SUPPORT}?subject=${encodeURIComponent(tx('pl_agency_subject'))}&body=${encodeURIComponent(tx('pl_agency_body'))}">${esc(tx('pl_cta_agency'))}</a>
+        </div>
+      </div>`}
       <div class="plans-foot">
         <div class="card"><ul>${tx('pl_rules').map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
         <div class="upgrade">${esc(tx('pl_upgrade'))}<br><a href="https://miratech.tecnologiasantos.com" target="_blank" rel="noopener">${esc(tx('pl_upgrade_link'))} →</a></div>

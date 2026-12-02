@@ -103,9 +103,9 @@
     if (!token) return gone();
     try {
       data = await api('POST', '/api/i/view', { token });
-      // The page follows the language of the job unless the person chose one.
-      let chosen = null; try { chosen = localStorage.getItem(TRIAL.LANG_KEY); } catch (e) {}
-      if (!chosen && !new URLSearchParams(location.search).get('lang') && data.lang && T[data.lang] && data.lang !== LANG) { LANG = data.lang; applyTexts(); }
+      // The candidate's page opens in the language of the job (the e-mails' language), even when this browser
+      // chose another one on the site before; ?lang= in the link, or the EN/PT/ES buttons here, still change it.
+      if (!new URLSearchParams(location.search).get('lang') && data.lang && T[data.lang] && data.lang !== LANG) { LANG = data.lang; applyTexts(); }
       render();
     } catch (err) { gone(err.code === 'link_not_found' ? t('i_gone') : err.message); }
   }

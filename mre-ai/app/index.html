@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="../trial.css?v=20261202c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../theme-app.css?v=20261128e">
-<script src="../trial.js?v=20261202c"></script>
+<link rel="stylesheet" href="../theme-app.css?v=20261203a">
+<script src="../trial.js?v=20261203a"></script>
 </head>
 <body>
 <nav class="nav">
   <a class="logo" href="../../" data-keep-lang><span class="logo-mark">TS</span><span class="txt">Tecnologia Santos</span></a>
   <div class="nav-right">
+    <button type="button" class="btn btn-ghost btn-sm no-print md-btn" id="md-btn" aria-controls="md" aria-expanded="false" hidden><span id="md-btn-t">My day</span><span class="md-badges" id="md-badges"></span></button>
     <a class="btn btn-ghost btn-sm no-print" href="../" data-keep-lang data-t="a_home">MRE·AI page</a>
     <button type="button" class="btn btn-ghost btn-sm no-print" id="signout" hidden data-t="a_signout">Sign out</button>
     <div class="langs no-print" role="group" aria-label="Language">
@@ -60,6 +61,18 @@
         <span class="pill" id="until" style="background:#edf2f7;color:#4a5568"></span>
       </div>
     </div>
+
+    <section class="card no-print md" id="md" hidden>
+      <div class="bar md-head">
+        <div><h2 style="margin:0" id="md-title">My day</h2><div class="muted small" id="md-lead"></div></div>
+        <div class="md-tools">
+          <select id="md-scope" hidden aria-label="Scope"></select>
+          <button type="button" class="btn btn-ghost btn-sm" id="md-reload">Refresh</button>
+        </div>
+      </div>
+      <div id="md-msg" class="msg" hidden></div>
+      <div id="md-list" aria-live="polite"></div>
+    </section>
 
     <section class="card no-print" id="jobs">
       <div class="bar" style="margin-bottom:6px">
@@ -466,7 +479,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html" data-t="foot_privacy">Privacy Policy</a> · <a href="../../terms-of-service.html" data-t="foot_terms">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261202c"></script>
+<script src="app.js?v=20261203a"></script>
 <script src="../plans.js?v=20261202a"></script>
 </body>
 </html>

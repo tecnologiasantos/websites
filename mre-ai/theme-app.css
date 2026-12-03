@@ -31,3 +31,26 @@ footer a{color:#A9AFBC}
 .pm-row span{display:flex;flex-direction:column;gap:2px}
 .tg.bad{background:#FDECEC;color:#B42318}
 .wr-row select,.wr-row input{border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:#fff;color:var(--text)}
+/* "Meu dia": red = late, orange = attention, gray = good to know (always with an icon and a word) */
+.md-btn{display:inline-flex;align-items:center;gap:6px}
+.md-badges{display:inline-flex;gap:4px}
+.md-n{display:inline-block;min-width:20px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:700;line-height:18px;text-align:center}
+.md-n.alert{background:#FDECEC;color:#B42318}
+.md-n.attention{background:#FFF1E6;color:#B54708}
+.md-head{align-items:flex-start;margin-bottom:6px}
+.md-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.md-tools select{border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:#fff;color:var(--text)}
+.md-h{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);margin:14px 0 2px;text-transform:none}
+.md-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.md-row:last-child{border-bottom:0}
+.md-tag{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:104px;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.md-tag.alert{background:#FDECEC;color:#B42318}
+.md-tag.attention{background:#FFF1E6;color:#B54708}
+.md-tag.info{background:#EDF2F7;color:#4A5568}
+.md-txt{flex:1;min-width:0}
+.md-txt b{display:block;font-weight:600}
+.md-txt span{display:block;font-size:13px;color:var(--muted)}
+.md-row .btn{flex:none}
+.md-empty{padding:10px 0;color:#027A48;font-weight:600}
+@media (max-width:560px){.md-row{flex-wrap:wrap}.md-row .btn{margin-left:auto}}
+.md{scroll-margin-top:84px}

@@ -1833,7 +1833,106 @@
     renderMe();
   }
 
-  function rerender() { if (me) { if (agenda) renderAgenda(); renderMe(); renderCvs(); renderHistory(); renderTeam(); if (auditEvents) renderAudit(); if (current) renderResults(current); renderReferral(); renderJobs(); setCurrentJob(currentJob); renderIntake(); renderTz(); if (board) renderBoard(); } }
+  // ── "Meu dia": what needs attention today (GET /api/today) ──────────────
+  // A button in the top bar with two small counters (red = late, orange = attention) opens the list.
+  // Colour never goes alone: every item has an icon and a word. Candidates show the names typed in this
+  // browser, else their letter, as on the board.
+  let today = null, mdScope = null, mdOpen = false;
+  const MD_ICON = { alert: '⚠', attention: '●', info: 'ℹ' };
+  const MD_BOARD = ['stage_stale', 'stage_near_stale', 'interview_unbooked', 'interview_today', 'interview_tomorrow', 'notice_bounced'];
+  const MD_EVAL = ['approval_overdue', 'approval_due', 'scorecard_pending', 'shortlist_unanswered'];
+  function mdTag(it) {
+    if (it.level === 'alert') return 'late';
+    if (it.level === 'info') return it.kind === 'interview_tomorrow' ? 'tomorrow' : 'new';
+    return it.kind === 'interview_today' || (it.kind === 'approval_due' && it.when === 'today') ? 'today' : 'soon';
+  }
+  function mdFmt(ms, opts) {
+    try { return new Intl.DateTimeFormat(LANG === 'pt' ? 'pt-BR' : LANG, { ...opts, timeZone: today.timezone }).format(new Date(ms)); }
+    catch (e) { return new Date(ms).toLocaleString(); }
+  }
+  // Where an item's button leads: the job board, the comparison, the CVs by e-mail or the plans.
+  function mdAction(it) {
+    const job = it.job_id && jobs.find(j => j.id === it.job_id);
+    if (MD_BOARD.includes(it.kind) && job && feat('board')) return { label: t('md').go.board, run: () => openBoard(job) };
+    const ev = it.evaluation_id && past.find(e => e.id === it.evaluation_id);
+    if ((MD_EVAL.includes(it.kind) || MD_BOARD.includes(it.kind)) && ev) return { label: t('md').go.eval, run: () => { renderResults(ev); $('results').scrollIntoView({ behavior: 'smooth' }); } };
+    if (it.kind === 'intake_cvs') return { label: t('md').go.intake, run: () => ($('in-unassigned').childElementCount ? $('in-unassigned') : $('jobs')).scrollIntoView({ behavior: 'smooth' }) };
+    if (it.kind === 'credits_low' || it.kind === 'trial_ending') {
+      const box = !$('plans').hidden ? $('plans') : !$('billing').hidden ? $('billing') : null;
+      if (box) return { label: t('md').go.plans, run: () => box.scrollIntoView({ behavior: 'smooth' }) };
+    }
+    return null;
+  }
+  function mdText(it) {
+    const md = t('md');
+    const x = { ...it };
+    if (it.candidate_id) x.cand = bdName(it);
+    if (it.stage) x.stageName = (t('bd_col')[it.stage] || it.stage).toLowerCase();
+    if (it.format) x.fmtName = md.fmt[it.format] || it.format;
+    if (it.starts_at) x.time = mdFmt(it.starts_at, { hour: '2-digit', minute: '2-digit' });
+    const when = it.expires_at && it.kind === 'approval_overdue' ? it.expires_at : it.ended_at;
+    if (when) x.date = mdFmt(when, { day: 'numeric', month: 'short' });
+    const [title, sub] = md.k[it.kind] ? md.k[it.kind](x) : [it.kind, ''];
+    return { title, sub: [it.job_title, sub].filter(Boolean).join(' · ') };
+  }
+  async function loadToday() {
+    try {
+      today = await api('GET', '/api/today' + (mdScope ? '?scope=' + mdScope : ''));
+      mdScope = today.scope;
+      $('md-msg').hidden = true;
+    } catch (err) {
+      if (err.status === 401) return gate();
+      if (mdOpen) showMsg($('md-msg'), 'err', err.message);
+    }
+    renderToday();
+  }
+  function renderToday() {
+    const md = t('md');
+    const btn = $('md-btn');
+    btn.hidden = !me || !today;
+    $('md-btn-t').textContent = md.btn;
+    const badges = $('md-badges'); badges.textContent = '';
+    const c = (today && today.counts) || { alert: 0, attention: 0 };
+    if (c.alert) badges.appendChild(el('span', 'md-n alert', String(c.alert)));
+    if (c.attention) badges.appendChild(el('span', 'md-n attention', String(c.attention)));
+    btn.setAttribute('aria-label', md.btn + ' · ' + md.aria(c.alert, c.attention));
+    btn.setAttribute('aria-expanded', mdOpen ? 'true' : 'false');
+    $('md').hidden = !mdOpen || !today;
+    if ($('md').hidden) return;
+    $('md-title').textContent = md.title; $('md-lead').textContent = md.lead; $('md-reload').textContent = md.reload;
+    const sc = $('md-scope'); sc.hidden = !today.can_see_all;
+    if (!sc.hidden) {
+      sc.textContent = '';
+      [['all', md.scope_all], ['mine', md.scope_mine]].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; sc.appendChild(o); });
+      sc.value = today.scope;
+    }
+    const list = $('md-list'); list.textContent = '';
+    if (!today.items.length) { list.appendChild(el('div', 'md-empty', md.empty)); return; }
+    let level = null;
+    today.items.forEach(it => {
+      if (it.level !== level) { level = it.level; list.appendChild(el('div', 'md-h', md.head[level])); }
+      const row = el('div', 'md-row');
+      const tag = el('span', 'md-tag ' + it.level);
+      const icon = el('span', '', MD_ICON[it.level]); icon.setAttribute('aria-hidden', 'true');
+      tag.append(icon, document.createTextNode(md.tag[mdTag(it)]));
+      const { title, sub } = mdText(it);
+      const txt = el('div', 'md-txt'); txt.appendChild(el('b', '', title)); if (sub) txt.appendChild(el('span', '', sub));
+      row.append(tag, txt);
+      const a = mdAction(it);
+      if (a) { const b = el('button', 'btn btn-ghost btn-sm', a.label); b.type = 'button'; b.addEventListener('click', a.run); row.appendChild(b); }
+      list.appendChild(row);
+    });
+  }
+  $('md-btn').addEventListener('click', () => {
+    mdOpen = !mdOpen; renderToday();
+    if (mdOpen) { loadToday(); $('md').scrollIntoView({ behavior: 'smooth' }); }
+  });
+  $('md-reload').addEventListener('click', loadToday);
+  $('md-scope').addEventListener('change', () => { mdScope = $('md-scope').value; loadToday(); });
+  // Keeps the counters fresh while the page is open (every 5 minutes, only when the tab is visible).
+  setInterval(() => { if (me && today && !document.hidden) loadToday(); }, 5 * 60e3);
+
+  function rerender() { if (me) { renderToday(); if (agenda) renderAgenda(); renderMe(); renderCvs(); renderHistory(); renderTeam(); if (auditEvents) renderAudit(); if (current) renderResults(current); renderReferral(); renderJobs(); setCurrentJob(currentJob); renderIntake(); renderTz(); if (board) renderBoard(); } }
 
   // ── Job description analysis (Raio-X da Vaga inside MRE·AI) ─────────────
   // Only the job text is sent; CVs stay in this page. Free: never spends a comparison.
@@ -2070,7 +2169,8 @@
   function gate(textKey) {
     setSession(null);
     announceMe(false);
-    $('loading').hidden = true; $('app').hidden = true; $('signout').hidden = true; $('gate').hidden = false;
+    $('loading').hidden = true; $('app').hidden = true; $('signout').hidden = true; $('md-btn').hidden = true; $('gate').hidden = false;
+    today = null; mdOpen = false;
     if (textKey) $('gate-text').textContent = textKey;
   }
 
@@ -2408,6 +2508,7 @@
     renderBonus();
     loadInsights();
     loadAgenda();
+    loadToday();
     if (billingFlag === 'success') afterCheckout();
   }
 

@@ -2737,6 +2737,11 @@
       d.from && d.to && typeof d.to === 'string' ? `${roleName(d.from)} → ${roleName(d.to)}` : '', d.role && !d.from ? roleName(d.role) : '']
       .filter(Boolean).join(' · ');
   }
+  const AUDIT_UI = {
+    pt: { hide: 'Esconder auditoria', candidate: 'Candidato' },
+    en: { hide: 'Hide audit log', candidate: 'Candidate' },
+    es: { hide: 'Ocultar auditoría', candidate: 'Candidato' },
+  };
   function renderAudit() {
     const box = $('audit-list'); box.textContent = '';
     if (!auditEvents.length) { box.appendChild(el('p', 'muted small', t('audit_none'))); return; }
@@ -2746,7 +2751,7 @@
     auditEvents.forEach(a => {
       const r = el('tr');
       r.appendChild(el('td', '', new Date(a.created_at).toLocaleString(LANG === 'pt' ? 'pt-BR' : LANG, { dateStyle: 'short', timeStyle: 'short' })));
-      const who = el('td'); who.appendChild(el('div', '', a.actor_role === 'ts_admin' ? 'Tecnologia Santos' : (a.actor_name || '—')));
+      const who = el('td'); who.appendChild(el('div', '', a.actor_role === 'ts_admin' ? 'Tecnologia Santos' : a.actor_role === 'candidate' ? AUDIT_UI[LANG].candidate : (a.actor_name || '—')));
       if (a.actor_email && a.actor_role !== 'ts_admin') who.appendChild(el('div', 'muted', a.actor_email));
       r.appendChild(who);
       r.appendChild(el('td', '', actName(a)));
@@ -2755,12 +2760,23 @@
     });
     box.appendChild(tb);
   }
+  // "Ver auditoria" opens the list; the same button then hides it again ("Esconder auditoria").
+  let auditOpen = false;
+  function setAuditButton() {
+    const b = $('audit-load');
+    b.textContent = auditOpen ? AUDIT_UI[LANG].hide : t('b_audit_load');
+    b.setAttribute('aria-expanded', auditOpen ? 'true' : 'false');
+    $('audit-list').hidden = !auditOpen;
+  }
+  $('audit-load').setAttribute('aria-controls', 'audit-list');
   $('audit-load').addEventListener('click', async () => {
+    if (auditOpen) { auditOpen = false; setAuditButton(); return; }
     $('audit-load').disabled = true;
-    try { auditEvents = (await api('GET', '/api/audit')).events || []; renderAudit(); $('audit-csv').hidden = false; }
+    try { auditEvents = (await api('GET', '/api/audit')).events || []; auditOpen = true; renderAudit(); setAuditButton(); $('audit-csv').hidden = false; }
     catch (err) { if (err.status === 401) return gate(); showMsg($('team-msg'), 'err', err.message); }
     finally { $('audit-load').disabled = false; }
   });
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(setAuditButton, 0)));
   $('audit-csv').addEventListener('click', () => {
     const q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['date', 'name', 'email', 'role', 'action', 'details'].map(q).join(',')].concat((auditEvents || []).map(a =>

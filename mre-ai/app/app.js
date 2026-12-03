@@ -2531,6 +2531,8 @@
       q.delete('billing');
       window.history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
     }
+    const dm = location.hash.match(/delete=([A-Za-z0-9_-]{20,100})/);
+    if (dm) { window.history.replaceState(null, '', location.pathname + location.search); return confirmDeletion(dm[1]); }
     const m = location.hash.match(/token=([A-Za-z0-9_-]{20,100})/);
     if (m) {
       window.history.replaceState(null, '', location.pathname + location.search);
@@ -2541,6 +2543,7 @@
     try {
       me = await api('GET', '/api/me');
       if (me.lang && !new URLSearchParams(location.search).get('lang')) { try { if (!localStorage.getItem(TRIAL.LANG_KEY)) { LANG = me.lang; applyTexts(); } } catch (e) {} }
+      if (me.deletion) return showDeletionScheduled();
       if (me.needs_consent) {
         $('loading').hidden = true; $('consent').hidden = false; $('signout').hidden = false;
         return;
@@ -2737,6 +2740,87 @@
       d.from && d.to && typeof d.to === 'string' ? `${roleName(d.from)} → ${roleName(d.to)}` : '', d.role && !d.from ? roleName(d.role) : '']
       .filter(Boolean).join(' · ');
   }
+  // Deleting the whole company: e-mail confirmation, then 7 days blocked before it is deleted (account holder can cancel).
+  const DEL_UI = {
+    pt: {
+      steps: 'Para proteger a sua empresa, a exclusão tem duas etapas: enviamos um link de confirmação para o seu e-mail e, depois de confirmar, a conta fica bloqueada por 7 dias antes de ser apagada. Até lá, você pode cancelar.',
+      export: 'Antes, baixe o que quiser guardar: Exportar CSV na Auditoria e Baixar para Excel (CSV) em cada comparação',
+      paid: 'Plano pago ativo? Cancele antes em Plano e cobrança › Gerenciar assinatura',
+      ok: 'Enviar link de confirmação',
+      sent: (e, h, d) => `Enviamos um link para ${e}. Abra o e-mail e confirme em até ${h} horas. Depois da confirmação, a conta fica bloqueada e é excluída ${d} dias depois.`,
+      err: { subscription_active: 'Seu plano pago renova sozinho. Cancele antes em Plano e cobrança › Gerenciar assinatura e depois exclua a conta da empresa.', deletion_scheduled: 'A exclusão desta conta já está agendada.' },
+      confirmed_title: 'Exclusão agendada',
+      confirmed: (org, d) => `A conta da ${org} será excluída em ${d}. Até lá, ela fica bloqueada para todos. Para desistir, o titular entra no app e clica em Cancelar exclusão.`,
+      bad_link: 'Este link não vale mais. Peça a exclusão de novo no app.',
+      open_app: 'Abrir o app',
+      pending_title: 'Exclusão da conta agendada',
+      pending: (d, owner) => `A conta da sua empresa será excluída em ${d}, com pessoas, comparações, vagas e auditoria. Até lá, o app fica bloqueado. ` + (owner ? 'Se mudou de ideia, cancele abaixo.' : 'Só o titular pode cancelar.'),
+      cancel: 'Cancelar exclusão', canceled: 'Exclusão cancelada. O app voltou a funcionar.',
+      act: { 'account.delete_requested': 'Pediu a exclusão da empresa (link por e-mail)', 'account.delete_scheduled': 'Confirmou a exclusão da empresa (em 7 dias)', 'account.delete_canceled': 'Cancelou a exclusão da empresa' },
+    },
+    en: {
+      steps: 'To protect your company, deletion has two steps: we e-mail you a confirmation link and, once you confirm, the account is blocked for 7 days before it is deleted. Until then you can cancel.',
+      export: 'First, download what you want to keep: Export CSV in the audit log and Download for Excel (CSV) in each comparison',
+      paid: 'Paid plan active? Cancel it first in Plan and billing › Manage subscription',
+      ok: 'Send confirmation link',
+      sent: (e, h, d) => `We sent a link to ${e}. Open the e-mail and confirm within ${h} hours. After you confirm, the account is blocked and deleted ${d} days later.`,
+      err: { subscription_active: 'Your paid plan renews on its own. Cancel it first in Plan and billing › Manage subscription, then delete the company account.', deletion_scheduled: 'The deletion of this account is already scheduled.' },
+      confirmed_title: 'Deletion scheduled',
+      confirmed: (org, d) => `${org}'s account will be deleted on ${d}. Until then it is blocked for everyone. To change your mind, the account holder signs in and clicks Cancel deletion.`,
+      bad_link: 'This link is not valid anymore. Ask for the deletion again in the app.',
+      open_app: 'Open the app',
+      pending_title: 'Account deletion scheduled',
+      pending: (d, owner) => `Your company's account will be deleted on ${d}, with its people, comparisons, jobs and audit log. Until then the app is blocked. ` + (owner ? 'If you changed your mind, cancel below.' : 'Only the account holder can cancel.'),
+      cancel: 'Cancel deletion', canceled: 'Deletion canceled. The app works again.',
+      act: { 'account.delete_requested': 'Asked to delete the company (link by e-mail)', 'account.delete_scheduled': 'Confirmed the company deletion (in 7 days)', 'account.delete_canceled': 'Canceled the company deletion' },
+    },
+    es: {
+      steps: 'Para proteger tu empresa, la eliminación tiene dos pasos: te enviamos un enlace de confirmación por correo y, después de confirmar, la cuenta queda bloqueada 7 días antes de eliminarse. Hasta entonces, puedes cancelar.',
+      export: 'Antes, descarga lo que quieras guardar: Exportar CSV en la Auditoría y Descargar para Excel (CSV) en cada comparación',
+      paid: '¿Plan de pago activo? Cancélalo antes en Plan y facturación › Gestionar suscripción',
+      ok: 'Enviar enlace de confirmación',
+      sent: (e, h, d) => `Enviamos un enlace a ${e}. Abre el correo y confirma en hasta ${h} horas. Después de confirmar, la cuenta queda bloqueada y se elimina ${d} días después.`,
+      err: { subscription_active: 'Tu plan de pago se renueva solo. Cancélalo antes en Plan y facturación › Gestionar suscripción y después elimina la cuenta de la empresa.', deletion_scheduled: 'La eliminación de esta cuenta ya está programada.' },
+      confirmed_title: 'Eliminación programada',
+      confirmed: (org, d) => `La cuenta de ${org} se eliminará el ${d}. Hasta entonces, queda bloqueada para todos. Para cambiar de idea, el titular entra en la app y hace clic en Cancelar eliminación.`,
+      bad_link: 'Este enlace ya no es válido. Pide la eliminación de nuevo en la app.',
+      open_app: 'Abrir la app',
+      pending_title: 'Eliminación de la cuenta programada',
+      pending: (d, owner) => `La cuenta de tu empresa se eliminará el ${d}, con personas, comparaciones, vacantes y auditoría. Hasta entonces, la app queda bloqueada. ` + (owner ? 'Si cambiaste de idea, cancela abajo.' : 'Solo el titular puede cancelar.'),
+      cancel: 'Cancelar eliminación', canceled: 'Eliminación cancelada. La app vuelve a funcionar.',
+      act: { 'account.delete_requested': 'Pidió eliminar la empresa (enlace por correo)', 'account.delete_scheduled': 'Confirmó la eliminación de la empresa (en 7 días)', 'account.delete_canceled': 'Canceló la eliminación de la empresa' },
+    },
+  };
+  try { ['pt', 'en', 'es'].forEach(l => Object.assign(T[l].act, DEL_UI[l].act)); } catch (e) {}
+  const delDay = ms => new Date(ms).toLocaleDateString(LANG === 'pt' ? 'pt-BR' : LANG, { day: 'numeric', month: 'long', year: 'numeric' });
+  function showDelPending(title, text, button, onClick) {
+    ['loading', 'gate', 'consent', 'app'].forEach(id => { $(id).hidden = true; });
+    $('del-pending').hidden = false;
+    $('dp-title').textContent = title; $('dp-text').textContent = text; $('dp-msg').hidden = true;
+    const b = $('dp-cancel'); b.hidden = !button; b.disabled = false;
+    if (button) { b.textContent = button; b.onclick = onClick; }
+  }
+  // The link from the e-mail (#delete=…): schedules the deletion; no session needed.
+  async function confirmDeletion(token) {
+    const D = DEL_UI[LANG];
+    try {
+      const r = await api('POST', '/api/me/delete-confirm', { token });
+      showDelPending(D.confirmed_title, D.confirmed(r.organization, delDay(r.delete_at)), D.open_app, () => location.reload());
+    } catch (err) {
+      showDelPending(D.confirmed_title, err.code === 'delete_link_invalid' ? D.bad_link : err.message, D.open_app, () => location.reload());
+    }
+  }
+  // Signed in to a company whose deletion is scheduled: only this screen (and Cancel deletion for the account holder).
+  function showDeletionScheduled() {
+    const D = DEL_UI[LANG], d = me.deletion;
+    $('signout').hidden = false;
+    showDelPending(D.pending_title, D.pending(delDay(d.delete_at), d.can_cancel), d.can_cancel ? D.cancel : null, async () => {
+      $('dp-cancel').disabled = true;
+      try { await api('POST', '/api/me/delete-cancel', {}); showMsg($('dp-msg'), 'ok', D.canceled); setTimeout(() => location.reload(), 1200); }
+      catch (err) { $('dp-cancel').disabled = false; showMsg($('dp-msg'), 'err', err.message); }
+    });
+  }
+
   const AUDIT_UI = {
     pt: { hide: 'Esconder auditoria', candidate: 'Candidato' },
     en: { hide: 'Hide audit log', candidate: 'Candidate' },
@@ -2852,17 +2936,18 @@
   $('del-cancel').addEventListener('click', () => dlg.close());
   let delScope = 'user';
   $('delete').addEventListener('click', () => {
-    dChk.checked = false; dWord.value = ''; $('del-msg').hidden = true;
+    dChk.checked = false; dWord.value = ''; $('del-msg').hidden = true; dChk.disabled = false; dWord.disabled = false;
     const others = me.team_others || 0;
     const li = (id, txt) => { $(id).textContent = txt || ''; $(id).hidden = !txt; };
+    const D = DEL_UI[LANG];
     if (me.role === 'owner' && others > 0) {
       delScope = 'organization';
-      $('del-lead').textContent = t('del_owner_team')(others);
-      li('del-li1', t('del_o1')(others + 1)); li('del-li2', t('del_o2')); li('del-li3', t('del_li3')); li('del-li4', t('del_li4'));
+      $('del-lead').textContent = t('del_owner_team')(others) + ' ' + D.steps;
+      li('del-li1', t('del_o1')(others + 1)); li('del-li2', t('del_o2')); li('del-li3', D.export); li('del-li4', D.paid);
     } else if (me.role === 'owner') {
       delScope = 'organization';
-      $('del-lead').textContent = t('del_lead');
-      li('del-li1', t('del_li1')); li('del-li2', t('del_li2')(past.length)); li('del-li3', t('del_li3')); li('del-li4', t('del_li4'));
+      $('del-lead').textContent = D.steps;
+      li('del-li1', t('del_li1')); li('del-li2', t('del_li2')(past.length)); li('del-li3', D.export); li('del-li4', D.paid);
     } else {
       delScope = 'user';
       $('del-lead').textContent = t('del_lead_member');
@@ -2872,13 +2957,25 @@
     dWord.dataset.word = word;
     $('del-word-label').textContent = t('del_type')(word);
     dWord.placeholder = word;
-    dOk.textContent = delScope === 'organization' && others > 0 ? t('del_ok_org') : t('del_ok');
+    dOk.textContent = delScope === 'organization' ? D.ok : t('del_ok');
     dReady();
     if (dlg.showModal) dlg.showModal(); else if (confirm(t('confirm_delete'))) dOk.click();
     $('del-cancel').focus();
   });
   dOk.addEventListener('click', async () => {
     dOk.disabled = true;
+    if (delScope === 'organization') {
+      // The whole company: a confirmation link goes by e-mail; nothing is deleted yet.
+      try {
+        const r = await api('DELETE', '/api/me', { scope: delScope });
+        showMsg($('del-msg'), 'ok', DEL_UI[LANG].sent(r.email, r.link_hours || 24, r.days || 7));
+        dChk.disabled = true; dWord.disabled = true;
+      } catch (err) {
+        showMsg($('del-msg'), 'err', DEL_UI[LANG].err[err.code] || err.message);
+        dReady();
+      }
+      return;
+    }
     try {
       await api('DELETE', '/api/me', { scope: delScope });
       try { Object.keys(sessionStorage).filter(k => k.startsWith('mre_trial_names_')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}

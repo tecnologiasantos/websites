@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../theme-app.css?v=20261203b">
-<script src="../trial.js?v=20261203b"></script>
+<script src="../trial.js?v=20261203d"></script>
 </head>
 <body>
 <nav class="nav">
@@ -47,6 +47,14 @@
     <label class="check"><input type="checkbox" id="c-mk"> <span data-t="consent_mk"></span></label>
     <div id="c-msg" class="msg" hidden></div>
     <button type="button" class="btn btn-primary" id="c-btn" disabled data-t="consent_btn">Accept and continue</button>
+  </section>
+
+  <!-- deleting the whole company: the e-mailed link, and the blocked account while the deletion waits -->
+  <section class="card" id="del-pending" style="max-width:620px;margin:40px auto" hidden>
+    <h2 id="dp-title"></h2>
+    <p class="muted" id="dp-text" style="margin-bottom:16px"></p>
+    <div id="dp-msg" class="msg" hidden></div>
+    <button type="button" class="btn btn-primary" id="dp-cancel" hidden></button>
   </section>
 
   <div id="app" hidden>
@@ -479,7 +487,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html" data-t="foot_privacy">Privacy Policy</a> · <a href="../../terms-of-service.html" data-t="foot_terms">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261203c"></script>
+<script src="app.js?v=20261203d"></script>
 <script src="../plans.js?v=20261202a"></script>
 </body>
 </html>

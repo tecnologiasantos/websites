@@ -1158,6 +1158,86 @@ const T = {
   });
 })();
 
+// ── "Meu dia": what needs attention today (GET /api/today) ──────────────────
+(function () {
+  const s = (n, one, many) => (n === 1 ? one : many);
+  T.en.md = {
+    btn: 'My day', title: 'My day', lead: 'What needs your attention today. Red is already late; orange needs action soon.',
+    scope_all: 'Whole company', scope_mine: 'Only mine', reload: 'Refresh', empty: 'All caught up ✓', loading: 'Loading…',
+    head: { alert: 'Late', attention: 'Attention', info: 'Good to know' },
+    tag: { late: 'Late', today: 'Today', soon: 'Attention', tomorrow: 'Tomorrow', new: 'New' },
+    aria: (a, b) => `My day: ${a} late, ${b} need attention`,
+    go: { board: 'Open board', eval: 'Open comparison', intake: 'See CVs', plans: 'See plans' },
+    fmt: { video: 'video', phone: 'phone', in_person: 'in person' },
+    cands: n => `${n} candidate${s(n, '', 's')}`, days: n => `${n} day${s(n, '', 's')}`,
+    k: {
+      approval_overdue: x => [`Approval overdue · ${x.waiting} candidate${s(x.waiting, '', 's')} waiting`, `deadline was ${x.date}`],
+      approval_due: x => [`Approval deadline ends ${x.when === 'today' ? 'today' : 'tomorrow'}`, `${x.waiting} candidate${s(x.waiting, '', 's')} waiting`],
+      stage_stale: x => [`${x.count} candidate${s(x.count, '', 's')} stalled in ${x.stageName}`, `up to ${x.max_days} days · limit ${x.stale_days}`],
+      stage_near_stale: x => [`${x.count} candidate${s(x.count, '', 's')} close to the limit in ${x.stageName}`, `limit of ${x.stale_days} days`],
+      interview_unbooked: x => [`${x.cand} has not booked the interview`, `link sent ${x.days} day${s(x.days, '', 's')} ago`],
+      interview_today: x => [`Interview at ${x.time} · ${x.cand}`, x.fmtName],
+      interview_tomorrow: x => [`Interview tomorrow at ${x.time} · ${x.cand}`, x.fmtName],
+      scorecard_pending: x => [`Scorecard pending · ${x.cand}`, `interview on ${x.date}`],
+      shortlist_unanswered: x => ['Shortlist without an answer from the hiring manager', `shared ${x.days} days ago`],
+      notice_bounced: x => [`The e-mail to ${x.cand} bounced`, 'fix the contact on the board'],
+      intake_cvs: x => [x.recent ? `${x.recent} new CV${s(x.recent, '', 's')} by e-mail` : 'CVs by e-mail', x.unassigned ? `${x.unassigned} without a job` : ''],
+      credits_low: x => [x.comparisons_left ? `${x.comparisons_left} comparison${s(x.comparisons_left, '', 's')} left` : 'No comparisons left', 'see the plans or buy a pack'],
+      trial_ending: x => [`Your trial ends in ${x.days} day${s(x.days, '', 's')}`, 'choose a plan to keep going'],
+    },
+  };
+  T.pt.md = {
+    btn: 'Meu dia', title: 'Meu dia', lead: 'O que precisa da sua atenção hoje. Vermelho já atrasou; laranja precisa de ação logo.',
+    scope_all: 'Toda a empresa', scope_mine: 'Só os meus', reload: 'Atualizar', empty: 'Tudo em dia ✓', loading: 'Carregando…',
+    head: { alert: 'Atrasado', attention: 'Atenção', info: 'Para saber' },
+    tag: { late: 'Atrasado', today: 'Hoje', soon: 'Atenção', tomorrow: 'Amanhã', new: 'Novo' },
+    aria: (a, b) => `Meu dia: ${a} atrasado${s(a, '', 's')}, ${b} pedindo atenção`,
+    go: { board: 'Abrir quadro', eval: 'Abrir comparação', intake: 'Ver CVs', plans: 'Ver planos' },
+    fmt: { video: 'vídeo', phone: 'telefone', in_person: 'presencial' },
+    cands: n => `${n} candidato${s(n, '', 's')}`, days: n => `${n} dia${s(n, '', 's')}`,
+    k: {
+      approval_overdue: x => [`Aprovação vencida · ${x.waiting} candidato${s(x.waiting, '', 's')} esperando`, `prazo era ${x.date}`],
+      approval_due: x => [`Prazo de aprovação vence ${x.when === 'today' ? 'hoje' : 'amanhã'}`, `${x.waiting} candidato${s(x.waiting, '', 's')} esperando`],
+      stage_stale: x => [`${x.count} candidato${s(x.count, '', 's')} parado${s(x.count, '', 's')} em ${x.stageName}`, `até ${x.max_days} dias · limite ${x.stale_days}`],
+      stage_near_stale: x => [`${x.count} candidato${s(x.count, '', 's')} perto do limite em ${x.stageName}`, `limite de ${x.stale_days} dias`],
+      interview_unbooked: x => [`${x.cand} ainda não agendou a entrevista`, `link enviado há ${x.days} dia${s(x.days, '', 's')}`],
+      interview_today: x => [`Entrevista às ${x.time} · ${x.cand}`, x.fmtName],
+      interview_tomorrow: x => [`Entrevista amanhã às ${x.time} · ${x.cand}`, x.fmtName],
+      scorecard_pending: x => [`Scorecard pendente · ${x.cand}`, `entrevista em ${x.date}`],
+      shortlist_unanswered: x => ['Shortlist sem resposta do gestor', `enviada há ${x.days} dias`],
+      notice_bounced: x => [`O e-mail para ${x.cand} voltou`, 'corrija o contato no quadro'],
+      intake_cvs: x => [x.recent ? `${x.recent} CV${s(x.recent, '', 's')} novo${s(x.recent, '', 's')} por e-mail` : 'CVs por e-mail', x.unassigned ? `${x.unassigned} sem vaga` : ''],
+      credits_low: x => [x.comparisons_left ? `Resta${s(x.comparisons_left, '', 'm')} ${x.comparisons_left} comparaç${s(x.comparisons_left, 'ão', 'ões')}` : 'Suas comparações acabaram', 'veja os planos ou compre um pacote'],
+      trial_ending: x => [`Seu teste termina em ${x.days} dia${s(x.days, '', 's')}`, 'escolha um plano para continuar'],
+    },
+  };
+  T.es.md = {
+    btn: 'Mi día', title: 'Mi día', lead: 'Lo que necesita tu atención hoy. Rojo ya está atrasado; naranja necesita acción pronto.',
+    scope_all: 'Toda la empresa', scope_mine: 'Solo los míos', reload: 'Actualizar', empty: 'Todo al día ✓', loading: 'Cargando…',
+    head: { alert: 'Atrasado', attention: 'Atención', info: 'Para saber' },
+    tag: { late: 'Atrasado', today: 'Hoy', soon: 'Atención', tomorrow: 'Mañana', new: 'Nuevo' },
+    aria: (a, b) => `Mi día: ${a} atrasado${s(a, '', 's')}, ${b} requieren atención`,
+    go: { board: 'Abrir tablero', eval: 'Abrir comparación', intake: 'Ver CV', plans: 'Ver planes' },
+    fmt: { video: 'video', phone: 'teléfono', in_person: 'presencial' },
+    cands: n => `${n} candidato${s(n, '', 's')}`, days: n => `${n} día${s(n, '', 's')}`,
+    k: {
+      approval_overdue: x => [`Aprobación vencida · ${x.waiting} candidato${s(x.waiting, '', 's')} esperando`, `el plazo era ${x.date}`],
+      approval_due: x => [`El plazo de aprobación vence ${x.when === 'today' ? 'hoy' : 'mañana'}`, `${x.waiting} candidato${s(x.waiting, '', 's')} esperando`],
+      stage_stale: x => [`${x.count} candidato${s(x.count, '', 's')} detenido${s(x.count, '', 's')} en ${x.stageName}`, `hasta ${x.max_days} días · límite ${x.stale_days}`],
+      stage_near_stale: x => [`${x.count} candidato${s(x.count, '', 's')} cerca del límite en ${x.stageName}`, `límite de ${x.stale_days} días`],
+      interview_unbooked: x => [`${x.cand} aún no agendó la entrevista`, `enlace enviado hace ${x.days} día${s(x.days, '', 's')}`],
+      interview_today: x => [`Entrevista a las ${x.time} · ${x.cand}`, x.fmtName],
+      interview_tomorrow: x => [`Entrevista mañana a las ${x.time} · ${x.cand}`, x.fmtName],
+      scorecard_pending: x => [`Scorecard pendiente · ${x.cand}`, `entrevista el ${x.date}`],
+      shortlist_unanswered: x => ['Shortlist sin respuesta del gerente', `enviada hace ${x.days} días`],
+      notice_bounced: x => [`El correo a ${x.cand} rebotó`, 'corrige el contacto en el tablero'],
+      intake_cvs: x => [x.recent ? `${x.recent} CV nuevo${s(x.recent, '', 's')} por correo` : 'CV por correo', x.unassigned ? `${x.unassigned} sin vacante` : ''],
+      credits_low: x => [x.comparisons_left ? `Queda${s(x.comparisons_left, '', 'n')} ${x.comparisons_left} comparaci${s(x.comparisons_left, 'ón', 'ones')}` : 'Se acabaron tus comparaciones', 'mira los planes o compra un paquete'],
+      trial_ending: x => [`Tu prueba termina en ${x.days} día${s(x.days, '', 's')}`, 'elige un plan para continuar'],
+    },
+  };
+})();
+
 // ── Language ────────────────────────────────────────────────────────────────
 function detectLang() {
   const q = new URLSearchParams(location.search).get('lang');

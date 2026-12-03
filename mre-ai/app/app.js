@@ -1857,7 +1857,7 @@
     const ev = it.evaluation_id && past.find(e => e.id === it.evaluation_id);
     if ((MD_EVAL.includes(it.kind) || MD_BOARD.includes(it.kind)) && ev) return { label: t('md').go.eval, run: () => { renderResults(ev); $('results').scrollIntoView({ behavior: 'smooth' }); } };
     if (it.kind === 'intake_cvs') return { label: t('md').go.intake, run: () => ($('in-unassigned').childElementCount ? $('in-unassigned') : $('jobs')).scrollIntoView({ behavior: 'smooth' }) };
-    if (it.kind === 'credits_low' || it.kind === 'trial_ending') {
+    if (['credits_low', 'trial_ending', 'trial_expired', 'plan_ending', 'payment_failed'].includes(it.kind)) {
       const box = !$('plans').hidden ? $('plans') : !$('billing').hidden ? $('billing') : null;
       if (box) return { label: t('md').go.plans, run: () => box.scrollIntoView({ behavior: 'smooth' }) };
     }
@@ -1874,6 +1874,50 @@
     if (when) x.date = mdFmt(when, { day: 'numeric', month: 'short' });
     const [title, sub] = md.k[it.kind] ? md.k[it.kind](x) : [it.kind, ''];
     return { title, sub: [it.job_title, sub].filter(Boolean).join(' · ') };
+  }
+  // The MRE·AI plan, one quiet line (account holder and administrators): renews, ends, payment pending.
+  function mdPlanLine(p) {
+    const md = t('md');
+    const d = ms => mdFmt(ms, { day: 'numeric', month: 'short', year: 'numeric' });
+    const parts = [md.plan_names[p.plan] || p.plan];
+    if (p.cycle) parts.push(md.cycles[p.cycle] || p.cycle);
+    if (p.plan === 'trial' && p.period_end) parts.push((p.period_end > Date.now() ? md.trial_ends : md.trial_ended)(d(p.period_end)));
+    else if (p.renews && p.period_end) parts.push(md.plan_renews(d(p.period_end)));
+    else if (p.ends_at && p.plan !== 'canceled') parts.push(md.plan_ends(d(p.ends_at)));
+    if (p.status === 'past_due') parts.push(md.plan_due);
+    return parts.join(' · ');
+  }
+  // A message from Tecnologia Santos (admin panel → Recados), in the page's language when written in it.
+  const mdPick = o => (o && (o[LANG] || o.pt || o.en || o.es)) || '';
+  function mdMessage(m) {
+    const md = t('md');
+    const box = el('div', 'md-msg' + (m.importance === 'important' ? ' important' : ''));
+    const head = el('div', 'md-msg-h');
+    head.appendChild(el('span', 'label', md.msg_from));
+    if (m.importance === 'important') head.appendChild(el('span', 'md-tag attention', '● ' + md.msg_important));
+    box.appendChild(head);
+    box.appendChild(el('b', 'md-msg-t', mdPick(m.title)));
+    const body = mdPick(m.body); if (body) box.appendChild(el('p', 'md-msg-b', body));
+    const acts = el('div', 'md-msg-a');
+    const ok = el('button', 'btn btn-primary btn-sm', md.msg_ok); ok.type = 'button';
+    ok.addEventListener('click', async () => {
+      ok.disabled = true;
+      try {
+        await api('POST', '/api/today/read', { id: m.id });
+        today.messages = today.messages.filter(x => x.id !== m.id);
+        if (m.importance === 'important') today.counts.attention = Math.max(0, today.counts.attention - 1);
+        renderToday();
+      } catch (err) { ok.disabled = false; if (err.status === 401) return gate(); showMsg($('md-msg'), 'err', err.message); }
+    });
+    const reply = el('button', 'btn btn-ghost btn-sm', md.msg_reply); reply.type = 'button';
+    reply.addEventListener('click', () => { const f = document.querySelector('.hp-fab'); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); });
+    acts.append(ok, reply);
+    if (m.link_url && /^https:\/\//.test(m.link_url)) {
+      const a = el('a', 'btn btn-ghost btn-sm', md.msg_more); a.href = m.link_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      acts.appendChild(a);
+    }
+    box.appendChild(acts);
+    return box;
   }
   async function loadToday() {
     try {
@@ -1907,6 +1951,8 @@
       sc.value = today.scope;
     }
     const list = $('md-list'); list.textContent = '';
+    if (today.plan) list.appendChild(el('div', 'md-plan', mdPlanLine(today.plan)));
+    (today.messages || []).forEach(m => list.appendChild(mdMessage(m)));
     if (!today.items.length) { list.appendChild(el('div', 'md-empty', md.empty)); return; }
     let level = null;
     today.items.forEach(it => {

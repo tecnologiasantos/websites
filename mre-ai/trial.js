@@ -1164,6 +1164,10 @@ const T = {
   T.en.md = {
     btn: 'My day', title: 'My day', lead: 'What needs your attention today. Red is already late; orange needs action soon.',
     scope_all: 'Whole company', scope_mine: 'Only mine', reload: 'Refresh', empty: 'All caught up ✓', loading: 'Loading…',
+    plan_names: { trial: 'Free trial', pilot: 'Pilot', essencial: 'Essential plan', profissional: 'Professional plan', equipe: 'Team plan', canceled: 'Plan canceled' },
+    cycles: { mensal: 'monthly', trimestral: 'quarterly', anual: 'yearly' },
+    plan_renews: d => `renews on ${d}`, plan_ends: d => `ends on ${d} (does not renew)`, trial_ends: d => `ends on ${d}`, trial_ended: d => `ended on ${d}`, plan_due: 'payment pending',
+    msg_from: 'Message from Tecnologia Santos', msg_important: 'Important', msg_ok: 'Got it', msg_reply: 'Reply', msg_more: 'Learn more',
     head: { alert: 'Late', attention: 'Attention', info: 'Good to know' },
     tag: { late: 'Late', today: 'Today', soon: 'Attention', tomorrow: 'Tomorrow', new: 'New' },
     aria: (a, b) => `My day: ${a} late, ${b} need attention`,
@@ -1171,6 +1175,9 @@ const T = {
     fmt: { video: 'video', phone: 'phone', in_person: 'in person' },
     cands: n => `${n} candidate${s(n, '', 's')}`, days: n => `${n} day${s(n, '', 's')}`,
     k: {
+      payment_failed: x => ['Your plan payment was declined', 'update the card so access does not stop'],
+      trial_expired: x => ['Your free trial has ended', 'choose a plan to keep comparing CVs'],
+      plan_ending: x => [`Your plan ends in ${x.days} day${s(x.days, '', 's')} and will not renew`, 'renew it to keep your history and team'],
       approval_overdue: x => [`Approval overdue · ${x.waiting} candidate${s(x.waiting, '', 's')} waiting`, `deadline was ${x.date}`],
       approval_due: x => [`Approval deadline ends ${x.when === 'today' ? 'today' : 'tomorrow'}`, `${x.waiting} candidate${s(x.waiting, '', 's')} waiting`],
       stage_stale: x => [`${x.count} candidate${s(x.count, '', 's')} stalled in ${x.stageName}`, `up to ${x.max_days} days · limit ${x.stale_days}`],
@@ -1189,6 +1196,10 @@ const T = {
   T.pt.md = {
     btn: 'Meu dia', title: 'Meu dia', lead: 'O que precisa da sua atenção hoje. Vermelho já atrasou; laranja precisa de ação logo.',
     scope_all: 'Toda a empresa', scope_mine: 'Só os meus', reload: 'Atualizar', empty: 'Tudo em dia ✓', loading: 'Carregando…',
+    plan_names: { trial: 'Teste grátis', pilot: 'Piloto', essencial: 'Plano Essencial', profissional: 'Plano Profissional', equipe: 'Plano Equipe', canceled: 'Plano cancelado' },
+    cycles: { mensal: 'mensal', trimestral: 'trimestral', anual: 'anual' },
+    plan_renews: d => `renova em ${d}`, plan_ends: d => `termina em ${d} (não renova)`, trial_ends: d => `termina em ${d}`, trial_ended: d => `terminou em ${d}`, plan_due: 'pagamento pendente',
+    msg_from: 'Recado da Tecnologia Santos', msg_important: 'Importante', msg_ok: 'Entendi', msg_reply: 'Responder', msg_more: 'Saiba mais',
     head: { alert: 'Atrasado', attention: 'Atenção', info: 'Para saber' },
     tag: { late: 'Atrasado', today: 'Hoje', soon: 'Atenção', tomorrow: 'Amanhã', new: 'Novo' },
     aria: (a, b) => `Meu dia: ${a} atrasado${s(a, '', 's')}, ${b} pedindo atenção`,
@@ -1196,6 +1207,9 @@ const T = {
     fmt: { video: 'vídeo', phone: 'telefone', in_person: 'presencial' },
     cands: n => `${n} candidato${s(n, '', 's')}`, days: n => `${n} dia${s(n, '', 's')}`,
     k: {
+      payment_failed: x => ['O pagamento do seu plano foi recusado', 'atualize o cartão para o acesso não parar'],
+      trial_expired: x => ['Seu teste grátis terminou', 'escolha um plano para continuar comparando CVs'],
+      plan_ending: x => [`Seu plano termina em ${x.days} dia${s(x.days, '', 's')} e não vai renovar`, 'renove para manter o histórico e a equipe'],
       approval_overdue: x => [`Aprovação vencida · ${x.waiting} candidato${s(x.waiting, '', 's')} esperando`, `prazo era ${x.date}`],
       approval_due: x => [`Prazo de aprovação vence ${x.when === 'today' ? 'hoje' : 'amanhã'}`, `${x.waiting} candidato${s(x.waiting, '', 's')} esperando`],
       stage_stale: x => [`${x.count} candidato${s(x.count, '', 's')} parado${s(x.count, '', 's')} em ${x.stageName}`, `até ${x.max_days} dias · limite ${x.stale_days}`],
@@ -1214,6 +1228,10 @@ const T = {
   T.es.md = {
     btn: 'Mi día', title: 'Mi día', lead: 'Lo que necesita tu atención hoy. Rojo ya está atrasado; naranja necesita acción pronto.',
     scope_all: 'Toda la empresa', scope_mine: 'Solo los míos', reload: 'Actualizar', empty: 'Todo al día ✓', loading: 'Cargando…',
+    plan_names: { trial: 'Prueba gratis', pilot: 'Piloto', essencial: 'Plan Esencial', profissional: 'Plan Profesional', equipe: 'Plan Equipo', canceled: 'Plan cancelado' },
+    cycles: { mensal: 'mensual', trimestral: 'trimestral', anual: 'anual' },
+    plan_renews: d => `se renueva el ${d}`, plan_ends: d => `termina el ${d} (no se renueva)`, trial_ends: d => `termina el ${d}`, trial_ended: d => `terminó el ${d}`, plan_due: 'pago pendiente',
+    msg_from: 'Mensaje de Tecnologia Santos', msg_important: 'Importante', msg_ok: 'Entendido', msg_reply: 'Responder', msg_more: 'Más información',
     head: { alert: 'Atrasado', attention: 'Atención', info: 'Para saber' },
     tag: { late: 'Atrasado', today: 'Hoy', soon: 'Atención', tomorrow: 'Mañana', new: 'Nuevo' },
     aria: (a, b) => `Mi día: ${a} atrasado${s(a, '', 's')}, ${b} requieren atención`,
@@ -1221,6 +1239,9 @@ const T = {
     fmt: { video: 'video', phone: 'teléfono', in_person: 'presencial' },
     cands: n => `${n} candidato${s(n, '', 's')}`, days: n => `${n} día${s(n, '', 's')}`,
     k: {
+      payment_failed: x => ['El pago de tu plan fue rechazado', 'actualiza la tarjeta para que el acceso no se detenga'],
+      trial_expired: x => ['Tu prueba gratis terminó', 'elige un plan para seguir comparando CV'],
+      plan_ending: x => [`Tu plan termina en ${x.days} día${s(x.days, '', 's')} y no se renovará`, 'renuévalo para mantener el historial y el equipo'],
       approval_overdue: x => [`Aprobación vencida · ${x.waiting} candidato${s(x.waiting, '', 's')} esperando`, `el plazo era ${x.date}`],
       approval_due: x => [`El plazo de aprobación vence ${x.when === 'today' ? 'hoy' : 'mañana'}`, `${x.waiting} candidato${s(x.waiting, '', 's')} esperando`],
       stage_stale: x => [`${x.count} candidato${s(x.count, '', 's')} detenido${s(x.count, '', 's')} en ${x.stageName}`, `hasta ${x.max_days} días · límite ${x.stale_days}`],

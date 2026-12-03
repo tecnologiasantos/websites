@@ -54,3 +54,11 @@ footer a{color:#A9AFBC}
 .md-empty{padding:10px 0;color:#027A48;font-weight:600}
 @media (max-width:560px){.md-row{flex-wrap:wrap}.md-row .btn{margin-left:auto}}
 .md{scroll-margin-top:84px}
+.md-plan{font-size:13px;color:var(--muted);padding:2px 0 10px;border-bottom:1px solid var(--border)}
+.md-msg{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:12px 0 4px;background:#fff}
+.md-msg.important{border-color:#F7B27A;background:#FFFAF5}
+.md-msg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.md-msg-h .md-tag{min-width:0}
+.md-msg-t{display:block;font-size:15px}
+.md-msg-b{margin:4px 0 10px;white-space:pre-line;font-size:14px}
+.md-msg-a{display:flex;gap:8px;flex-wrap:wrap}

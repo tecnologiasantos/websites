@@ -1164,7 +1164,7 @@ const T = {
   T.en.md = {
     btn: 'My day', title: 'My day', lead: 'What needs your attention today. Red is already late; orange needs action soon.',
     scope_all: 'Whole company', scope_mine: 'Only mine', reload: 'Refresh', empty: 'All caught up ✓', loading: 'Loading…',
-    plan_names: { trial: 'Free trial', pilot: 'Pilot', essencial: 'Essencial plan', profissional: 'Profissional plan', equipe: 'Equipe plan', canceled: 'Plan canceled' },
+    plan_names: { trial: 'Free trial', pilot: 'Pilot', essencial: 'Essential plan', profissional: 'Professional plan', equipe: 'Team plan', canceled: 'Plan canceled' },
     cycles: { mensal: 'monthly', trimestral: 'quarterly', anual: 'yearly' },
     plan_renews: d => `renews on ${d}`, plan_ends: d => `ends on ${d} (does not renew)`, trial_ends: d => `ends on ${d}`, trial_ended: d => `ended on ${d}`, plan_due: 'payment pending',
     msg_from: 'Message from Tecnologia Santos', msg_important: 'Important', msg_ok: 'Got it', msg_reply: 'Reply', msg_more: 'Learn more',
@@ -1228,7 +1228,7 @@ const T = {
   T.es.md = {
     btn: 'Mi día', title: 'Mi día', lead: 'Lo que necesita tu atención hoy. Rojo ya está atrasado; naranja necesita acción pronto.',
     scope_all: 'Toda la empresa', scope_mine: 'Solo los míos', reload: 'Actualizar', empty: 'Todo al día ✓', loading: 'Cargando…',
-    plan_names: { trial: 'Prueba gratis', pilot: 'Piloto', essencial: 'Plan Essencial', profissional: 'Plan Profissional', equipe: 'Plan Equipe', canceled: 'Plan cancelado' },
+    plan_names: { trial: 'Prueba gratis', pilot: 'Piloto', essencial: 'Plan Esencial', profissional: 'Plan Profesional', equipe: 'Plan Equipo', canceled: 'Plan cancelado' },
     cycles: { mensal: 'mensual', trimestral: 'trimestral', anual: 'anual' },
     plan_renews: d => `se renueva el ${d}`, plan_ends: d => `termina el ${d} (no se renueva)`, trial_ends: d => `termina el ${d}`, trial_ended: d => `terminó el ${d}`, plan_due: 'pago pendiente',
     msg_from: 'Mensaje de Tecnologia Santos', msg_important: 'Importante', msg_ok: 'Entendido', msg_reply: 'Responder', msg_more: 'Más información',

@@ -1,9 +1,10 @@
-// MRE·AI free trial · pricing plans (Tabela de preços v1.1, 02/12/2026: preço de lançamento)
+// MRE·AI · pricing plans (Tabela de preços v2.0, 04/12/2026: planos por funções e pessoas, preço por região, condição de fundador)
 // Load AFTER trial.js. Renders into <div id="plans"></div>.
 // On the public page the buttons open an e-mail. Inside the app, app.js sets window.TS_PLANS =
 // { currency: 'BRL'|'USD'|null (fixed account currency), checkout({plan, cycle, currency}, btn), pack({currency}, btn) }
 // and the buttons start Stripe Checkout instead. window.TSPlans.render() re-renders.
-// R$ prices are set for the Brazilian market; they are not an exchange-rate conversion.
+// R$ prices are set for the Brazilian market; they are not an exchange-rate conversion. Region: Brazil sees and pays R$,
+// every other country US$ (GET /api/region on the Worker; checkout enforces the same rule).
 'use strict';
 
 (function () {
@@ -15,31 +16,29 @@
   // The per-month equivalent (3 months and annual) is calculated in render(), always to the cent.
   const PRICES = {
     USD: {
-      essencial: [9, 24, 78],
-      profissional: [19, 50, 164],
-      equipe: [39, 104, 337],
-      pacote: 5,
+      essencial: [29, 79, 290],
+      profissional: [69, 189, 690],
+      equipe: [149, 399, 1490],
+      pacote: 9,
     },
     BRL: {
-      essencial: [29, 77, 249],
-      profissional: [59, 157, 509],
-      equipe: [119, 316, 1029],
-      pacote: 19,
+      essencial: [149, 399, 1490],
+      profissional: [349, 939, 3490],
+      equipe: [790, 2129, 7900],
+      pacote: 49,
     },
   };
-  // Launch pricing (02/12/2026): the prices above are launch prices for subscriptions started by 31/03/2027,
-  // locked in for 12 months. FULL = the regular monthly price shown struck through (null = fixed price, no strike).
-  // 3-month and annual full prices keep the same cycle discounts (scaled from the launch prices).
+  // v2.0 has no struck-through prices. The founder offer (30% for 12 months, first 20 companies) is applied at checkout.
   const FULL = {
-    USD: { essencial: null, profissional: 39, equipe: 89, pacote: 8 },
-    BRL: { essencial: null, profissional: 119, equipe: 279, pacote: 29 },
+    USD: { essencial: null, profissional: null, equipe: null, pacote: null },
+    BRL: { essencial: null, profissional: null, equipe: null, pacote: null },
   };
-  const AGENCY_FROM = { BRL: 397, USD: null };   // Agency plan: sales contact only, no checkout
+  const AGENCY_FROM = { BRL: 1490, USD: null };   // Agency plan: sales contact only, no checkout
   const MONTHS = [1, 3, 12]; // months covered by each cycle (monthly, 3 months, annual)
   const PLANS = [
-    { id: 'essencial', credits: 40 },
-    { id: 'profissional', credits: 150, featured: true },
-    { id: 'equipe', credits: 500 },
+    { id: 'essencial', credits: 60, seats: 1 },
+    { id: 'profissional', credits: 200, seats: 3, featured: true },
+    { id: 'equipe', credits: 600, seats: 10 },
   ];
 
   const TXT = {
@@ -155,6 +154,76 @@
       pl_body: '¡Hola! Quiero contratar este plan de MRE·AI.\n\nEmpresa:\nNombre:\n',
     },
   };
+  // ── Tabela v2.0 (04/12/2026): texts that replace the v1.x ones above ──
+  Object.assign(TXT.pt, {
+    pl_title: 'Planos para cada tamanho de operação',
+    pl_badge: 'Condição de fundador: 30% de desconto por 12 meses para as 20 primeiras empresas',
+    pl_lead: 'Do recrutador independente à consultoria com várias vagas por mês. Todos os planos têm ranking explicável com IA; os maiores levam o processo até a contratação.',
+    pl_save_q: '~10%', pl_save_a: '2 meses grátis',
+    pl_seats: n => n === 1 ? '1 pessoa' : `até ${n} pessoas`,
+    f_essencial: ['Ranking de 0 a 100 com justificativa', 'Análise da descrição da vaga', 'Critérios com pesos', 'Perguntas de entrevista por candidato', 'Meu dia'],
+    f_profissional: ['Tudo do Essencial', 'Currículos por e-mail em cada vaga', 'Quadro de vagas e avisos aos candidatos', 'Entrevistas agendadas pelo candidato', 'Shortlist com link para o gestor'],
+    f_equipe: ['Tudo do Profissional', 'Aprovações antes da entrevista e da proposta', 'Indicadores completos (funil, tempo até contratar)', 'Até 10 pessoas com permissões', 'Suporte prioritário'],
+    d_essencial: 'Para recrutadores independentes.',
+    d_profissional: 'Para RH e consultorias com vagas abertas todo mês.',
+    d_equipe: 'Para equipes de recrutamento e consultorias com volume.',
+    pl_agency_limit: 'Sob medida: vários recrutadores e clientes',
+    d_agencia: 'Tudo do plano Equipe, com mais pessoas, implantação acompanhada e condições para atender vários clientes.',
+    pl_region: 'Preços em reais para empresas no Brasil e em dólares nos demais países.',
+    pl_rules: [
+      'Comparações por empresa: todos do mesmo domínio de e-mail dividem o saldo, dentro do número de pessoas do plano.',
+      'Comparações do mês não passam para o mês seguinte.',
+      'Até 5 currículos por comparação (até 50 por vaga, em lotes) e 1 avaliação por minuto por pessoa.',
+      'O teste grátis libera as funções para a sua equipe conhecer a plataforma.',
+    ],
+    pl_note: '* A condição de fundador vale para as 20 primeiras empresas que assinarem um plano e é aplicada no checkout, por 12 meses. Aumentos de preço só valem na renovação, com aviso por e-mail com pelo menos 30 dias de antecedência. Cancele quando quiser: o plano fica ativo até o fim do período pago. Dúvidas: ' + SUPPORT,
+  });
+  Object.assign(TXT.en, {
+    pl_title: 'Plans for every size of operation',
+    pl_badge: 'Founder offer: 30% off for 12 months for the first 20 companies',
+    pl_lead: 'From the independent recruiter to the agency with many jobs a month. Every plan has explainable AI ranking; the larger ones take the process all the way to the hire.',
+    pl_save_q: '~10%', pl_save_a: '2 months free',
+    pl_seats: n => n === 1 ? '1 person' : `up to ${n} people`,
+    f_essencial: ['0–100 ranking with reasoning', 'Job description analysis', 'Weighted criteria', 'Interview questions per candidate', 'My day'],
+    f_profissional: ['Everything in Essential', 'CVs by e-mail for each job', 'Job board and notices to candidates', 'Interviews booked by the candidate', 'Shortlist link for the hiring manager'],
+    f_equipe: ['Everything in Professional', 'Approvals before interview and offer', 'Full indicators (funnel, time to hire)', 'Up to 10 people with permissions', 'Priority support'],
+    d_essencial: 'For independent recruiters.',
+    d_profissional: 'For HR teams and agencies with open roles every month.',
+    d_equipe: 'For recruiting teams and agencies at volume.',
+    pl_agency_limit: 'Tailored: several recruiters and clients',
+    d_agencia: 'Everything in Team, with more people, guided onboarding and terms for serving several clients.',
+    pl_region: 'Prices in Brazilian reais for companies in Brazil and in US dollars everywhere else.',
+    pl_rules: [
+      'Comparisons are per company: everyone on the same e-mail domain shares the balance, within the plan’s number of people.',
+      'Monthly comparisons do not roll over to the next month.',
+      'Up to 5 CVs per comparison (up to 50 per job, in batches) and 1 evaluation per minute per person.',
+      'The free trial opens the features so your team can try the platform.',
+    ],
+    pl_note: '* The founder offer applies to the first 20 companies that subscribe to a plan and is applied at checkout for 12 months. Price increases only apply at renewal, with at least 30 days’ notice by e-mail. Cancel anytime: your plan stays active until the end of the paid period. Questions: ' + SUPPORT,
+  });
+  Object.assign(TXT.es, {
+    pl_title: 'Planes para cada tamaño de operación',
+    pl_badge: 'Condición de fundador: 30% de descuento por 12 meses para las 20 primeras empresas',
+    pl_lead: 'Del reclutador independiente a la consultora con muchas vacantes al mes. Todos los planes tienen ranking explicable con IA; los mayores llevan el proceso hasta la contratación.',
+    pl_save_q: '~10%', pl_save_a: '2 meses gratis',
+    pl_seats: n => n === 1 ? '1 persona' : `hasta ${n} personas`,
+    f_essencial: ['Ranking de 0 a 100 con justificación', 'Análisis de la descripción de la vacante', 'Criterios con pesos', 'Preguntas de entrevista por candidato', 'Mi día'],
+    f_profissional: ['Todo lo del Esencial', 'CVs por correo en cada vacante', 'Tablero de vacantes y avisos a los candidatos', 'Entrevistas agendadas por el candidato', 'Shortlist con enlace para el gerente'],
+    f_equipe: ['Todo lo del Profesional', 'Aprobaciones antes de la entrevista y la oferta', 'Indicadores completos (embudo, tiempo hasta contratar)', 'Hasta 10 personas con permisos', 'Soporte prioritario'],
+    d_essencial: 'Para reclutadores independientes.',
+    d_profissional: 'Para RR. HH. y consultoras con vacantes abiertas cada mes.',
+    d_equipe: 'Para equipos de reclutamiento y consultoras con volumen.',
+    pl_agency_limit: 'A medida: varios reclutadores y clientes',
+    d_agencia: 'Todo lo del plan Equipo, con más personas, implementación acompañada y condiciones para atender a varios clientes.',
+    pl_region: 'Precios en reales para empresas en Brasil y en dólares en los demás países.',
+    pl_rules: [
+      'Comparaciones por empresa: todos los del mismo dominio de correo comparten el saldo, dentro del número de personas del plan.',
+      'Las comparaciones del mes no se acumulan para el mes siguiente.',
+      'Hasta 5 CVs por comparación (hasta 50 por vacante, en lotes) y 1 evaluación por minuto por persona.',
+      'La prueba gratuita abre las funciones para que tu equipo conozca la plataforma.',
+    ],
+    pl_note: '* La condición de fundador vale para las 20 primeras empresas que se suscriban a un plan y se aplica en el checkout, por 12 meses. Los aumentos de precio solo valen en la renovación, con aviso por correo con al menos 30 días de anticipación. Cancela cuando quieras: el plan sigue activo hasta el final del período pagado. Dudas: ' + SUPPORT,
+  });
   // Merge into the shared dictionary used by trial.js
   Object.keys(TXT).forEach(l => { if (T[l]) Object.assign(T[l], TXT[l]); });
 
@@ -198,6 +267,10 @@
 .agency{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-top:18px}
 .agency .plan-price{font-size:20px}
 .agency>div:first-child{flex:1 1 420px}
+.plan-feats{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.plan-feats li{position:relative;padding-left:22px}
+.plan-feats li:before{content:'✓';position:absolute;left:0;color:var(--teal);font-weight:700}
+.plans-region{font-size:12px;color:var(--muted);text-align:center;margin:-12px 0 18px}
 @media print{.plans{display:none!important}}`;
 
   const tx = k => (T[LANG] && T[LANG][k]) || T.en[k];
@@ -211,7 +284,16 @@
   };
   const hook = () => window.TS_PLANS || null;
   const lockedCur = () => (hook() && (hook().currency === 'BRL' || hook().currency === 'USD')) ? hook().currency : null;
-  const currency = () => lockedCur() || ((state.cur === 'BRL' || state.cur === 'USD') ? state.cur : (LANG === 'pt' ? 'BRL' : 'USD'));
+  // Region (Worker GET /api/region): BRL in Brazil, USD elsewhere. Until it answers, the language decides.
+  let region = null;
+  const currency = () => lockedCur() || region || (LANG === 'pt' ? 'BRL' : 'USD');
+  function loadRegion() {
+    if (typeof TRIAL === 'undefined' || !TRIAL.API || !window.fetch) return;
+    fetch(TRIAL.API + '/api/region').then(r => (r.ok ? r.json() : null)).then(d => {
+      const c = d && String(d.currency || '').toUpperCase();
+      if (c === 'BRL' || c === 'USD') { region = c; render(); }
+    }).catch(() => {});
+  }
   const CYCLE_API = { m: 'mensal', q: 'trimestral', a: 'anual' };
 
   function money(v, cur) {
@@ -258,10 +340,11 @@
         ${p.featured ? `<span class="pill">${esc(tx('pl_popular'))}</span>` : ''}
         <h3>${esc(name)}</h3>
         <div class="plan-price">${full ? `<span class="plan-was">${money(full, cur)}</span>` : ''}${money(pr[ci], cur)} <small>${esc(per)}</small></div>
-        <span class="plan-tag${full ? '' : ' fixed'}">${esc(full ? tx('pl_launch')(pct(pr[ci], full)) : tx('pl_fixed'))}</span>
+        <span class="plan-tag fixed">${esc(tx('pl_seats')(p.seats))}</span>
         <div class="plan-eq">${esc(eq)}</div>
         <div class="plan-cr">${esc(tx('pl_credits')(p.credits))} <span class="plan-cvs">(${esc(tx('pl_cvs')(p.credits * 5))})</span></div>
         <p class="muted small">${esc(tx('d_' + p.id))}</p>
+        <ul class="plan-feats">${tx('f_' + p.id).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
         ${hook()
           ? `<button type="button" class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" data-buy="${p.id}">${esc(tx('pl_cta'))}</button>`
           : `<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${mailto(name, cycleName, cur)}">${esc(tx('pl_cta'))}</a>`}
@@ -281,8 +364,8 @@
       </div>
       ${packOnly ? '' : `<div class="plans-ctl">
         <div class="seg">${seg([['m', tx('pl_monthly')], ['q', tx('pl_quarterly'), tx('pl_save_q')], ['a', tx('pl_annual'), tx('pl_save_a')]], state.cycle, 'cycle')}</div>
-        <div class="seg"><span class="seg-label" style="align-self:center;padding-left:6px">${esc(tx('pl_currency'))}</span>${seg([['BRL', 'R$'], ['USD', 'US$']].filter(([v]) => !lockedCur() || v === lockedCur()), cur, 'cur')}</div>
       </div>
+      <p class="plans-region">${esc(tx('pl_region'))}</p>
       <div class="plan-grid">${cards}</div>`}
       <div class="card pack">
         <div><h3>${esc(tx('n_pacote'))}</h3><p class="muted small">${esc(tx('d_pacote'))}</p></div>
@@ -327,6 +410,7 @@
     st.textContent = CSS;
     document.head.appendChild(st);
     render();
+    loadRegion();
     // Re-render after trial.js switches the language (its handler runs first)
     document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setTimeout(render, 0)));
   }

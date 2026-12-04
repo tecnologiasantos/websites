@@ -1879,7 +1879,7 @@
   function mdPlanLine(p) {
     const md = t('md');
     const d = ms => mdFmt(ms, { day: 'numeric', month: 'short', year: 'numeric' });
-    const parts = [md.plan_names[p.plan] || p.plan];
+    const parts = [md.plan_names[p.plan] || (t('b_plan') || {})[p.plan] || p.plan];
     if (p.cycle) parts.push(md.cycles[p.cycle] || p.cycle);
     if (p.plan === 'trial' && p.period_end) parts.push((p.period_end > Date.now() ? md.trial_ends : md.trial_ended)(d(p.period_end)));
     else if (p.renews && p.period_end) parts.push(md.plan_renews(d(p.period_end)));

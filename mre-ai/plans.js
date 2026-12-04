@@ -170,6 +170,8 @@
     pl_agency_limit: 'Sob medida: vários recrutadores e clientes',
     d_agencia: 'Tudo do plano Equipe, com mais pessoas, implantação acompanhada e condições para atender vários clientes.',
     pl_region: 'Preços em reais para empresas no Brasil e em dólares nos demais países.',
+    pl_cur_br: 'No Brasil, a assinatura é cobrada em reais. Os valores em dólar são só para consulta.',
+    pl_cur_int: 'Fora do Brasil, a assinatura é cobrada em dólares. Os valores em reais são só para consulta.',
     pl_rules: [
       'Comparações por empresa: todos do mesmo domínio de e-mail dividem o saldo, dentro do número de pessoas do plano.',
       'Comparações do mês não passam para o mês seguinte.',
@@ -193,6 +195,8 @@
     pl_agency_limit: 'Tailored: several recruiters and clients',
     d_agencia: 'Everything in Team, with more people, guided onboarding and terms for serving several clients.',
     pl_region: 'Prices in Brazilian reais for companies in Brazil and in US dollars everywhere else.',
+    pl_cur_br: 'In Brazil, subscriptions are charged in reais. Dollar prices are for reference only.',
+    pl_cur_int: 'Outside Brazil, subscriptions are charged in US dollars. Real prices are for reference only.',
     pl_rules: [
       'Comparisons are per company: everyone on the same e-mail domain shares the balance, within the plan’s number of people.',
       'Monthly comparisons do not roll over to the next month.',
@@ -216,6 +220,8 @@
     pl_agency_limit: 'A medida: varios reclutadores y clientes',
     d_agencia: 'Todo lo del plan Equipo, con más personas, implementación acompañada y condiciones para atender a varios clientes.',
     pl_region: 'Precios en reales para empresas en Brasil y en dólares en los demás países.',
+    pl_cur_br: 'En Brasil, la suscripción se cobra en reales. Los valores en dólares son solo de referencia.',
+    pl_cur_int: 'Fuera de Brasil, la suscripción se cobra en dólares. Los valores en reales son solo de referencia.',
     pl_rules: [
       'Comparaciones por empresa: todos los del mismo dominio de correo comparten el saldo, dentro del número de personas del plan.',
       'Las comparaciones del mes no se acumulan para el mes siguiente.',
@@ -271,6 +277,7 @@
 .plan-feats li{position:relative;padding-left:22px}
 .plan-feats li:before{content:'✓';position:absolute;left:0;color:var(--teal);font-weight:700}
 .plans-region{font-size:12px;color:var(--muted);text-align:center;margin:-12px 0 18px}
+.plans-region.plans-curnote{color:#92400e;font-weight:600}
 @media print{.plans{display:none!important}}`;
 
   const tx = k => (T[LANG] && T[LANG][k]) || T.en[k];
@@ -279,14 +286,15 @@
     try { return get ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; }
   }
   const state = {
-    cur: ls(true, CUR_KEY),        // null = follow language (pt → BRL, en/es → USD)
+    cur: null,                     // the visitor's choice in this visit; null = the region's currency (not kept between visits)
     cycle: ls(true, CYCLE_KEY) || 'm',
   };
   const hook = () => window.TS_PLANS || null;
   const lockedCur = () => (hook() && (hook().currency === 'BRL' || hook().currency === 'USD')) ? hook().currency : null;
   // Region (Worker GET /api/region): BRL in Brazil, USD elsewhere. Until it answers, the language decides.
   let region = null;
-  const currency = () => lockedCur() || region || (LANG === 'pt' ? 'BRL' : 'USD');
+  // The selector only changes what is shown: checkout charges the region's currency (Worker, by country).
+  const currency = () => lockedCur() || state.cur || region || (LANG === 'pt' ? 'BRL' : 'USD');
   function loadRegion() {
     if (typeof TRIAL === 'undefined' || !TRIAL.API || !window.fetch) return;
     fetch(TRIAL.API + '/api/region').then(r => (r.ok ? r.json() : null)).then(d => {
@@ -364,8 +372,9 @@
       </div>
       ${packOnly ? '' : `<div class="plans-ctl">
         <div class="seg">${seg([['m', tx('pl_monthly')], ['q', tx('pl_quarterly'), tx('pl_save_q')], ['a', tx('pl_annual'), tx('pl_save_a')]], state.cycle, 'cycle')}</div>
+        ${lockedCur() ? '' : `<div class="seg"><span class="seg-label" style="align-self:center;padding-left:6px">${esc(tx('pl_currency'))}</span>${seg([['BRL', 'R$'], ['USD', 'US$']], cur, 'cur')}</div>`}
       </div>
-      <p class="plans-region">${esc(tx('pl_region'))}</p>
+      <p class="plans-region${region && !lockedCur() && cur !== region ? ' plans-curnote' : ''}">${esc(region && !lockedCur() && cur !== region ? tx(region === 'BRL' ? 'pl_cur_br' : 'pl_cur_int') : tx('pl_region'))}</p>
       <div class="plan-grid">${cards}</div>`}
       <div class="card pack">
         <div><h3>${esc(tx('n_pacote'))}</h3><p class="muted small">${esc(tx('d_pacote'))}</p></div>
@@ -393,7 +402,7 @@
       state.cycle = b.dataset.cycle; ls(false, CYCLE_KEY, state.cycle); render();
     }));
     root.querySelectorAll('[data-cur]').forEach(b => b.addEventListener('click', () => {
-      state.cur = b.dataset.cur; ls(false, CUR_KEY, state.cur); render();
+      state.cur = b.dataset.cur; render();
     }));
     const h = hook();
     if (h) {

@@ -2242,6 +2242,7 @@
   // (encrypted on the server) until a comparison reads them in this browser, like uploaded files.
   async function loadIntake() {
     if (me && me.perms && me.perms.intake === false) return;
+    if (me && me.plan_limits && me.plan_limits.features && me.plan_limits.features.intake === false) return; // plan without CVs by e-mail (Essencial)
     intake = await api('GET', '/api/intake');
     renderIntake(); renderJobs(true); renderIntakeBox();
   }

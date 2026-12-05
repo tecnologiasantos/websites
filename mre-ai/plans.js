@@ -1,6 +1,6 @@
 // MRE·AI · pricing plans (Tabela de preços v2.0, 04/12/2026: planos por funções e pessoas, preço por região, condição de fundador)
 // Load AFTER trial.js. Renders into <div id="plans"></div>.
-// On the public page the buttons open an e-mail. Inside the app, app.js sets window.TS_PLANS =
+// On the public page the buttons open the contact form of contact.js (data-lead*); the mailto: href stays as the fallback. Inside the app, app.js sets window.TS_PLANS =
 // { currency: 'BRL'|'USD'|null (fixed account currency), checkout({plan, cycle, currency}, btn), pack({currency}, btn) }
 // and the buttons start Stripe Checkout instead. window.TSPlans.render() re-renders.
 // R$ prices are set for the Brazilian market; they are not an exchange-rate conversion. Region: Brazil sees and pays R$,
@@ -355,7 +355,7 @@
         <ul class="plan-feats">${tx('f_' + p.id).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
         ${hook()
           ? `<button type="button" class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" data-buy="${p.id}">${esc(tx('pl_cta'))}</button>`
-          : `<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${mailto(name, cycleName, cur)}">${esc(tx('pl_cta'))}</a>`}
+          : `<a class="btn ${p.featured ? 'btn-primary' : 'btn-ghost'} btn-block" href="${mailto(name, cycleName, cur)}" data-lead="${p.id}" data-lead-cycle="${CYCLE_API[state.cycle] || 'mensal'}" data-lead-cur="${cur}">${esc(tx('pl_cta'))}</a>`}
       </div>`;
     }).join('');
 
@@ -382,14 +382,14 @@
           <div class="plan-price">${fullPrice(cur, 'pacote', 0) ? `<span class="plan-was">${money(fullPrice(cur, 'pacote', 0), cur)}</span>` : ''}${money(P.pacote, cur)}</div>
           ${hook()
             ? `<button type="button" class="btn btn-ghost" data-pack>${esc(tx('pl_cta_pack'))}</button>`
-            : `<a class="btn btn-ghost" href="${mailto(tx('n_pacote'), '25', cur)}">${esc(tx('pl_cta_pack'))}</a>`}
+            : `<a class="btn btn-ghost" href="${mailto(tx('n_pacote'), '25', cur)}" data-lead="pacote" data-lead-cur="${cur}">${esc(tx('pl_cta_pack'))}</a>`}
         </div>
       </div>
       ${packOnly ? '' : `<div class="card agency">
         <div><h3>${esc(tx('n_agencia'))}</h3><p class="plan-cr" style="margin:2px 0 4px">${esc(tx('pl_agency_limit'))}</p><p class="muted small">${esc(tx('d_agencia'))}</p></div>
         <div style="display:flex;gap:16px;align-items:center">
           ${AGENCY_FROM[cur] ? `<div class="plan-price">${esc(tx('pl_from')(money(AGENCY_FROM[cur], cur)))}</div>` : ''}
-          <a class="btn btn-ghost" href="mailto:${SUPPORT}?subject=${encodeURIComponent(tx('pl_agency_subject'))}&body=${encodeURIComponent(tx('pl_agency_body'))}">${esc(tx('pl_cta_agency'))}</a>
+          <a class="btn btn-ghost" href="mailto:${SUPPORT}?subject=${encodeURIComponent(tx('pl_agency_subject'))}&body=${encodeURIComponent(tx('pl_agency_body'))}" data-lead="agencia" data-lead-cur="${cur}">${esc(tx('pl_cta_agency'))}</a>
         </div>
       </div>`}
       <div class="plans-foot">

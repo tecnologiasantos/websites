@@ -1752,7 +1752,8 @@
     $('team').hidden = !isManager(); $('audit').hidden = !isManager();
     const left = creditsLeft();
     const c = $('credits'); c.textContent = t('a_credits')(left); c.classList.toggle('warn', left <= 1);
-    $('until').textContent = hasPackOnly() ? t('a_pack_until')(fmtDate(me.pack_expires_at))
+    $('until').textContent = me.demo ? ({ pt: 'Demonstração', en: 'Demo', es: 'Demostración' }[LANG] || 'Demo')   // demo company (demo.js): fictitious data, never paid
+      : hasPackOnly() ? t('a_pack_until')(fmtDate(me.pack_expires_at))
       : !me.trial_expires_at ? '' : (isPaid() ? t('b_paid_until') : t('a_until'))(fmtDate(me.trial_expires_at));
     const active = left > 0, perms = me.perms || {};
     $('new').hidden = !active || perms.compare === false; $('over').hidden = active;

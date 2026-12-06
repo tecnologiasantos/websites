@@ -62,3 +62,15 @@ footer a{color:#A9AFBC}
 .md-msg-t{display:block;font-size:15px}
 .md-msg-b{margin:4px 0 10px;white-space:pre-line;font-size:14px}
 .md-msg-a{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Radar do Recrutador (Dec 2026): e-mail choice in Meu dia, "Voltou" seal, optional job fields */
+.md-radar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.md-radar label{font-weight:600;font-size:14px}
+.md-radar .muted.small:last-child{flex-basis:100%}
+.rx-seal{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#EEF4FF;color:#3538CD;cursor:help}
+.rx-seal.resend{background:#F2F4F7;color:#344054}
+.rx-seal.came_back{background:#FFF1E6;color:#B54708}
+.j-more{margin:4px 0 12px}
+.j-more summary{cursor:pointer;font-weight:600;font-size:14px}
+.j-more-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px;margin-top:10px}
+.j-facts{display:block;margin-top:2px;font-weight:400}

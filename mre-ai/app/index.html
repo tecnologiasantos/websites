@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../trial.css?v=20261202c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="../theme-app.css?v=20261203b">
+<link rel="stylesheet" href="../theme-app.css?v=20261206a">
 <script src="../trial.js?v=20261204g"></script>
 </head>
 <body>
@@ -80,6 +80,12 @@
       </div>
       <div id="md-msg" class="msg" hidden></div>
       <div id="md-list" aria-live="polite"></div>
+      <div class="md-radar" id="md-radar" hidden>
+        <label for="md-radar-sel" id="md-radar-l">Today's Radar by e-mail</label>
+        <select id="md-radar-sel"></select>
+        <span class="muted small" id="md-radar-msg" aria-live="polite"></span>
+        <div class="muted small" id="md-radar-hint"></div>
+      </div>
     </section>
 
     <section class="card no-print" id="jobs">
@@ -92,6 +98,15 @@
         <div class="field"><label for="j-slug" data-t="j_slug">Short name in the address</label><input id="j-slug" maxlength="48" data-tp="j_slug_auto">
           <div class="hint"><span id="j-addr-prev"></span></div></div>
         <div class="field"><label for="j-desc" data-t="j_desc">Job description</label><textarea id="j-desc" maxlength="6000"></textarea></div>
+        <details class="j-more" id="j-more"><summary id="j-more-s">More about the job (optional)</summary>
+          <div class="j-more-grid">
+            <div class="field"><label for="j-loc" id="j-loc-l">City/State or country</label><input id="j-loc" maxlength="80"></div>
+            <div class="field"><label for="j-wm" id="j-wm-l">Work model</label><select id="j-wm"></select></div>
+            <div class="field"><label for="j-sen" id="j-sen-l">Seniority</label><select id="j-sen"></select></div>
+            <div class="field"><label for="j-area" id="j-area-l">Area</label><input id="j-area" maxlength="60"></div>
+          </div>
+          <div class="muted small" id="j-more-h"></div>
+        </details>
         <div class="j-ap" id="j-ap" hidden></div>
         <div class="j-nt" id="j-nt" hidden></div>
         <div class="j-nt j-iv" id="j-iv" hidden></div>
@@ -487,7 +502,7 @@
 
 <footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html" data-t="foot_privacy">Privacy Policy</a> · <a href="../../terms-of-service.html" data-t="foot_terms">Terms of Service</a> · support@tecnologiasantos.com</footer>
 <script src="support.js?v=20261129a"></script>
-<script src="app.js?v=20261204g"></script>
+<script src="app.js?v=20261206a"></script>
 <script src="../plans.js?v=20261204g"></script>
 </body>
 </html>

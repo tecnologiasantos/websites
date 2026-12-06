@@ -130,6 +130,7 @@
       card.appendChild(head);
       const meta = el('div', 'cv-meta');
       meta.appendChild(el('span', '', cv.file));
+      if (cv.intakeId) { const it = intake.items.find(i => i.id === cv.intakeId); const seal = it && rxSeal(it.return_kind, it.previous); if (seal) meta.appendChild(seal); }
       if (cv.status === 'reading') meta.appendChild(el('span', '', t('cv_reading')));
       else if (cv.status === 'error') meta.appendChild(el('span', 'bad', t('cv_err')));
       else if (cv.sent.length < 100) meta.appendChild(el('span', 'bad', t('cv_empty')));
@@ -193,6 +194,7 @@
     Object.entries(names).forEach(([id, nm]) => { summary = summary.replace(labelRe(id), () => nm); });
     sum.appendChild(el('b', '', t('r_summary') + ': ')); sum.appendChild(document.createTextNode(summary));
     const list = $('res-list'); list.textContent = '';
+    setTimeout(() => markReturning(ev), 0);   // "Voltou" seals, once the cards are on the page
     ev.ranking.candidates.forEach((c, i) => {
       const nm = names[c.id] || (LANG === 'pt' ? 'Candidato ' : LANG === 'es' ? 'Candidato ' : 'Candidate ') + c.id;
       const restore = s => (names[c.id] ? s.replace(labelRe(c.id), () => names[c.id]) : s);
@@ -1930,6 +1932,108 @@
     }
     renderToday();
   }
+  // ── Radar do Recrutador (Dec 2026): e-mail choice, "Voltou" seal, optional job fields ──
+  // Texts kept here, in the three languages, so the shared dictionary file does not change.
+  const RX = {
+    pt: { radar_l: 'Radar do dia por e-mail (8h)', radar_h: 'Um resumo do Meu dia nos dias úteis, às 8h no fuso da empresa. Só chega quando há algo a dizer.',
+      modes: { 1: 'Todo dia útil com novidades', 2: 'Só quando houver atraso', 0: 'Não receber' }, saved: 'Salvo.',
+      seal: { resend: 'Reenvio', other_job: 'Em outra vaga', came_back: 'Voltou' },
+      tip: { resend: 'Já enviou currículo para esta vaga', other_job: 'Já está em outro processo da empresa', came_back: 'Já participou de um processo encerrado' },
+      stages: { screening: 'Triagem', interview: 'Entrevista', offer: 'Proposta', hired: 'Contratado', rejected: 'Recusado', withdrew: 'Desistiu' },
+      waiting: 'currículo aguardando', noJob: 'sem vaga', back: n => n === 1 ? '1 já se candidatou antes' : `${n} já se candidataram antes`,
+      more: 'Mais sobre a vaga (opcional)', loc: 'Cidade/UF ou país', wm: 'Modelo de trabalho', sen: 'Senioridade', area: 'Área',
+      more_h: 'Opcionais. Ajudam a encontrar candidatos para esta vaga no futuro.', none: '—',
+      wms: { onsite: 'Presencial', hybrid: 'Híbrido', remote: 'Remoto' },
+      sens: { intern: 'Estágio', junior: 'Júnior', mid: 'Pleno', senior: 'Sênior', lead: 'Liderança' } },
+    en: { radar_l: "Today's Radar by e-mail (8 am)", radar_h: "A summary of My day on working days, at 8 am in the company's time zone. Only when there is something to say.",
+      modes: { 1: 'Every working day with news', 2: 'Only when something is late', 0: 'Do not send' }, saved: 'Saved.',
+      seal: { resend: 'Resent', other_job: 'In another job', came_back: 'Came back' },
+      tip: { resend: 'Already sent a CV to this job', other_job: "Already in another of the company's processes", came_back: 'Took part in a process that is closed' },
+      stages: { screening: 'Screening', interview: 'Interview', offer: 'Offer', hired: 'Hired', rejected: 'Rejected', withdrew: 'Withdrew' },
+      waiting: 'CV waiting', noJob: 'no job', back: n => n === 1 ? '1 applied before' : `${n} applied before`,
+      more: 'More about the job (optional)', loc: 'City/State or country', wm: 'Work model', sen: 'Seniority', area: 'Area',
+      more_h: 'Optional. They help find candidates for this job in the future.', none: '—',
+      wms: { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' },
+      sens: { intern: 'Intern', junior: 'Junior', mid: 'Mid-level', senior: 'Senior', lead: 'Lead' } },
+    es: { radar_l: 'Radar del día por e-mail (8 h)', radar_h: 'Un resumen de Mi día en días hábiles, a las 8 h en la zona horaria de la empresa. Solo llega cuando hay algo que decir.',
+      modes: { 1: 'Cada día hábil con novedades', 2: 'Solo cuando haya atrasos', 0: 'No recibir' }, saved: 'Guardado.',
+      seal: { resend: 'Reenvío', other_job: 'En otra vacante', came_back: 'Volvió' },
+      tip: { resend: 'Ya envió su currículum a esta vacante', other_job: 'Ya está en otro proceso de la empresa', came_back: 'Participó en un proceso cerrado' },
+      stages: { screening: 'Selección', interview: 'Entrevista', offer: 'Oferta', hired: 'Contratado', rejected: 'Rechazado', withdrew: 'Desistió' },
+      waiting: 'currículum en espera', noJob: 'sin vacante', back: n => n === 1 ? '1 ya se postuló antes' : `${n} ya se postularon antes`,
+      more: 'Más sobre la vacante (opcional)', loc: 'Ciudad/estado o país', wm: 'Modalidad de trabajo', sen: 'Seniority', area: 'Área',
+      more_h: 'Opcionales. Ayudan a encontrar candidatos para esta vacante en el futuro.', none: '—',
+      wms: { onsite: 'Presencial', hybrid: 'Híbrido', remote: 'Remoto' },
+      sens: { intern: 'Pasantía', junior: 'Junior', mid: 'Semi senior', senior: 'Senior', lead: 'Liderazgo' } },
+  };
+  const rx = () => RX[LANG] || RX.en;
+  // The seal for a candidate who applied before; its title lists up to 3 earlier appearances (job, stage, date).
+  function rxSeal(kind, previous) {
+    const R = rx();
+    if (!kind || !R.seal[kind]) return null;
+    const s = el('span', 'rx-seal ' + kind, '↩ ' + R.seal[kind]);
+    const lines = (previous || []).map(p => `${p.job_title || R.noJob} · ${p.stage ? R.stages[p.stage] || p.stage : R.waiting} · ${fmtDate(p.at)}`);
+    s.title = [R.tip[kind], ...lines].join('\n');
+    s.setAttribute('aria-label', s.title);
+    return s;
+  }
+  function renderRadarPref() {
+    const box = $('md-radar'); if (!box) return;
+    box.hidden = !(me && me.radar_on);
+    if (box.hidden) return;
+    const R = rx(), sel = $('md-radar-sel');
+    $('md-radar-l').textContent = R.radar_l; $('md-radar-hint').textContent = R.radar_h;
+    if (sel.dataset.lang !== LANG) {
+      sel.textContent = '';
+      [1, 2, 0].forEach(v => { const o = el('option', '', R.modes[v]); o.value = String(v); sel.appendChild(o); });
+      sel.dataset.lang = LANG;
+    }
+    sel.value = String(me.radar_email === undefined || me.radar_email === null ? 1 : me.radar_email);
+  }
+  $('md-radar-sel').addEventListener('change', async () => {
+    const sel = $('md-radar-sel'), msg = $('md-radar-msg'), mode = Number(sel.value);
+    sel.disabled = true; msg.textContent = '';
+    try { const r = await api('POST', '/api/settings/radar', { mode }); me.radar_email = r.radar_email; msg.textContent = rx().saved; }
+    catch (err) { if (err.status === 401) return gate(); msg.textContent = err.message; renderRadarPref(); }
+    finally { sel.disabled = false; }
+  });
+  // Candidates of a comparison who applied before (GET /api/candidates/returning), once per comparison.
+  const rxReturning = {};
+  async function markReturning(ev) {
+    if (!ev || !ev.id) return;
+    try {
+      if (!rxReturning[ev.id]) rxReturning[ev.id] = (await api('GET', '/api/candidates/returning?evaluation_id=' + encodeURIComponent(ev.id))).candidates || {};
+    } catch (e) { return; }
+    if (!current || current.id !== ev.id) return;
+    for (const [id, r] of Object.entries(rxReturning[ev.id])) {
+      const top = document.querySelector(`#res-list .cand[data-cand="${CSS.escape(id)}"] .cand-top`);
+      if (!top || top.querySelector('.rx-seal')) continue;
+      const seal = rxSeal(r.kind, r.previous);
+      if (seal) top.querySelector('.cand-name').after(seal);
+    }
+  }
+  // Optional job fields in the job form.
+  function fillJobMore(j) {
+    const R = rx();
+    $('j-more-s').textContent = R.more; $('j-loc-l').textContent = R.loc; $('j-wm-l').textContent = R.wm;
+    $('j-sen-l').textContent = R.sen; $('j-area-l').textContent = R.area; $('j-more-h').textContent = R.more_h;
+    for (const [id, opts] of [['j-wm', R.wms], ['j-sen', R.sens]]) {
+      const sel = $(id); sel.textContent = '';
+      sel.appendChild(Object.assign(el('option', '', R.none), { value: '' }));
+      Object.entries(opts).forEach(([v, l]) => sel.appendChild(Object.assign(el('option', '', l), { value: v })));
+    }
+    $('j-loc').value = (j && j.location) || ''; $('j-area').value = (j && j.area) || '';
+    $('j-wm').value = (j && j.work_model) || ''; $('j-sen').value = (j && j.seniority) || '';
+    $('j-more').open = !!(j && (j.location || j.area || j.work_model || j.seniority));
+  }
+  function jobMoreValues() {
+    return { location: $('j-loc').value.trim() || null, area: $('j-area').value.trim() || null, work_model: $('j-wm').value || null, seniority: $('j-sen').value || null };
+  }
+  function jobFacts(j) {
+    const R = rx();
+    return [j.work_model && R.wms[j.work_model], j.location, j.seniority && R.sens[j.seniority], j.area].filter(Boolean).join(' · ');
+  }
+
   function renderToday() {
     const md = t('md');
     const btn = $('md-btn');
@@ -1944,6 +2048,7 @@
     $('md').hidden = !mdOpen || !today;
     if ($('md').hidden) return;
     $('md-title').textContent = md.title; $('md-lead').textContent = md.lead; $('md-reload').textContent = md.reload;
+    renderRadarPref();
     const sc = $('md-scope'); sc.hidden = !today.can_see_all;
     if (!sc.hidden) {
       sc.textContent = '';
@@ -2270,7 +2375,9 @@
     const wrap = el('div', 'in-list');
     for (const it of list) {
       const row = el('div', 'in-row');
-      row.appendChild(el('span', 'grow', t('in_row')(it.from_name || it.from_email || '—', it.file_name, fmtDate(it.received_at))));
+      const who = el('span', 'grow', t('in_row')(it.from_name || it.from_email || '—', it.file_name, fmtDate(it.received_at)));
+      const seal = rxSeal(it.return_kind, it.previous); if (seal) who.appendChild(seal);
+      row.appendChild(who);
       const sel = el('select');
       sel.appendChild(Object.assign(el('option', '', t('in_move')), { value: '' }));
       jobs.filter(j => j.status === 'open').forEach(j => sel.appendChild(Object.assign(el('option', '', j.title), { value: j.id })));
@@ -2290,7 +2397,11 @@
   function renderIntakeBox() {
     const list = currentJob ? intakeFor(currentJob.id) : [];
     $('in-job').hidden = !list.length;
-    if (list.length) { $('in-job-text').textContent = t('in_box')(list.length); $('in-job-add').textContent = t('in_add')(list.length); }
+    if (list.length) {
+      const back = list.filter(i => i.return_kind).length;
+      $('in-job-text').textContent = t('in_box')(list.length) + (back ? ' · ' + rx().back(back) : '');
+      $('in-job-add').textContent = t('in_add')(list.length);
+    }
   }
   // Download the received files and add them like uploaded ones (read and anonymized here).
   async function addIntakeCvs() {
@@ -2334,6 +2445,8 @@
       const top = el('div', 'j-top');
       const name = el('b', '', j.title);
       top.append(name, el('span', 'muted small', t('j_stats')(j.evaluations || 0, j.cvs || 0) + (j.status === 'open' ? '' : ' · ' + t('j_closed'))));
+      const facts = jobFacts(j);
+      if (facts) name.appendChild(el('span', 'muted small j-facts', facts));
       const fresh = intake.items.filter(i => i.job_id === j.id).length;
       if (fresh) top.appendChild(el('span', 'j-new-cvs', t('in_new')(fresh)));
       box.appendChild(top);
@@ -2389,6 +2502,7 @@
   async function openJobForm(j) {
     editingJob = j || 'new';
     $('j-msg').hidden = true; $('j-form').hidden = false;
+    fillJobMore(j);
     if (j) {
       $('j-title').value = j.title; $('j-slug').value = j.slug; $('j-desc').value = '';
       renderApForm(null); renderNtForm(null, true);
@@ -2416,11 +2530,12 @@
       if (editingJob === 'new') {
         const body = { title, job_text };
         if (slug) body.slug = slug;
+        for (const [k, v] of Object.entries(jobMoreValues())) if (v) body[k] = v;
         const created = (await api('POST', '/api/jobs', body)).job;
         pick = created.id;
         editingJob = created;   // saved: a retry after an approval error must not create it twice
       } else {
-        const body = { id: editingJob.id, title, job_text };
+        const body = { id: editingJob.id, title, job_text, ...jobMoreValues() };
         if (slug && slug !== editingJob.slug) body.slug = slug;
         await api('POST', '/api/jobs/update', body);
         if (currentJob && currentJob.id === editingJob.id) pick = editingJob.id;

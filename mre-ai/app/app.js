@@ -1942,6 +1942,9 @@
       tip: { resend: 'Já enviou currículo para esta vaga', other_job: 'Já está em outro processo da empresa', came_back: 'Já participou de um processo encerrado' },
       stages: { screening: 'Triagem', interview: 'Entrevista', offer: 'Proposta', hired: 'Contratado', rejected: 'Recusado', withdrew: 'Desistiu' },
       waiting: 'currículo aguardando', noJob: 'sem vaga', back: n => n === 1 ? '1 já se candidatou antes' : `${n} já se candidataram antes`,
+      toCompare: n => n === 1 ? '1 currículo para comparar' : `${n} currículos para comparar`,
+      toCompareTip: 'Chegaram pelo e-mail da vaga e ainda não entraram em nenhuma comparação.',
+      kinds: { resend: n => n === 1 ? '1 reenvio' : `${n} reenvios`, other_job: n => `${n} em outra vaga`, came_back: n => n === 1 ? '1 voltou' : `${n} voltaram` },
       more: 'Mais sobre a vaga (opcional)', loc: 'Cidade/UF ou país', wm: 'Modelo de trabalho', sen: 'Senioridade', area: 'Área',
       more_h: 'Opcionais. Ajudam a encontrar candidatos para esta vaga no futuro.', none: '—',
       wms: { onsite: 'Presencial', hybrid: 'Híbrido', remote: 'Remoto' },
@@ -1952,6 +1955,9 @@
       tip: { resend: 'Already sent a CV to this job', other_job: "Already in another of the company's processes", came_back: 'Took part in a process that is closed' },
       stages: { screening: 'Screening', interview: 'Interview', offer: 'Offer', hired: 'Hired', rejected: 'Rejected', withdrew: 'Withdrew' },
       waiting: 'CV waiting', noJob: 'no job', back: n => n === 1 ? '1 applied before' : `${n} applied before`,
+      toCompare: n => n === 1 ? '1 CV to compare' : `${n} CVs to compare`,
+      toCompareTip: "Arrived through the job's e-mail and are not in any comparison yet.",
+      kinds: { resend: n => `${n} resent`, other_job: n => `${n} in another job`, came_back: n => `${n} came back` },
       more: 'More about the job (optional)', loc: 'City/State or country', wm: 'Work model', sen: 'Seniority', area: 'Area',
       more_h: 'Optional. They help find candidates for this job in the future.', none: '—',
       wms: { onsite: 'On-site', hybrid: 'Hybrid', remote: 'Remote' },
@@ -1962,6 +1968,9 @@
       tip: { resend: 'Ya envió su currículum a esta vacante', other_job: 'Ya está en otro proceso de la empresa', came_back: 'Participó en un proceso cerrado' },
       stages: { screening: 'Selección', interview: 'Entrevista', offer: 'Oferta', hired: 'Contratado', rejected: 'Rechazado', withdrew: 'Desistió' },
       waiting: 'currículum en espera', noJob: 'sin vacante', back: n => n === 1 ? '1 ya se postuló antes' : `${n} ya se postularon antes`,
+      toCompare: n => n === 1 ? '1 currículum por comparar' : `${n} currículums por comparar`,
+      toCompareTip: 'Llegaron por el e-mail de la vacante y aún no están en ninguna comparación.',
+      kinds: { resend: n => n === 1 ? '1 reenvío' : `${n} reenvíos`, other_job: n => `${n} en otra vacante`, came_back: n => n === 1 ? '1 volvió' : `${n} volvieron` },
       more: 'Más sobre la vacante (opcional)', loc: 'Ciudad/estado o país', wm: 'Modalidad de trabajo', sen: 'Seniority', area: 'Área',
       more_h: 'Opcionales. Ayudan a encontrar candidatos para esta vacante en el futuro.', none: '—',
       wms: { onsite: 'Presencial', hybrid: 'Híbrido', remote: 'Remoto' },
@@ -2448,8 +2457,18 @@
       top.append(name, el('span', 'muted small', t('j_stats')(j.evaluations || 0, j.cvs || 0) + (j.status === 'open' ? '' : ' · ' + t('j_closed'))));
       const facts = jobFacts(j);
       if (facts) name.appendChild(el('span', 'muted small j-facts', facts));
-      const fresh = intake.items.filter(i => i.job_id === j.id).length;
-      if (fresh) top.appendChild(el('span', 'j-new-cvs', t('in_new')(fresh)));
+      // CVs that came through the job's e-mail and are not in a comparison yet; who applied before, by kind.
+      const waiting = intake.items.filter(i => i.job_id === j.id);
+      if (waiting.length) {
+        const R = rx(), parts = [R.toCompare(waiting.length)];
+        for (const k of ['resend', 'other_job', 'came_back']) {
+          const n = waiting.filter(i => i.return_kind === k).length;
+          if (n) parts.push(R.kinds[k](n));
+        }
+        const badge = el('span', 'j-new-cvs', parts.join(' · '));
+        badge.title = R.toCompareTip;
+        top.appendChild(badge);
+      }
       box.appendChild(top);
       if (j.address) box.appendChild(el('div', 'j-addr', j.address));
       else box.appendChild(el('div', 'muted small', t('j_no_addr')));

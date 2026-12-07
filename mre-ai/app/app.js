@@ -302,6 +302,7 @@
     let summary = ev.ranking.summary;
     Object.entries(names).forEach(([id, nm]) => { summary = summary.replace(labelRe(id), () => nm); });
     sum.appendChild(el('b', '', t('r_summary') + ': ')); sum.appendChild(document.createTextNode(summary));
+    renderShieldLine(ev);
     const list = $('res-list'); list.textContent = '';
     setTimeout(() => markReturning(ev), 0);   // "Voltou" seals, once the cards are on the page
     ev.ranking.candidates.forEach((c, i) => {
@@ -532,7 +533,8 @@
     const labelRe = id => new RegExp('\\b(?:Candidate|Candidat[oa])\\s+' + id + '\\b', 'g');
     const H = t('csv_h');
     const head = [H.rank, H.candidate, H.stage, H.score, H.fit, ...crit.map(k => `${k.name} (${k.required ? t('cr_required') : t('cr_w')[k.weight]})`),
-      H.ko, H.strengths, H.gaps, H.evidence, H.questions, H.decision, H.comment, H.interviews, H.average, H.recs];
+      H.ko, H.strengths, H.gaps, H.evidence, H.questions, H.decision, H.comment, H.interviews, H.average, H.recs,
+      ...(ev.ranking.shield ? [H.security] : [])];
     const rows = ev.ranking.candidates.map((c, i) => {
       const nm = names[c.id] || (LANG === 'en' ? 'Candidate ' : 'Candidato ') + c.id;
       const restore = x => (names[c.id] ? String(x).replace(labelRe(c.id), () => names[c.id]) : String(x));
@@ -545,7 +547,8 @@
         a ? (a.length > 1 ? panelSummary(a) + ' — ' : '') + a.map(x => `${x.reviewer_name || '—'}: ${t('dec')[x.decision]}${x.overall ? ` (${x.overall}/5)` : ''}`).join('; ') : '',
         a ? a.filter(x => x.comment).map(x => `${x.reviewer_name || '—'}: ${x.comment}`).join(' | ') : '',
         ...(() => { const sm = cards && cardsFor === ev.id && cards.summary[c.id];
-          return sm ? [sm.count, sm.average, `${t('dec').advance}: ${sm.advance}; ${t('dec').maybe}: ${sm.maybe}; ${t('dec').reject}: ${sm.reject}`] : ['', '', '']; })()];
+          return sm ? [sm.count, sm.average, `${t('dec').advance}: ${sm.advance}; ${t('dec').maybe}: ${sm.maybe}; ${t('dec').reject}: ${sm.reject}`] : ['', '', '']; })(),
+        ...(ev.ranking.shield ? [shieldFlagged(c) ? t('csv_sec_flag') : t('csv_sec_ok')] : [])];
     });
     const sep = LANG === 'en' ? ',' : ';';
     const text = '\ufeff' + [head, ...rows].map(r => r.map(csvCell).join(sep)).join('\r\n');
@@ -553,6 +556,27 @@
     const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
     a.download = `mre-ai_${slug || 'ranking'}_${new Date(ev.created_at).toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  // Security check (server: shield.js). Comparisons started since 7 Dec 2026 carry ranking.shield;
+  // older ones were not checked, so nothing is said about them.
+  const shieldFlagged = c => !!(c.security && c.security.findings && c.security.findings.length);
+  function shieldInfo(ev) {
+    const sh = ev && ev.ranking && ev.ranking.shield;
+    if (!sh) return null;
+    const flagged = ev.ranking.candidates.filter(shieldFlagged).length;
+    return { flagged, text: flagged ? t('r_shield_flag')(sh.checked, flagged) : t('r_shield_ok')(sh.checked) };
+  }
+  // One line above the summary, also in the printed PDF (not no-print).
+  function renderShieldLine(ev) {
+    let box = $('res-shield');
+    if (!box) { box = el('div'); box.id = 'res-shield'; $('res-sum').before(box); }
+    const info = shieldInfo(ev);
+    box.hidden = !info;
+    if (!info) return;
+    box.className = 'res-shield' + (info.flagged ? ' flag' : '');
+    box.textContent = '';
+    box.appendChild(el('b', '', '🛡️ ' + t('r_shield') + ': '));
+    box.appendChild(document.createTextNode(info.text));
   }
   // Printed header: company, job, date, number of CVs and the criteria with their weights.
   function renderPrintHead(ev) {

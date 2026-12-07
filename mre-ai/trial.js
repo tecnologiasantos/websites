@@ -51,7 +51,22 @@ const T = {
     r_strengths: 'Strengths', r_gaps: 'Gaps', r_evidence: 'From the CV', r_security: 'Possible manipulation.',
     r_shield: 'Security check', r_shield_ok: n => `${n} CV${n === 1 ? '' : 's'} checked · no hidden content detected`,
     r_shield_flag: (n, f) => `${n} CV${n === 1 ? '' : 's'} checked · ${f} with possible manipulation (hidden content removed before the evaluation)`,
-    csv_sec_ok: 'No hidden content detected', csv_sec_flag: 'Possible manipulation: hidden content removed before the evaluation', cv_hidden: 'Hidden text found in this file. It will be checked before the evaluation.',
+    csv_sec_ok: 'No hidden content detected', csv_sec_flag: 'Possible manipulation: hidden content removed before the evaluation',
+    sec_details: 'See what was found', sec_rep_btn: 'Security report', sec_rep_title: 'Security report', sec_rep_print: 'Print or save as PDF',
+    sec_kind: {
+      ai_instructions: n => `Instructions aimed at the AI (${n} ${n === 1 ? 'passage' : 'passages'})`,
+      hidden_text: n => `Hidden text in the file (${n} characters: white, tiny or hidden)`,
+      invisible_chars: n => `Invisible characters (${n})`,
+      lookalike_letters: n => `Disguised letters from other alphabets (${n} ${n === 1 ? 'word' : 'words'})`,
+    },
+    sec_action: {
+      ai_instructions: 'removed before the evaluation', hidden_text: 'left out of the text sent to the AI',
+      invisible_chars: 'removed before the evaluation', lookalike_letters: 'normalized before the evaluation',
+    },
+    sec_rep_meta: (job, date, org, n, f) => `Job: ${job} · ${date} · ${org}. ${n} CVs checked, ${f} with possible manipulation.`,
+    sec_rep_cols: ['Candidate', 'Position · score', 'What was found and what MRE·AI did', 'Checked at'],
+    sec_rep_note: 'The security check never changes a candidate\'s score. Excerpts are shown as MRE·AI received them (anonymized). Check the original file before deciding.',
+    sec_rep_ref: id => `Comparison ${id}. This report stays available while the comparison is kept; the audit log records each flagged CV.`, cv_hidden: 'Hidden text found in this file. It will be checked before the evaluation.',
     fit_strong: 'Strong fit', fit_partial: 'Partial fit', fit_weak: 'Weak fit',
     r_disclaimer: 'MRE·AI evaluates only job-related evidence and ignores age, gender, origin and other personal characteristics. The ranking supports, and does not replace, a human hiring decision.',
     b_print: 'Print or save as PDF',
@@ -172,7 +187,22 @@ const T = {
     r_strengths: 'Pontos fortes', r_gaps: 'Lacunas', r_evidence: 'Do currículo', r_security: 'Possível manipulação.',
     r_shield: 'Verificação de segurança', r_shield_ok: n => `${n} ${n === 1 ? 'currículo verificado' : 'currículos verificados'} · nenhum conteúdo oculto detectado`,
     r_shield_flag: (n, f) => `${n} ${n === 1 ? 'currículo verificado' : 'currículos verificados'} · ${f} com possível manipulação (conteúdo oculto removido antes da avaliação)`,
-    csv_sec_ok: 'Nenhum conteúdo oculto detectado', csv_sec_flag: 'Possível manipulação: conteúdo oculto removido antes da avaliação', cv_hidden: 'Texto oculto encontrado neste arquivo. Ele será verificado antes da avaliação.',
+    csv_sec_ok: 'Nenhum conteúdo oculto detectado', csv_sec_flag: 'Possível manipulação: conteúdo oculto removido antes da avaliação',
+    sec_details: 'Ver o que foi encontrado', sec_rep_btn: 'Relatório de segurança', sec_rep_title: 'Relatório de segurança', sec_rep_print: 'Imprimir ou salvar PDF',
+    sec_kind: {
+      ai_instructions: n => `Instruções dirigidas à IA (${n} ${n === 1 ? 'trecho' : 'trechos'})`,
+      hidden_text: n => `Texto oculto no arquivo (${n} caracteres: branco, minúsculo ou escondido)`,
+      invisible_chars: n => `Caracteres invisíveis (${n})`,
+      lookalike_letters: n => `Letras disfarçadas de outros alfabetos (${n} ${n === 1 ? 'palavra' : 'palavras'})`,
+    },
+    sec_action: {
+      ai_instructions: 'removido antes da avaliação', hidden_text: 'excluído do texto enviado à IA',
+      invisible_chars: 'removidos antes da avaliação', lookalike_letters: 'normalizadas antes da avaliação',
+    },
+    sec_rep_meta: (job, date, org, n, f) => `Vaga: ${job} · ${date} · ${org}. ${n} currículos verificados, ${f} com possível manipulação.`,
+    sec_rep_cols: ['Candidato', 'Posição · nota', 'O que foi encontrado e o que o MRE·AI fez', 'Verificado em'],
+    sec_rep_note: 'A verificação de segurança nunca altera a nota do candidato. Os trechos aparecem como o MRE·AI os recebeu (anonimizados). Confira o arquivo original antes de decidir.',
+    sec_rep_ref: id => `Comparação ${id}. Este relatório fica disponível enquanto a comparação existir; a auditoria registra cada currículo sinalizado.`, cv_hidden: 'Texto oculto encontrado neste arquivo. Ele será verificado antes da avaliação.',
     fit_strong: 'Muito aderente', fit_partial: 'Parcialmente aderente', fit_weak: 'Pouco aderente',
     r_disclaimer: 'O MRE·AI avalia apenas evidências relacionadas à vaga e ignora idade, gênero, origem e outras características pessoais. O ranking apoia, e não substitui, uma decisão humana de contratação.',
     b_print: 'Imprimir ou salvar em PDF',
@@ -293,7 +323,22 @@ const T = {
     r_strengths: 'Fortalezas', r_gaps: 'Brechas', r_evidence: 'Del CV', r_security: 'Posible manipulación.',
     r_shield: 'Verificación de seguridad', r_shield_ok: n => `${n} ${n === 1 ? 'CV verificado' : 'CV verificados'} · no se detectó contenido oculto`,
     r_shield_flag: (n, f) => `${n} ${n === 1 ? 'CV verificado' : 'CV verificados'} · ${f} con posible manipulación (contenido oculto eliminado antes de la evaluación)`,
-    csv_sec_ok: 'No se detectó contenido oculto', csv_sec_flag: 'Posible manipulación: contenido oculto eliminado antes de la evaluación', cv_hidden: 'Se encontró texto oculto en este archivo. Se revisará antes de la evaluación.',
+    csv_sec_ok: 'No se detectó contenido oculto', csv_sec_flag: 'Posible manipulación: contenido oculto eliminado antes de la evaluación',
+    sec_details: 'Ver lo que se encontró', sec_rep_btn: 'Informe de seguridad', sec_rep_title: 'Informe de seguridad', sec_rep_print: 'Imprimir o guardar PDF',
+    sec_kind: {
+      ai_instructions: n => `Instrucciones dirigidas a la IA (${n} ${n === 1 ? 'fragmento' : 'fragmentos'})`,
+      hidden_text: n => `Texto oculto en el archivo (${n} caracteres: blanco, diminuto u oculto)`,
+      invisible_chars: n => `Caracteres invisibles (${n})`,
+      lookalike_letters: n => `Letras disfrazadas de otros alfabetos (${n} ${n === 1 ? 'palabra' : 'palabras'})`,
+    },
+    sec_action: {
+      ai_instructions: 'eliminado antes de la evaluación', hidden_text: 'excluido del texto enviado a la IA',
+      invisible_chars: 'eliminados antes de la evaluación', lookalike_letters: 'normalizadas antes de la evaluación',
+    },
+    sec_rep_meta: (job, date, org, n, f) => `Vacante: ${job} · ${date} · ${org}. ${n} CV verificados, ${f} con posible manipulación.`,
+    sec_rep_cols: ['Candidato', 'Posición · nota', 'Qué se encontró y qué hizo MRE·AI', 'Verificado el'],
+    sec_rep_note: 'La verificación de seguridad nunca cambia la nota del candidato. Los fragmentos se muestran como MRE·AI los recibió (anonimizados). Revisa el archivo original antes de decidir.',
+    sec_rep_ref: id => `Comparación ${id}. Este informe está disponible mientras se conserve la comparación; la auditoría registra cada CV marcado.`, cv_hidden: 'Se encontró texto oculto en este archivo. Se revisará antes de la evaluación.',
     fit_strong: 'Muy adecuado', fit_partial: 'Parcialmente adecuado', fit_weak: 'Poco adecuado',
     r_disclaimer: 'MRE·AI evalúa solo evidencias relacionadas con la vacante e ignora edad, género, origen y otras características personales. El ranking apoya, y no reemplaza, una decisión humana de contratación.',
     b_print: 'Imprimir o guardar en PDF',
@@ -565,7 +610,7 @@ const T = {
     jx_privacy: 'Only the job text is analyzed; CVs never leave this page. The text is not stored.',
     jx_m: { salary: 'Salary range', work_model: 'Work model (on-site, hybrid, remote)', location: 'Location', seniority: 'Seniority',
       responsibilities: 'Responsibilities', benefits: 'Benefits', hiring_process: 'Hiring process steps', contract_type: 'Contract type' },
-  }, { 'job.analyze': 'Analyzed a job description' }, {
+  }, { 'job.analyze': 'Analyzed a job description', 'cv.security_flag': 'Security check flagged a CV (possible manipulation)' }, {
     job_analysis_failed: 'The analysis could not be completed. Please try again.',
     job_analysis_unavailable: 'The job description analysis is not available right now.',
   });
@@ -583,7 +628,7 @@ const T = {
     jx_privacy: 'Só o texto da vaga é analisado; os currículos não saem desta página. O texto não é guardado.',
     jx_m: { salary: 'Faixa salarial', work_model: 'Modelo de trabalho (presencial, híbrido, remoto)', location: 'Local', seniority: 'Senioridade',
       responsibilities: 'Responsabilidades', benefits: 'Benefícios', hiring_process: 'Etapas do processo seletivo', contract_type: 'Tipo de contratação' },
-  }, { 'job.analyze': 'Analisou uma descrição de vaga' }, {
+  }, { 'job.analyze': 'Analisou uma descrição de vaga', 'cv.security_flag': 'Verificação de segurança sinalizou um currículo (possível manipulação)' }, {
     job_analysis_failed: 'Não foi possível concluir a análise. Tente novamente.',
     job_analysis_unavailable: 'A análise da descrição da vaga não está disponível agora.',
   });
@@ -601,7 +646,7 @@ const T = {
     jx_privacy: 'Solo se analiza el texto de la vacante; los CVs no salen de esta página. El texto no se guarda.',
     jx_m: { salary: 'Rango salarial', work_model: 'Modalidad (presencial, híbrida, remota)', location: 'Ubicación', seniority: 'Seniority',
       responsibilities: 'Responsabilidades', benefits: 'Beneficios', hiring_process: 'Etapas del proceso', contract_type: 'Tipo de contrato' },
-  }, { 'job.analyze': 'Analizó una descripción de vacante' }, {
+  }, { 'job.analyze': 'Analizó una descripción de vacante', 'cv.security_flag': 'La verificación de seguridad marcó un CV (posible manipulación)' }, {
     job_analysis_failed: 'No se pudo completar el análisis. Inténtalo de nuevo.',
     job_analysis_unavailable: 'El análisis de la descripción de la vacante no está disponible ahora.',
   });

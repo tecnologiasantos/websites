@@ -43,6 +43,11 @@
       $('sp-panel').textContent = t('ap_sp_you')(data.approval.approver_name, data.approval.approver_role);
       $('sp-name').closest('.field').hidden = true;
     }
+    // Security check (shield.js): said only for comparisons that went through it.
+    let shield = $('sp-shield');
+    if (!shield) { shield = el('div', 'sp-shield'); shield.id = 'sp-shield'; $('sp-list').before(shield); }
+    shield.hidden = !data.shield_checked;
+    shield.textContent = '🛡️ ' + t('sp_shield');
     const list = $('sp-list'); list.textContent = '';
     data.candidates.forEach(c => {
       const card = el('div', 'cand');
@@ -55,6 +60,7 @@
       top.appendChild(el('div', 'score', String(c.score)));
       card.appendChild(top);
       const tr = el('div', 'track'); const bar = el('i'); bar.style.width = Math.max(2, c.score) + '%'; tr.appendChild(bar); card.appendChild(tr);
+      if (c.security_flag) card.appendChild(el('div', 'sec', '⚠ ' + t('sp_shield_flag')));
       // Criteria ratings and knock-outs (comparisons with criteria only)
       const crit = data.criteria || [];
       if (crit.length && c.criteria && c.criteria.length) {

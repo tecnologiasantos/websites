@@ -700,6 +700,17 @@
         .mt-video-title { font-weight: 700; color: #1a202c; margin: 0 0 12px; font-size: 1.05rem; }
         #mt-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #f5f4ed; border-radius: 14px; box-shadow: 0 10px 30px rgba(26, 86, 219, .15); border: 1px solid #e2e8f0; }
         .mira-demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center; margin-top:44px; }
+        /* MRE·AI highlight: protection against manipulated CVs (Dec 2026) */
+        .mt-shield { max-width: 960px; margin: 0 0 8px; display:grid; grid-template-columns: 64px 1fr; gap: 20px; align-items:start; background:#fff; border:1px solid #fde7b0; border-left:5px solid #d97706; border-radius:14px; padding:24px 26px; box-shadow:0 8px 24px rgba(217,119,6,.08); }
+        .mt-shield-icon { width:64px; height:64px; border-radius:16px; background:#fffbeb; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:28px; }
+        .mt-shield-badge { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#b45309; background:#fef3c7; border-radius:999px; padding:4px 10px; margin-bottom:8px; }
+        .mt-shield h3 { margin:0 0 8px; font-size:1.25rem; color:#1a202c; }
+        .mt-shield p { margin:0 0 12px; color:#4a5568; line-height:1.6; }
+        .mt-shield ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
+        .mt-shield li { position:relative; padding-left:26px; color:#2d3748; line-height:1.5; }
+        .mt-shield li::before { content:'✓'; position:absolute; left:0; top:0; color:#0e9f6e; font-weight:800; }
+        .mt-shield .mt-shield-note { margin:12px 0 0; font-size:.85rem; color:#718096; }
+        @media (max-width: 640px) { .mt-shield { grid-template-columns: 1fr; padding:20px; } }
         .mt-step { display:flex; align-items:flex-start; gap:16px; padding:16px 0; border-bottom:1px solid var(--border); }
         .mt-step:last-of-type { border-bottom:none; }
         .mt-step-icon { width:44px; height:44px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; }
@@ -1266,6 +1277,22 @@
             </video>
         </div>
 
+        <!-- MRE·AI highlight: protection against manipulated CVs (Dec 2026) -->
+        <div class="mt-shield" id="mre-shield">
+            <div class="mt-shield-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <span class="mt-shield-badge" data-i18n="mt_sh_badge">Extra security layer</span>
+                <h3 data-i18n="mt_sh_title">Protection against manipulated CVs</h3>
+                <p data-i18n="mt_sh_desc">Some candidates hide instructions for the AI inside their CV (white text, tiny fonts, invisible characters) to get a higher score. MRE·AI finds this content, removes it before the evaluation and warns the recruiter.</p>
+                <ul>
+                    <li data-i18n="mt_sh_p1">Detects invisible text in PDF and Word files: white on white, tiny fonts, hidden text</li>
+                    <li data-i18n="mt_sh_p2">Removes instructions aimed at the AI, in English, Portuguese and Spanish, before the evaluation</li>
+                    <li data-i18n="mt_sh_p3">Flags the candidate with "Possible manipulation", and the decision stays with you</li>
+                </ul>
+                <p class="mt-shield-note" data-i18n="mt_sh_note">Included in every plan and in the free trial. Research published in 2026 found hidden instructions in about 1 in 100 CVs.</p>
+            </div>
+        </div>
+
         <div class="mira-demo-grid">
             <!-- Left: steps -->
             <div>
@@ -1797,6 +1824,12 @@ const i18n = {
         mt_cta: 'Open MiraTech Platform', mt_eval_btn: 'Internal Evaluator',
         mt_trial_cta: 'Try MRE·AI free on your own vacancy →',
         mt_more_lead: 'Want more details?', mt_more_video: 'Watch the video', mt_video_title: 'See MRE·AI in under 3 minutes', mt_more_manual: 'Read the user manual (PDF)',
+        mt_sh_badge: 'Extra security layer', mt_sh_title: 'Protection against manipulated CVs',
+        mt_sh_desc: 'Some candidates hide instructions for the AI inside their CV (white text, tiny fonts, invisible characters) to get a higher score. MRE·AI finds this content, removes it before the evaluation and warns the recruiter.',
+        mt_sh_p1: 'Detects invisible text in PDF and Word files: white on white, tiny fonts, hidden text',
+        mt_sh_p2: 'Removes instructions aimed at the AI, in English, Portuguese and Spanish, before the evaluation',
+        mt_sh_p3: 'Flags the candidate with "Possible manipulation", and the decision stays with you',
+        mt_sh_note: 'Included in every plan and in the free trial. Research published in 2026 found hidden instructions in about 1 in 100 CVs.',
         mt_demo_badge: 'Free Demo Available',
         mt_demo_free: '3 evals · No credit card',
         mt_demo_title: 'Try it free — no account needed',
@@ -2014,6 +2047,12 @@ const i18n = {
         mt_cta: 'Abrir Plataforma MiraTech', mt_eval_btn: 'Avaliador Interno',
         mt_trial_cta: 'Teste o MRE·AI grátis na sua própria vaga →',
         mt_more_lead: 'Quer saber mais?', mt_more_video: 'Assista ao vídeo', mt_video_title: 'Conheça o MRE·AI em menos de 3 minutos', mt_more_manual: 'Leia o manual de uso para empresas (PDF)',
+        mt_sh_badge: 'Camada extra de segurança', mt_sh_title: 'Proteção contra currículos manipulados',
+        mt_sh_desc: 'Alguns candidatos escondem instruções para a IA dentro do currículo (texto branco, fonte minúscula, caracteres invisíveis) para ganhar uma nota maior. O MRE·AI encontra esse conteúdo, remove antes da avaliação e avisa o recrutador.',
+        mt_sh_p1: 'Detecta texto invisível em PDF e Word: branco no fundo branco, fonte minúscula, texto oculto',
+        mt_sh_p2: 'Remove instruções dirigidas à IA, em português, inglês e espanhol, antes da avaliação',
+        mt_sh_p3: 'Sinaliza o candidato com "Possível manipulação", e a decisão continua sendo sua',
+        mt_sh_note: 'Incluído em todos os planos e no teste grátis. Uma pesquisa publicada em 2026 encontrou instruções ocultas em cerca de 1 a cada 100 currículos.',
         mt_demo_badge: 'Demo Gratuito Disponível',
         mt_demo_free: '3 avaliações · Sem cartão',
         mt_demo_title: 'Experimente grátis — sem cadastro',
@@ -2231,6 +2270,12 @@ const i18n = {
         mt_cta: 'Abrir Plataforma MiraTech',
         mt_trial_cta: 'Prueba MRE·AI gratis en tu propia vacante →',
         mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_video_title: 'Conoce MRE·AI en menos de 3 minutos', mt_more_manual: 'Lee el manual de uso para empresas (PDF)',
+        mt_sh_badge: 'Capa extra de seguridad', mt_sh_title: 'Protección contra currículums manipulados',
+        mt_sh_desc: 'Algunos candidatos esconden instrucciones para la IA dentro de su currículum (texto blanco, fuentes diminutas, caracteres invisibles) para obtener una nota más alta. MRE·AI encuentra ese contenido, lo elimina antes de la evaluación y avisa al reclutador.',
+        mt_sh_p1: 'Detecta texto invisible en archivos PDF y Word: blanco sobre blanco, fuentes diminutas, texto oculto',
+        mt_sh_p2: 'Elimina las instrucciones dirigidas a la IA, en español, inglés y portugués, antes de la evaluación',
+        mt_sh_p3: 'Marca al candidato con "Posible manipulación", y la decisión sigue siendo tuya',
+        mt_sh_note: 'Incluido en todos los planes y en la prueba gratuita. Una investigación publicada en 2026 encontró instrucciones ocultas en cerca de 1 de cada 100 currículums.',
         mt_demo_badge: 'Demo Gratuito Disponible',
         mt_demo_free: '3 evaluaciones · Sin tarjeta',
         mt_demo_title: 'Pruébalo gratis — sin cuenta',

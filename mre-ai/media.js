@@ -1,8 +1,8 @@
-// MRE·AI: mostra o bloco de vídeo/manual do idioma ativo (segue o <html lang> que o trial.js define).
+// MRE·AI: mostra o bloco do idioma ativo (segue o <html lang> que o trial.js define)
+// no vídeo/manual (#mre-media) e no destaque de segurança (#mre-shield).
 (function () {
-  var root = document.getElementById('mre-media');
-  if (!root) return;
-  var blocks = root.querySelectorAll('[data-media-lang]');
+  var blocks = document.querySelectorAll('#mre-media [data-media-lang], #mre-shield [data-media-lang]');
+  if (!blocks.length) return;
   function current() {
     var l = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
     return (l === 'pt' || l === 'es') ? l : 'en';

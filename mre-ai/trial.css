@@ -120,6 +120,8 @@ details.terms ol{margin:10px 0 0 18px;display:grid;gap:6px}
 .cols h4.s{color:var(--teal)}.cols h4.g{color:var(--amber)}
 .cols ul{margin-left:18px;font-size:14px}
 .ev{margin-top:10px;font-size:13px;color:var(--muted);font-style:italic}
+.sec{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--amber-light);color:var(--amber);font-size:13px;line-height:1.45}
+.sec b{font-weight:700}
 .disclaimer{font-size:12px;color:var(--muted);margin-top:10px}
 .hist{display:grid;gap:8px}
 .hist button{text-align:left;border:1px solid var(--border);border-radius:10px;background:var(--white);padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}

@@ -42,31 +42,45 @@
     });
     return mammothPromise;
   }
-  // info.hidden (when info is given): characters a person cannot see in the file — white or
-  // background-coloured text, tiny fonts, text off the page, hidden runs in Word. Sent as hidden_chars;
-  // the server (shield.js) flags the candidate and removes instructions aimed at the AI.
+  // info (when given) gets hidden: characters a person cannot see in the file (white or background-coloured
+  // text, tiny fonts, hidden runs in Word) and hiddenText: that text. Hidden text is left out of what is
+  // read, so it never reaches the AI; the count and an anonymized excerpt go to the server as hidden_chars /
+  // hidden_sample for the security report (shield.js).
   async function extractText(file, info) {
     const name = file.name.toLowerCase();
     if (name.endsWith('.pdf') || file.type === 'application/pdf') {
       const pdfjs = await loadPdfjs();
       const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-      let out = '', hidden = 0;
+      let out = '', hidden = 0; const hiddenText = [];
       for (let p = 1; p <= Math.min(doc.numPages, 15); p++) {
         const page = await doc.getPage(p);
         const tc = await page.getTextContent();
-        for (const it of tc.items) out += (it.str || '') + (it.hasEOL ? '\n' : ' ');
+        let skip = null;
+        if (info) { try { const r = await pdfHidden(pdfjs, page, tc); skip = r.idx; hidden += r.n; hiddenText.push(...r.texts); } catch (e) { /* best-effort */ } }
+        tc.items.forEach((it, k) => {
+          if (skip && skip.has(k)) { if (it.hasEOL) out += '\n'; return; }
+          out += (it.str || '') + (it.hasEOL ? '\n' : ' ');
+        });
         out += '\n';
-        if (info) { try { hidden += await pdfHiddenChars(pdfjs, page, tc); } catch (e) { /* detection is best-effort */ } }
       }
-      if (info) info.hidden = hidden;
+      if (info) { info.hidden = hidden; info.hiddenText = hiddenText.join(' ').replace(/\s+/g, ' ').trim().slice(0, 2000); }
       return out;
     }
     if (name.endsWith('.docx')) {
       const buf = await file.arrayBuffer();
       const mammoth = await loadMammoth();
       const r = await mammoth.extractRawText({ arrayBuffer: buf });
-      if (info) { try { info.hidden = await docxHiddenChars(buf); } catch (e) { info.hidden = 0; } }
-      return r.value || '';
+      let out = r.value || '';
+      if (info) {
+        try {
+          const h = await docxHidden(buf);
+          info.hidden = h.n;
+          info.hiddenText = h.texts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 2000);
+          // Leave hidden runs out of the text (long ones only, so a short word also shown elsewhere is kept).
+          for (const x of h.texts) if (x.trim().length >= 12) out = out.split(x).join(' ');
+        } catch (e) { info.hidden = 0; info.hiddenText = ''; }
+      }
+      return out;
     }
     if (name.endsWith('.txt') || file.type.startsWith('text/')) return await file.text();
     throw new Error('unsupported');
@@ -76,24 +90,26 @@
   // PDF: draw the page and look at the pixels under each piece of text. Text a reader can see leaves
   // ink (contrast) in its box; white-on-white, invisible-mode or covered text does not. Scanned PDFs
   // with an OCR layer are not flagged, because the scanned image shows the same words.
-  async function pdfHiddenChars(pdfjs, page, tc) {
-    const items = tc.items.filter(it => it.str && it.str.trim());
-    if (!items.length) return 0;
+  // Returns { n: hidden characters, idx: Set of hidden item indexes in tc.items, texts: hidden strings }.
+  async function pdfHidden(pdfjs, page, tc) {
+    const res = { n: 0, idx: new Set(), texts: [] };
+    if (!tc.items.some(it => it.str && it.str.trim())) return res;
     const vp = page.getViewport({ scale: 1 });
     const W = Math.ceil(vp.width), H = Math.ceil(vp.height);
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     const px = ctx.getImageData(0, 0, W, H).data;
-    let hidden = 0;
-    for (const it of items) {
+    const mark = (k, it, n) => { res.n += n; res.idx.add(k); res.texts.push(it.str); };
+    tc.items.forEach((it, k) => {
+      if (!it.str || !it.str.trim()) return;
       const n = it.str.replace(/\s/g, '').length;
       const m = pdfjs.Util.transform(vp.transform, it.transform);
       const h = Math.hypot(m[2], m[3]);                       // font height in px (1 px = 1 pt here)
       const w = Math.max(1, (it.width || 0) * vp.scale);
       const x0 = m[4], y1 = m[5], y0 = y1 - h;
-      if (h < 2) { hidden += n; continue; }                   // under 2 pt: unreadable
-      if (x0 + w <= 0 || x0 >= W || y1 <= 0 || y0 >= H) { hidden += n; continue; }   // off the page
+      if (h < 2) return mark(k, it, n);                       // under 2 pt: unreadable
+      if (x0 + w <= 0 || x0 >= W || y1 <= 0 || y0 >= H) return mark(k, it, n);   // off the page
       const xa = Math.max(0, Math.floor(x0)), xb = Math.min(W, Math.ceil(x0 + w));
       const ya = Math.max(0, Math.floor(y0)), yb = Math.min(H, Math.ceil(y1));
       const sx = Math.max(1, Math.floor((xb - xa) / 150)), sy = Math.max(1, Math.floor((yb - ya) / 12));
@@ -106,16 +122,18 @@
           if (l > hi) hi = l;
         }
       }
-      if (hi - lo < 24) hidden += n;                          // no visible ink where the text is
-    }
+      if (hi - lo < 24) mark(k, it, n);                       // no visible ink where the text is
+    });
     canvas.width = canvas.height = 0;
-    return hidden;
+    return res;
   }
   // DOCX: read word/document.xml and count text in runs that are hidden (w:vanish), white on a light
   // background, or under 2 pt.
-  async function docxHiddenChars(buf) {
+  // Returns { n: hidden characters, texts: text of the hidden runs }.
+  async function docxHidden(buf) {
+    const res = { n: 0, texts: [] };
     const xml = await zipEntryText(buf, 'word/document.xml');
-    if (!xml) return 0;
+    if (!xml) return res;
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
     const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
     const attr = (e, a) => (e ? e.getAttributeNS(W, a) || e.getAttribute('w:' + a) : null);
@@ -125,26 +143,27 @@
       const v = parseInt(hex, 16);
       return ((v >> 16) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) / 1000 < 128;
     };
-    let hidden = 0;
     for (const r of doc.getElementsByTagNameNS(W, 'r')) {
       const pr = one(r, 'rPr');
       if (!pr) continue;
-      const text = [...r.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('').replace(/\s/g, '');
-      if (!text) continue;
+      const raw = [...r.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('');
+      const n = raw.replace(/\s/g, '').length;
+      if (!n) continue;
+      const mark = () => { res.n += n; res.texts.push(raw); };
       const vanish = one(pr, 'vanish'), vv = attr(vanish, 'val');
-      if (vanish && vv !== '0' && vv !== 'false') { hidden += text.length; continue; }
+      if (vanish && vv !== '0' && vv !== 'false') { mark(); continue; }
       const sz = Number(attr(one(pr, 'sz'), 'val'));          // half-points
-      if (sz && sz < 4) { hidden += text.length; continue; }
+      if (sz && sz < 4) { mark(); continue; }
       const color = (attr(one(pr, 'color'), 'val') || '').toUpperCase();
       if (/^F[0-9A-F]F[0-9A-F]F[0-9A-F]$/.test(color)) {      // white or almost white text
         // On a dark run shading, highlight or table cell it is visible.
         const hl = attr(one(pr, 'highlight'), 'val');
         let bg = attr(one(pr, 'shd'), 'fill');
         for (let a = r.parentNode; a && !bg; a = a.parentNode) if (a.localName === 'tc') bg = attr(one(one(a, 'tcPr'), 'shd'), 'fill');
-        if (!(hl && hl !== 'none' && hl !== 'white') && !dark(bg)) hidden += text.length;
+        if (!(hl && hl !== 'none' && hl !== 'white') && !dark(bg)) mark();
       }
     }
-    return hidden;
+    return res;
   }
   // One file from a ZIP (DOCX) without a library: central directory → local header → inflate.
   async function zipEntryText(buf, want) {
@@ -216,6 +235,8 @@
     const text = anonymize(cv.raw, cv.name, label);
     cv.truncated = text.length > MAX_CV_CHARS;
     cv.sent = text.slice(0, MAX_CV_CHARS);
+    // Excerpt of the hidden text for the security report, anonymized like the CV.
+    cv.hiddenSent = cv.hiddenRaw ? anonymize(cv.hiddenRaw, cv.name, label).slice(0, 300) : '';
   }
 
   // ── CV list ──────────────────────────────────────────────────────────────
@@ -278,6 +299,7 @@
         const info = {};
         cv.raw = await extractText(f, info);
         cv.hidden = info.hidden || 0;
+        cv.hiddenRaw = info.hiddenText || '';
         cv.name = guessName(cv.raw, f.name);
         cv.status = 'ok';
       } catch (e) { cv.status = 'error'; }
@@ -303,6 +325,7 @@
     Object.entries(names).forEach(([id, nm]) => { summary = summary.replace(labelRe(id), () => nm); });
     sum.appendChild(el('b', '', t('r_summary') + ': ')); sum.appendChild(document.createTextNode(summary));
     renderShieldLine(ev);
+    $('sec-report').hidden = true; renderSecReport(ev);
     const list = $('res-list'); list.textContent = '';
     setTimeout(() => markReturning(ev), 0);   // "Voltou" seals, once the cards are on the page
     ev.ranking.candidates.forEach((c, i) => {
@@ -322,6 +345,8 @@
         const sec = el('div', 'sec');
         sec.appendChild(el('b', '', '⚠ ' + t('r_security') + ' '));
         sec.appendChild(document.createTextNode(c.security.note || ''));
+        const d = el('details', 'sec-det'); d.appendChild(el('summary', '', t('sec_details')));
+        d.appendChild(findingsList(c, restore)); sec.appendChild(d);
         card.appendChild(sec);
       }
       const apBox = el('div', 'ap no-print'); apBox.dataset.cand = c.id; card.appendChild(apBox);
@@ -565,6 +590,57 @@
     if (!sh) return null;
     const flagged = ev.ranking.candidates.filter(shieldFlagged).length;
     return { flagged, text: flagged ? t('r_shield_flag')(sh.checked, flagged) : t('r_shield_ok')(sh.checked) };
+  }
+  // What was found in one CV and what MRE·AI did about it, in plain words (card details and report).
+  function findingsList(c, restore) {
+    const ul = el('ul', 'sec-list');
+    (c.security.findings || []).forEach(f => {
+      const li = el('li');
+      li.appendChild(el('b', '', (t('sec_kind')[f.type] || (() => f.type))(f.count || 0)));
+      li.appendChild(document.createTextNode(' — ' + (t('sec_action')[f.type] || '')));
+      const samples = f.samples || (f.sample ? [f.sample] : []);
+      samples.forEach(s => li.appendChild(el('div', 'sec-sample', '“' + restore(s) + '”')));
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+  // Security report of a comparison: every flagged CV with the findings, the excerpts and the action taken.
+  // Kept with the comparison (same retention); print or save as PDF from here.
+  function renderSecReport(ev) {
+    const btn = $('sec-report-btn'), box = $('sec-report');
+    const info = shieldInfo(ev);
+    btn.hidden = !(info && info.flagged); if (btn.hidden) { box.hidden = true; return; }
+    if (box.hidden) return;
+    const names = loadNames(ev.id);
+    const labelRe = id => new RegExp('\\b(?:Candidate|Candidat[oa])\\s+' + id + '\\b', 'g');
+    box.textContent = '';
+    const head = el('div', 'sec-rep-head');
+    head.appendChild(el('h3', '', '🛡️ ' + t('sec_rep_title')));
+    const pr = el('button', 'btn btn-ghost btn-sm no-print', t('sec_rep_print')); pr.type = 'button';
+    pr.addEventListener('click', () => {
+      document.body.classList.add('print-sec');
+      const done = () => { document.body.classList.remove('print-sec'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      window.print();
+    });
+    head.appendChild(pr); box.appendChild(head);
+    box.appendChild(el('p', 'small', t('sec_rep_meta')(ev.job_title || '—', fmtDate(ev.created_at), (me && me.organization) || '—', ev.ranking.shield.checked, info.flagged)));
+    const tb = el('table', 'cr-table sec-table'); const hr = el('tr');
+    t('sec_rep_cols').forEach(h => hr.appendChild(el('th', '', h))); tb.appendChild(hr);
+    ev.ranking.candidates.forEach((c, i) => {
+      if (!shieldFlagged(c)) return;
+      const nm = names[c.id] || (LANG === 'en' ? 'Candidate ' : 'Candidato ') + c.id;
+      const restore = s => (names[c.id] ? String(s).replace(labelRe(c.id), () => names[c.id]) : String(s));
+      const row = el('tr');
+      row.appendChild(el('td', '', `${nm} (${c.id})`));
+      row.appendChild(el('td', '', `${i + 1}º · ${c.score}`));
+      const td = el('td'); td.appendChild(findingsList(c, restore)); row.appendChild(td);
+      row.appendChild(el('td', '', c.security.at ? new Date(c.security.at).toLocaleString(LANG === 'pt' ? 'pt-BR' : LANG) : fmtDate(ev.created_at)));
+      tb.appendChild(row);
+    });
+    box.appendChild(tb);
+    box.appendChild(el('p', 'small', t('sec_rep_note')));
+    box.appendChild(el('p', 'muted small', t('sec_rep_ref')(ev.id)));
   }
   // One line above the summary, also in the printed PDF (not no-print).
   function renderShieldLine(ev) {
@@ -2366,7 +2442,7 @@
     try {
       for (let k = 0; k < batches.length; k++) {
         $('run-label').textContent = batches.length > 1 ? t('running_batch')(k + 1, batches.length) : t('running');
-        const body = { job, lang: LANG, cvs: batches[k].map(c => ({ text: c.sent, ...(c.intakeId ? { intake_id: c.intakeId } : {}), ...(c.hidden ? { hidden_chars: c.hidden } : {}) })) };
+        const body = { job, lang: LANG, cvs: batches[k].map(c => ({ text: c.sent, ...(c.intakeId ? { intake_id: c.intakeId } : {}), ...(c.hidden ? { hidden_chars: c.hidden, hidden_sample: c.hiddenSent || '' } : {}) })) };
         if (appendTo) body.append_to = appendTo; else { if (crit) body.criteria = crit; if (currentJob) body.job_id = currentJob.id; }
         let r;
         try { r = await api('POST', '/api/evaluate', body); }
@@ -3163,7 +3239,8 @@
   $('cr-suggest').addEventListener('click', suggestCriteria);
   $('add-cvs').addEventListener('click', addToJob);
   $('export-csv').addEventListener('click', exportCsv);
-  $('crit-report-btn').addEventListener('click', () => { const b = $('crit-report'); b.hidden = !b.hidden; renderCritReport(current); if (!b.hidden) b.scrollIntoView({ behavior: 'smooth' }); });
+  $('sec-report-btn').addEventListener('click', () => { const b = $('sec-report'); b.hidden = !b.hidden; renderSecReport(current); if (!b.hidden) b.scrollIntoView({ behavior: 'smooth' }); });
+  $('crit-report-btn').addEventListener('click',() => { const b = $('crit-report'); b.hidden = !b.hidden; renderCritReport(current); if (!b.hidden) b.scrollIntoView({ behavior: 'smooth' }); });
   $('ret-sel').addEventListener('change', async () => {
     const d = Number($('ret-sel').value); $('ret-msg').textContent = '';
     try { const r = await api('POST', '/api/settings/retention', { days: d }); me.retention_days = r.retention_days; $('ret-msg').textContent = t('ret_saved');

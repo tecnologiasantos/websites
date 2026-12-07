@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="landing.css?v=20261128b">
-<script src="trial.js?v=20261204g"></script>
+<script src="trial.js?v=20261207a"></script>
 <script src="journey.js?v=20261204a"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 </head>
@@ -117,6 +117,56 @@
 
 <main>
   <div id="journey"></div>
+  <!-- MRE·AI highlight: protection against manipulated CVs (Dec 2026). One block per language (media.js). -->
+  <style>
+    .mre-shield{--amber:#d97706;--amber-light:#fffbeb;--teal:#0e9f6e;margin:32px 0;padding:24px 26px;background:var(--white,#fff);border:1px solid var(--border,#e5e7eb);border-left:5px solid var(--amber);border-radius:var(--radius,14px);box-shadow:var(--shadow,0 8px 24px rgba(15,23,42,.06))}
+    .mre-shield .sh-grid{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;align-items:start}
+    .mre-shield .sh-ic{width:56px;height:56px;border-radius:14px;background:var(--amber-light);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:26px}
+    .mre-shield .sh-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:var(--amber-light);border-radius:999px;padding:4px 10px;margin-bottom:8px}
+    .mre-shield h2{margin:0 0 6px;font-size:1.35rem;color:var(--text)}
+    .mre-shield p{margin:0 0 12px;color:var(--muted);line-height:1.6}
+    .mre-shield ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+    .mre-shield li{position:relative;padding-left:24px;color:var(--text);line-height:1.5}
+    .mre-shield li::before{content:'✓';position:absolute;left:0;top:0;color:var(--teal);font-weight:800}
+    .mre-shield .sh-note{margin:12px 0 0;font-size:.85rem}
+    .mre-shield [data-media-lang][hidden]{display:none}
+    @media (max-width:640px){.mre-shield .sh-grid{grid-template-columns:1fr}}
+  </style>
+  <section class="mre-shield" id="mre-shield" aria-label="MRE·AI protection against manipulated CVs">
+    <div data-media-lang="en" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
+      <span class="sh-badge">New · Security</span>
+      <h2>Protection against manipulated CVs</h2>
+      <p>Some candidates hide instructions for the AI inside their CV (white text, tiny fonts, invisible characters) to get a higher score. MRE·AI finds this content, removes it before the evaluation and warns you.</p>
+      <ul>
+        <li>Detects invisible text in PDF and Word files while they are read in your browser</li>
+        <li>Removes instructions aimed at the AI, in English, Portuguese and Spanish, before the evaluation</li>
+        <li>Shows "Possible manipulation" on the candidate's card. The score is not changed and the decision stays with you</li>
+      </ul>
+      <p class="sh-note">Included in every plan and in the free trial. Research published in 2026 found hidden instructions in about 1 in 100 CVs.</p>
+    </div></div></div>
+    <div data-media-lang="pt" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
+      <span class="sh-badge">Novo · Segurança</span>
+      <h2>Proteção contra currículos manipulados</h2>
+      <p>Alguns candidatos escondem instruções para a IA dentro do currículo (texto branco, fonte minúscula, caracteres invisíveis) para ganhar uma nota maior. O MRE·AI encontra esse conteúdo, remove antes da avaliação e avisa você.</p>
+      <ul>
+        <li>Detecta texto invisível em PDF e Word enquanto o arquivo é lido no seu navegador</li>
+        <li>Remove instruções dirigidas à IA, em português, inglês e espanhol, antes da avaliação</li>
+        <li>Mostra "Possível manipulação" no card do candidato. A nota não muda e a decisão continua sendo sua</li>
+      </ul>
+      <p class="sh-note">Incluído em todos os planos e no teste grátis. Uma pesquisa publicada em 2026 encontrou instruções ocultas em cerca de 1 a cada 100 currículos.</p>
+    </div></div></div>
+    <div data-media-lang="es" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
+      <span class="sh-badge">Nuevo · Seguridad</span>
+      <h2>Protección contra currículums manipulados</h2>
+      <p>Algunos candidatos esconden instrucciones para la IA dentro de su currículum (texto blanco, fuentes diminutas, caracteres invisibles) para obtener una nota más alta. MRE·AI encuentra ese contenido, lo elimina antes de la evaluación y te avisa.</p>
+      <ul>
+        <li>Detecta texto invisible en archivos PDF y Word mientras se leen en tu navegador</li>
+        <li>Elimina las instrucciones dirigidas a la IA, en español, inglés y portugués, antes de la evaluación</li>
+        <li>Muestra "Posible manipulación" en la tarjeta del candidato. La nota no cambia y la decisión sigue siendo tuya</li>
+      </ul>
+      <p class="sh-note">Incluido en todos los planes y en la prueba gratuita. Una investigación publicada en 2026 encontró instrucciones ocultas en cerca de 1 de cada 100 currículums.</p>
+    </div></div></div>
+  </section>
   <!-- MRE·AI: vídeo de apresentação + manual por idioma. Colar dentro de <main>, entre <div class="grid2"> e <div id="plans">. -->
   <style>
     .mre-media{margin:32px 0;padding:24px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -187,7 +237,7 @@
 <script src="signup.js?v=20261128e"></script>
 <script src="plans.js?v=20261205a"></script>
 <script src="contact.js?v=20261205a"></script>
-<script src="media.js?v=20261123b"></script>
+<script src="media.js?v=20261207a"></script>
 <script src="santosbot.js?v=20261129a"></script>
 <script src="seo.js?v=20261125b"></script>
 <script src="visit.js?v=20261130a" defer></script>

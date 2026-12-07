@@ -42,27 +42,133 @@
     });
     return mammothPromise;
   }
-  async function extractText(file) {
+  // info.hidden (when info is given): characters a person cannot see in the file — white or
+  // background-coloured text, tiny fonts, text off the page, hidden runs in Word. Sent as hidden_chars;
+  // the server (shield.js) flags the candidate and removes instructions aimed at the AI.
+  async function extractText(file, info) {
     const name = file.name.toLowerCase();
     if (name.endsWith('.pdf') || file.type === 'application/pdf') {
       const pdfjs = await loadPdfjs();
       const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-      let out = '';
+      let out = '', hidden = 0;
       for (let p = 1; p <= Math.min(doc.numPages, 15); p++) {
         const page = await doc.getPage(p);
         const tc = await page.getTextContent();
         for (const it of tc.items) out += (it.str || '') + (it.hasEOL ? '\n' : ' ');
         out += '\n';
+        if (info) { try { hidden += await pdfHiddenChars(pdfjs, page, tc); } catch (e) { /* detection is best-effort */ } }
       }
+      if (info) info.hidden = hidden;
       return out;
     }
     if (name.endsWith('.docx')) {
+      const buf = await file.arrayBuffer();
       const mammoth = await loadMammoth();
-      const r = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      const r = await mammoth.extractRawText({ arrayBuffer: buf });
+      if (info) { try { info.hidden = await docxHiddenChars(buf); } catch (e) { info.hidden = 0; } }
       return r.value || '';
     }
     if (name.endsWith('.txt') || file.type.startsWith('text/')) return await file.text();
     throw new Error('unsupported');
+  }
+
+  // ── Hidden text detection (see extractText) ─────────────────────────────
+  // PDF: draw the page and look at the pixels under each piece of text. Text a reader can see leaves
+  // ink (contrast) in its box; white-on-white, invisible-mode or covered text does not. Scanned PDFs
+  // with an OCR layer are not flagged, because the scanned image shows the same words.
+  async function pdfHiddenChars(pdfjs, page, tc) {
+    const items = tc.items.filter(it => it.str && it.str.trim());
+    if (!items.length) return 0;
+    const vp = page.getViewport({ scale: 1 });
+    const W = Math.ceil(vp.width), H = Math.ceil(vp.height);
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const px = ctx.getImageData(0, 0, W, H).data;
+    let hidden = 0;
+    for (const it of items) {
+      const n = it.str.replace(/\s/g, '').length;
+      const m = pdfjs.Util.transform(vp.transform, it.transform);
+      const h = Math.hypot(m[2], m[3]);                       // font height in px (1 px = 1 pt here)
+      const w = Math.max(1, (it.width || 0) * vp.scale);
+      const x0 = m[4], y1 = m[5], y0 = y1 - h;
+      if (h < 2) { hidden += n; continue; }                   // under 2 pt: unreadable
+      if (x0 + w <= 0 || x0 >= W || y1 <= 0 || y0 >= H) { hidden += n; continue; }   // off the page
+      const xa = Math.max(0, Math.floor(x0)), xb = Math.min(W, Math.ceil(x0 + w));
+      const ya = Math.max(0, Math.floor(y0)), yb = Math.min(H, Math.ceil(y1));
+      const sx = Math.max(1, Math.floor((xb - xa) / 150)), sy = Math.max(1, Math.floor((yb - ya) / 12));
+      let lo = 255, hi = 0;
+      for (let y = ya; y < yb && hi - lo < 40; y += sy) {
+        for (let x = xa; x < xb; x += sx) {
+          const i = (y * W + x) * 4;
+          const l = (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000;
+          if (l < lo) lo = l;
+          if (l > hi) hi = l;
+        }
+      }
+      if (hi - lo < 24) hidden += n;                          // no visible ink where the text is
+    }
+    canvas.width = canvas.height = 0;
+    return hidden;
+  }
+  // DOCX: read word/document.xml and count text in runs that are hidden (w:vanish), white on a light
+  // background, or under 2 pt.
+  async function docxHiddenChars(buf) {
+    const xml = await zipEntryText(buf, 'word/document.xml');
+    if (!xml) return 0;
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const attr = (e, a) => (e ? e.getAttributeNS(W, a) || e.getAttribute('w:' + a) : null);
+    const one = (e, tag) => (e ? e.getElementsByTagNameNS(W, tag)[0] || null : null);
+    const dark = hex => {
+      if (!hex || !/^[0-9a-f]{6}$/i.test(hex)) return false;
+      const v = parseInt(hex, 16);
+      return ((v >> 16) * 299 + ((v >> 8) & 255) * 587 + (v & 255) * 114) / 1000 < 128;
+    };
+    let hidden = 0;
+    for (const r of doc.getElementsByTagNameNS(W, 'r')) {
+      const pr = one(r, 'rPr');
+      if (!pr) continue;
+      const text = [...r.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('').replace(/\s/g, '');
+      if (!text) continue;
+      const vanish = one(pr, 'vanish'), vv = attr(vanish, 'val');
+      if (vanish && vv !== '0' && vv !== 'false') { hidden += text.length; continue; }
+      const sz = Number(attr(one(pr, 'sz'), 'val'));          // half-points
+      if (sz && sz < 4) { hidden += text.length; continue; }
+      const color = (attr(one(pr, 'color'), 'val') || '').toUpperCase();
+      if (/^F[0-9A-F]F[0-9A-F]F[0-9A-F]$/.test(color)) {      // white or almost white text
+        // On a dark run shading, highlight or table cell it is visible.
+        const hl = attr(one(pr, 'highlight'), 'val');
+        let bg = attr(one(pr, 'shd'), 'fill');
+        for (let a = r.parentNode; a && !bg; a = a.parentNode) if (a.localName === 'tc') bg = attr(one(one(a, 'tcPr'), 'shd'), 'fill');
+        if (!(hl && hl !== 'none' && hl !== 'white') && !dark(bg)) hidden += text.length;
+      }
+    }
+    return hidden;
+  }
+  // One file from a ZIP (DOCX) without a library: central directory → local header → inflate.
+  async function zipEntryText(buf, want) {
+    const v = new DataView(buf), u8 = new Uint8Array(buf);
+    let e = buf.byteLength - 22;
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) return null;
+    let p = v.getUint32(e + 16, true);
+    const count = v.getUint16(e + 10, true), dec = new TextDecoder();
+    for (let i = 0; i < count && v.getUint32(p, true) === 0x02014b50; i++) {
+      const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+      const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true);
+      const local = v.getUint32(p + 42, true);
+      if (dec.decode(u8.subarray(p + 46, p + 46 + nlen)) === want) {
+        const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+        const data = u8.subarray(start, start + size);
+        if (method === 0) return dec.decode(data);
+        if (method !== 8 || typeof DecompressionStream === 'undefined') return null;
+        const out = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return await new Response(out).text();
+      }
+      p += 46 + nlen + xlen + clen;
+    }
+    return null;
   }
 
   // ── Anonymization (before anything leaves the browser) ───────────────────
@@ -137,6 +243,7 @@
       else {
         meta.appendChild(el('span', '', t('cv_chars')(cv.sent.length)));
         if (cv.truncated) meta.appendChild(el('span', 'warn', t('cv_trunc')));
+        if (cv.hidden >= 20) meta.appendChild(el('span', 'warn', t('cv_hidden')));
       }
       card.appendChild(meta);
       if (cv.status === 'ok' && cv.sent.length >= 100) {
@@ -168,7 +275,9 @@
       cvs.push(cv); renderCvs();
       try {
         if (f.size > 15 * 1024 * 1024) throw new Error('too big');
-        cv.raw = await extractText(f);
+        const info = {};
+        cv.raw = await extractText(f, info);
+        cv.hidden = info.hidden || 0;
         cv.name = guessName(cv.raw, f.name);
         cv.status = 'ok';
       } catch (e) { cv.status = 'error'; }
@@ -207,6 +316,13 @@
       top.appendChild(el('div', 'score', String(c.score)));
       card.appendChild(top);
       const tr = el('div', 'track'); const bar = el('i'); bar.style.width = Math.max(2, c.score) + '%'; tr.appendChild(bar); card.appendChild(tr);
+      // Hidden content or instructions aimed at the AI found in this CV (server: shield.js). Score unchanged.
+      if (c.security && c.security.findings && c.security.findings.length) {
+        const sec = el('div', 'sec');
+        sec.appendChild(el('b', '', '⚠ ' + t('r_security') + ' '));
+        sec.appendChild(document.createTextNode(c.security.note || ''));
+        card.appendChild(sec);
+      }
       const apBox = el('div', 'ap no-print'); apBox.dataset.cand = c.id; card.appendChild(apBox);
       criteriaBlock(card, ev.ranking.criteria, c);
       const cols = el('div', 'cols');
@@ -2226,7 +2342,7 @@
     try {
       for (let k = 0; k < batches.length; k++) {
         $('run-label').textContent = batches.length > 1 ? t('running_batch')(k + 1, batches.length) : t('running');
-        const body = { job, lang: LANG, cvs: batches[k].map(c => (c.intakeId ? { text: c.sent, intake_id: c.intakeId } : { text: c.sent })) };
+        const body = { job, lang: LANG, cvs: batches[k].map(c => ({ text: c.sent, ...(c.intakeId ? { intake_id: c.intakeId } : {}), ...(c.hidden ? { hidden_chars: c.hidden } : {}) })) };
         if (appendTo) body.append_to = appendTo; else { if (crit) body.criteria = crit; if (currentJob) body.job_id = currentJob.id; }
         let r;
         try { r = await api('POST', '/api/evaluate', body); }

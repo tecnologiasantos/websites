@@ -705,13 +705,6 @@
         .mt-step-icon { width:44px; height:44px; border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:18px; }
         .mt-step-title { font-size:15px; font-weight:700; margin-bottom:4px; color:var(--text); }
         .mt-step-desc  { font-size:13px; color:var(--text-muted); line-height:1.6; }
-        .mt-tier-note { display:inline-flex; align-items:center; gap:7px; margin-top:20px; padding:9px 14px; background:var(--blue-light); border:1px solid #bfdbfe; border-radius:8px; font-size:12.5px; color:var(--blue); font-weight:500; }
-        .mt-tier-note i { font-size:13px; }
-        .mt-tier-chips { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
-        .mt-tier-chip { font-size:10px; font-weight:700; padding:3px 9px; border-radius:20px; letter-spacing:.4px; }
-        .mt-chip-starter { background:var(--blue-light); color:var(--blue); }
-        .mt-chip-growth  { background:#f0edff; color:#6b4ee8; }
-        .mt-chip-ent     { background:var(--teal-light); color:var(--teal); }
         /* Mockup shell */
         .mt-mockup-shell { background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; box-shadow:0 8px 40px rgba(26,86,219,.13),0 2px 8px rgba(0,0,0,.05); }
         .mt-mockup-bar   { background:#fff; border-bottom:1px solid var(--border); padding:11px 16px; display:flex; align-items:center; justify-content:space-between; }
@@ -1299,15 +1292,6 @@
                         <div class="mt-step-desc"  data-i18n="mt_s4_desc">Candidates book their own interview slot, automatic notices keep them informed, the job board shows every stage, and indicators show funnel, time per stage and time to hire.</div>
                     </div>
                 </div>
-                <div class="mt-tier-note">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span data-i18n="mt_tier_note">Plans for independent recruiters, HR teams and agencies. Founder offer: 30% off for 12 months for the first 20 companies.</span>
-                </div>
-                <div class="mt-tier-chips">
-                    <span class="mt-tier-chip mt-chip-starter" data-i18n="mt_chip_starter">Essential · screening, 1 person</span>
-                    <span class="mt-tier-chip mt-chip-growth"  data-i18n="mt_chip_growth">Professional · full workflow, up to 3</span>
-                    <span class="mt-tier-chip mt-chip-ent"     data-i18n="mt_chip_ent">Team · approvals and indicators, up to 10</span>
-                </div>
             </div>
 
             <!-- Right: animated mockup -->
@@ -1799,8 +1783,6 @@ const i18n = {
         mt_s2_title: '2. An explainable 0–100 ranking', mt_s2_desc: 'Up to 50 CVs at once, scored against your criteria with strengths, gaps and quotes from the CV. Personal data is removed in your browser before anything is sent.',
         mt_s3_title: '3. The hiring manager decides without chasing', mt_s3_desc: 'Share a shortlist link the manager opens without an account, ask approvers before the interview or the offer, and get interview questions written for each candidate.',
         mt_s4_title: '4. Interviews, board and indicators', mt_s4_desc: 'Candidates book their own interview slot, automatic notices keep them informed, the job board shows every stage, and indicators show funnel, time per stage and time to hire.',
-        mt_tier_note: 'Plans for independent recruiters, HR teams and agencies. Founder offer: 30% off for 12 months for the first 20 companies.',
-        mt_chip_starter: 'Essential · screening, 1 person', mt_chip_growth: 'Professional · full workflow, up to 3', mt_chip_ent: 'Team · approvals and indicators, up to 10',
         mt_cta: 'Open MiraTech Platform', mt_eval_btn: 'Internal Evaluator',
         mt_trial_cta: 'Try MRE·AI free on your own vacancy →',
         mt_more_lead: 'Want more details?', mt_more_video: 'Watch the video', mt_video_title: 'See MRE·AI in under 3 minutes', mt_more_manual: 'Read the user manual (PDF)',
@@ -2017,8 +1999,6 @@ const i18n = {
         mt_s2_title: '2. Ranking de 0 a 100 que se explica', mt_s2_desc: 'Até 50 currículos de uma vez, avaliados pelos seus critérios, com pontos fortes, lacunas e trechos do currículo. Os dados pessoais são removidos no seu navegador antes do envio.',
         mt_s3_title: '3. O gestor decide sem você correr atrás', mt_s3_desc: 'Envie um link de shortlist que o gestor abre sem conta, peça aprovação antes da entrevista ou da proposta e receba perguntas de entrevista feitas para cada candidato.',
         mt_s4_title: '4. Entrevistas, quadro e indicadores', mt_s4_desc: 'O candidato escolhe o horário da entrevista, avisos automáticos o mantêm informado, o quadro mostra cada etapa e os indicadores mostram funil, dias por etapa e tempo até contratar.',
-        mt_tier_note: 'Planos para recrutadores independentes, RH e consultorias. Condição de fundador: 30% de desconto por 12 meses para as 20 primeiras empresas.',
-        mt_chip_starter: 'Essencial · triagem, 1 pessoa', mt_chip_growth: 'Profissional · fluxo completo, até 3', mt_chip_ent: 'Equipe · aprovações e indicadores, até 10',
         mt_cta: 'Abrir Plataforma MiraTech', mt_eval_btn: 'Avaliador Interno',
         mt_trial_cta: 'Teste o MRE·AI grátis na sua própria vaga →',
         mt_more_lead: 'Quer saber mais?', mt_more_video: 'Assista ao vídeo', mt_video_title: 'Conheça o MRE·AI em menos de 3 minutos', mt_more_manual: 'Leia o manual de uso para empresas (PDF)',
@@ -2235,8 +2215,6 @@ const i18n = {
         mt_s2_title: '2. Ranking de 0 a 100 que se explica', mt_s2_desc: 'Hasta 50 CVs a la vez, evaluados con tus criterios, con fortalezas, brechas y citas del CV. Los datos personales se eliminan en tu navegador antes del envío.',
         mt_s3_title: '3. El gerente decide sin que lo persigas', mt_s3_desc: 'Envía un enlace de shortlist que el gerente abre sin cuenta, pide aprobación antes de la entrevista o de la oferta y recibe preguntas de entrevista hechas para cada candidato.',
         mt_s4_title: '4. Entrevistas, tablero e indicadores', mt_s4_desc: 'El candidato elige el horario de la entrevista, los avisos automáticos lo mantienen informado, el tablero muestra cada etapa y los indicadores muestran embudo, días por etapa y tiempo hasta contratar.',
-        mt_tier_note: 'Planes para reclutadores independientes, RR. HH. y consultoras. Condición de fundador: 30% de descuento por 12 meses para las 20 primeras empresas.',
-        mt_chip_starter: 'Esencial · selección, 1 persona', mt_chip_growth: 'Profesional · flujo completo, hasta 3', mt_chip_ent: 'Equipo · aprobaciones e indicadores, hasta 10',
         mt_cta: 'Abrir Plataforma MiraTech',
         mt_trial_cta: 'Prueba MRE·AI gratis en tu propia vacante →',
         mt_more_lead: '¿Quieres saber más?', mt_more_video: 'Mira el video', mt_video_title: 'Conoce MRE·AI en menos de 3 minutos', mt_more_manual: 'Lee el manual de uso para empresas (PDF)',

@@ -256,6 +256,9 @@ footer a{color:inherit}
 .crit .dots{letter-spacing:1px;color:var(--blue)}
 .crit.r0 .dots,.crit.r1 .dots{color:var(--danger)}
 .crit.req{border-color:var(--blue)}
+.crit-why{margin:8px 0 14px;font-size:13px}.crit-why summary{cursor:pointer;font-weight:600;color:var(--blue)}
+.crit-why ul{margin:6px 0 0 18px;display:grid;gap:5px}.crit-why li{line-height:1.45}
+.crit-why .q{color:var(--muted)}.crit-why li.r0 b,.crit-why li.r1 b{color:var(--danger)}
 #round-note{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--text);background:var(--blue-light);border-radius:8px;padding:8px 12px}
 
 /* export and print (2026-11-27) */

@@ -76,6 +76,19 @@
           box.appendChild(chip);
         });
         card.appendChild(box);
+        // Why these ratings: the CV words each rating rests on (comparisons since 8 Dec 2026)
+        const rows = c.criteria.filter(r => r.evidence && crit.some(k => k.id === r.id));
+        if (rows.length) {
+          const d = el('details', 'crit-why'); d.appendChild(el('summary', '', t('cr_why')));
+          const ul = el('ul');
+          rows.forEach(r => {
+            const li = el('li', 'r' + r.rating);
+            li.appendChild(el('b', '', `${nm(r.id)} · ${r.rating}/4`));
+            li.appendChild(el('span', 'q', ' ' + (r.rating >= 2 ? '“' + restore(c, r.evidence) + '”' : restore(c, r.evidence))));
+            ul.appendChild(li);
+          });
+          d.appendChild(ul); card.appendChild(d);
+        }
       }
       const cols = el('div', 'cols');
       [['s', 'r_strengths', c.strengths], ['g', 'r_gaps', c.gaps]].forEach(([k, key, items]) => {

@@ -350,7 +350,7 @@
         card.appendChild(sec);
       }
       const apBox = el('div', 'ap no-print'); apBox.dataset.cand = c.id; card.appendChild(apBox);
-      criteriaBlock(card, ev.ranking.criteria, c);
+      criteriaBlock(card, ev.ranking.criteria, c, restore);
       const cols = el('div', 'cols');
       [['s', 'r_strengths', c.strengths], ['g', 'r_gaps', c.gaps]].forEach(([k, key, items]) => {
         const col = el('div'); col.appendChild(el('h4', k, t(key)));
@@ -563,9 +563,10 @@
     const rows = ev.ranking.candidates.map((c, i) => {
       const nm = names[c.id] || (LANG === 'en' ? 'Candidate ' : 'Candidato ') + c.id;
       const restore = x => (names[c.id] ? String(x).replace(labelRe(c.id), () => names[c.id]) : String(x));
-      const byId = Object.fromEntries((c.criteria || []).map(r => [r.id, r.rating]));
+      const byId = Object.fromEntries((c.criteria || []).map(r => [r.id, r]));
       const a = answers[c.id];
-      return [i + 1, nm, stagesFor === ev.id ? t('st')[stageOf(c.id)] : '', c.score, t('fit_' + c.fit), ...crit.map(k => (byId[k.id] === undefined ? '' : `${byId[k.id]}/4`)),
+      return [i + 1, nm, stagesFor === ev.id ? t('st')[stageOf(c.id)] : '', c.score, t('fit_' + c.fit),
+        ...crit.map(k => { const r = byId[k.id]; return !r ? '' : `${r.rating}/4` + (r.evidence ? ' — ' + restore(r.evidence) : ''); }),
         (c.knockout_failed || []).map(id => (crit.find(k => k.id === id) || {}).name || id).join('; '),
         (c.strengths || []).map(restore).join('; '), (c.gaps || []).map(restore).join('; '), (c.evidence || []).map(restore).join('; '),
         (c.interview_questions || []).map(q => restore(q.q)).join(' | '),
@@ -692,7 +693,7 @@
   }
 
   // Criteria ratings and knock-outs of a candidate (comparisons with criteria only).
-  function criteriaBlock(card, list, c) {
+  function criteriaBlock(card, list, c, restore = s => s) {
     if (!list || !list.length || !c.criteria) return;
     const name = id => (list.find(k => k.id === id) || {}).name || id;
     if (c.knockout_failed && c.knockout_failed.length) card.appendChild(el('div', 'ko', '⚠ ' + t('r_ko')(c.knockout_failed.map(name).join(', '))));
@@ -706,6 +707,21 @@
       box.appendChild(chip);
     });
     card.appendChild(box);
+    const why = critWhy(list, c, restore); if (why) card.appendChild(why);
+  }
+  // "Why these ratings": each criterion with its rating and the CV words it rests on (since 8 Dec 2026).
+  function critWhy(list, c, restore) {
+    const rows = (c.criteria || []).filter(r => r.evidence && list.some(k => k.id === r.id));
+    if (!rows.length) return null;
+    const d = el('details', 'crit-why'); d.appendChild(el('summary', '', t('cr_why')));
+    const ul = el('ul');
+    rows.forEach(r => {
+      const k = list.find(x => x.id === r.id); const li = el('li', 'r' + r.rating);
+      li.appendChild(el('b', '', `${k.name} · ${r.rating}/4`));
+      li.appendChild(el('span', 'q', ' ' + (r.rating >= 2 ? '“' + restore(r.evidence) + '”' : restore(r.evidence))));
+      ul.appendChild(li);
+    });
+    d.appendChild(ul); return d;
   }
 
   // Interview questions per candidate (comparisons made before 2026-11-24 have none).
@@ -3259,7 +3275,7 @@
   $('jx-btn').addEventListener('click', analyzeJob);
   $('print').addEventListener('click', () => window.print());
   // Printed rankings include the interview questions.
-  window.addEventListener('beforeprint', () => document.querySelectorAll('details.iq').forEach(d => { d.open = true; }));
+  window.addEventListener('beforeprint', () => document.querySelectorAll('details.iq, details.crit-why').forEach(d => { d.open = true; }));
   $('signout').addEventListener('click', async () => { try { await api('POST', '/api/logout'); } catch (e) {} setSession(null); location.href = '../'; });
   // Job description from a file (same readers as the CVs; not anonymized: a job post is not personal data)
   const jobFile = $('job-file');

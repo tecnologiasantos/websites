@@ -2658,6 +2658,7 @@ function sendContactWithEmailJS(name, email, phone, message) {
 }
 </script>
 
+<script src="/santosbot-intro.js?v=20261211a"></script>
 <script>
 // ─── SANTOS AI CHATBOT ────────────────────────────────────────────────────────
 // API key is secured inside AWS Lambda — never exposed in browser source.
@@ -2802,8 +2803,11 @@ function toggleChat() {
     document.getElementById('chatPanel').classList.toggle('open', chatOpen);
     if (chatOpen && !chatInitialized) {
         chatInitialized = true;
+        // Video introduction of the AI avatar (santosbot-intro.js); runs inside this click so audio may play
+        if (window.SantosBotIntro) SantosBotIntro.show(document.getElementById('chatMessages'), currentLang);
         appendBotMsg(i18n[currentLang].chat_welcome);
     }
+    if (!chatOpen && window.SantosBotIntro) SantosBotIntro.pause();
     if (chatOpen) setTimeout(() => document.getElementById('chatInput').focus(), 100);
 }
 

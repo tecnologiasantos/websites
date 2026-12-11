@@ -11,6 +11,8 @@
 // - Later visits, or "reduce motion" set in the system: the bubble shows the poster and waits for play.
 // - "Pular" hides the bubble; closing the chat pauses the video (SantosBotIntro.pause()).
 // - Captions are burned in (pt/es: translation; en: the English speech). The aria-label carries the text.
+// - Language switch after the chat opened (SantosBotIntro.setLang): texts follow the new language, and
+//   the video is swapped to that language's file (restarted if it was playing) unless it already ended.
 (function () {
   'use strict';
 
@@ -44,7 +46,7 @@
 .sbi-skip{background:none;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit}
 .sbi-skip:hover{border-color:#94a3b8;color:#fff}`;
 
-  let current = null;
+  let current = null, parts = null;
 
   function seen() { try { return localStorage.getItem(SEEN_KEY) === '1'; } catch (e) { return false; } }
   function markSeen() { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private mode */ } }
@@ -89,6 +91,7 @@
     box.append(v, bar);
     container.insertBefore(box, container.firstChild);
     current = v;
+    parts = { box, note, skip, lang: l };
 
     // The widget scrolls to its newest message right after this call (the welcome text);
     // bring the video back into view on the next frame.
@@ -109,5 +112,24 @@
 
   function pause() { if (current && !current.paused) current.pause(); }
 
-  window.SantosBotIntro = { show, pause };
+  function setLang(lang) {
+    if (!current || !parts || !parts.box.isConnected) return;
+    const l = TXT[lang] ? lang : 'en';
+    if (l === parts.lang) return;
+    const t = TXT[l];
+    parts.note.textContent = t.note;
+    parts.skip.textContent = t.skip;
+    current.setAttribute('aria-label', t.label + '. ' + t.transcript);
+    current.title = t.transcript;
+    // Swap the video to the new language unless it already finished; if it was playing, restart it
+    // in the new language (the language switch is a click, so the browser allows audio).
+    if (!current.ended) {
+      const wasPlaying = !current.paused;
+      current.src = BASE + l + '.mp4';
+      if (wasPlaying) { const p = current.play(); if (p && p.catch) p.catch(() => {}); }
+    }
+    parts.lang = l;
+  }
+
+  window.SantosBotIntro = { show, pause, setLang };
 })();

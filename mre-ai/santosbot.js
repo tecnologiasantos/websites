@@ -106,7 +106,7 @@ Responde SOLO en Español.`,
   const ICON_BOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 1 1 3.7V7h5a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h5V5.7A2 2 0 0 1 12 2zM9 12a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>';
 
   let els = {};
-  let open = false, started = false, history = [];
+  let open = false, started = false, history = [], welcomeEl = null;
   let knowledge = { en: '', pt: '', es: '' };
 
   function build() {
@@ -153,6 +153,9 @@ Responde SOLO en Español.`,
     els.fab.setAttribute('aria-label', u.open);
     els.close.setAttribute('aria-label', u.close);
     els.send.setAttribute('aria-label', u.send);
+    // Chat already opened: greeting and avatar video follow the new language until the visitor writes
+    if (welcomeEl && history.length === 0) welcomeEl.innerHTML = renderMarkdown(u.welcome);
+    if (window.SantosBotIntro && window.SantosBotIntro.setLang) window.SantosBotIntro.setLang(lang());
   }
 
   function toggle() {
@@ -162,7 +165,7 @@ Responde SOLO en Español.`,
       started = true;
       // Video introduction of the AI avatar (/santosbot-intro.js); inside this click so audio may play
       if (window.SantosBotIntro) window.SantosBotIntro.show(els.msgs, lang());
-      addMsg('bot', UI[lang()].welcome);
+      welcomeEl = addMsg('bot', UI[lang()].welcome);
     }
     if (!open && window.SantosBotIntro) window.SantosBotIntro.pause();
     if (open) setTimeout(() => els.input.focus(), 100);

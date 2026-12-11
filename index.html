@@ -2448,6 +2448,9 @@ function setLang(lang) {
     if(cn) cn.textContent = t.chat_name;
     if(cs) cs.textContent = t.chat_status;
     if(ci) ci.placeholder = t.chat_placeholder;
+    // Chat already opened: greeting and avatar video follow the new language
+    if (window.chatWelcomeEl && chatHistory.length === 0) window.chatWelcomeEl.innerHTML = renderMarkdown(t.chat_welcome);
+    if (window.SantosBotIntro && SantosBotIntro.setLang) SantosBotIntro.setLang(lang);
 
     // Update SantosBot preview card placeholder
     const sbPlaceholder = document.querySelector('[data-i18n-placeholder="chat_placeholder"]');
@@ -2797,6 +2800,7 @@ function getSystemPrompt(lang) {
 let chatOpen = false;
 let chatHistory = [];
 let chatInitialized = false;
+var chatWelcomeEl = null; // greeting bubble; follows the language switch until the visitor sends a message
 
 function toggleChat() {
     chatOpen = !chatOpen;
@@ -2805,7 +2809,7 @@ function toggleChat() {
         chatInitialized = true;
         // Video introduction of the AI avatar (santosbot-intro.js); runs inside this click so audio may play
         if (window.SantosBotIntro) SantosBotIntro.show(document.getElementById('chatMessages'), currentLang);
-        appendBotMsg(i18n[currentLang].chat_welcome);
+        chatWelcomeEl = appendBotMsg(i18n[currentLang].chat_welcome);
     }
     if (!chatOpen && window.SantosBotIntro) SantosBotIntro.pause();
     if (chatOpen) setTimeout(() => document.getElementById('chatInput').focus(), 100);

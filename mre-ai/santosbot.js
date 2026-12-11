@@ -158,7 +158,13 @@ Responde SOLO en Español.`,
   function toggle() {
     open = !open;
     els.panel.classList.toggle('open', open);
-    if (open && !started) { started = true; addMsg('bot', UI[lang()].welcome); }
+    if (open && !started) {
+      started = true;
+      // Video introduction of the AI avatar (/santosbot-intro.js); inside this click so audio may play
+      if (window.SantosBotIntro) window.SantosBotIntro.show(els.msgs, lang());
+      addMsg('bot', UI[lang()].welcome);
+    }
+    if (!open && window.SantosBotIntro) window.SantosBotIntro.pause();
     if (open) setTimeout(() => els.input.focus(), 100);
   }
 

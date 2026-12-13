@@ -117,55 +117,54 @@
 
 <main>
   <div id="journey"></div>
-  <!-- MRE·AI highlight: protection against manipulated CVs (Dec 2026). One block per language (media.js). -->
+  <!-- MRE·AI: "Proteção em camadas" band (Dec 2026, replaces the single "extra security layer" badge).
+       One block per language (media.js). Each item links to the Security page in the same language.
+       Only list layers that are live (see mre-ai/seguranca/). -->
   <style>
-    .mre-shield{--amber:#d97706;--amber-light:#fffbeb;--teal:#0e9f6e;margin:32px 0;padding:24px 26px;background:var(--white,#fff);border:1px solid var(--border,#e5e7eb);border-left:5px solid var(--amber);border-radius:var(--radius,14px);box-shadow:var(--shadow,0 8px 24px rgba(15,23,42,.06))}
-    .mre-shield .sh-grid{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;align-items:start}
-    .mre-shield .sh-ic{width:56px;height:56px;border-radius:14px;background:var(--amber-light);color:var(--amber);display:flex;align-items:center;justify-content:center;font-size:26px}
-    .mre-shield .sh-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:var(--amber-light);border-radius:999px;padding:4px 10px;margin-bottom:8px}
-    .mre-shield h2{margin:0 0 6px;font-size:1.35rem;color:var(--text)}
-    .mre-shield p{margin:0 0 12px;color:var(--muted);line-height:1.6}
-    .mre-shield ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-    .mre-shield li{position:relative;padding-left:24px;color:var(--text);line-height:1.5}
-    .mre-shield li::before{content:'✓';position:absolute;left:0;top:0;color:var(--teal);font-weight:800}
-    .mre-shield .sh-note{margin:12px 0 0;font-size:.85rem}
+    .mre-shield{--teal:#0e9f6e;margin:32px 0;padding:24px 26px;background:var(--white,#fff);border:1px solid var(--border,#e5e7eb);border-top:4px solid var(--blue,#1a56db);border-radius:var(--radius,14px);box-shadow:var(--shadow,0 8px 24px rgba(15,23,42,.06))}
+    .mre-shield .sh-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:16px}
+    .mre-shield .sh-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue,#1a56db);background:var(--blue-light,#e8f0fe);border-radius:999px;padding:4px 10px;margin-bottom:6px}
+    .mre-shield h2{margin:0;font-size:1.35rem;color:var(--text)}
+    .mre-shield .sh-all{font-weight:600;font-size:.92rem;white-space:nowrap}
+    .mre-shield .sh-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .mre-shield .sh-items a{display:block;height:100%;padding:14px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:var(--bg,#f7f9fc);color:var(--text);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+    .mre-shield .sh-items a:hover,.mre-shield .sh-items a:focus-visible{border-color:var(--blue,#1a56db);box-shadow:0 2px 10px rgba(26,86,219,.12)}
+    .mre-shield .sh-ic{font-size:22px;line-height:1;display:block;margin-bottom:8px}
+    .mre-shield .sh-t{display:block;font-weight:700;margin-bottom:4px}
+    .mre-shield .sh-d{display:block;color:var(--muted);font-size:.9rem;line-height:1.45}
     .mre-shield [data-media-lang][hidden]{display:none}
-    @media (max-width:640px){.mre-shield .sh-grid{grid-template-columns:1fr}}
   </style>
-  <section class="mre-shield" id="mre-shield" aria-label="MRE·AI protection against manipulated CVs">
-    <div data-media-lang="en" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
-      <span class="sh-badge">Extra security layer</span>
-      <h2>Protection against manipulated CVs</h2>
-      <p>Some candidates hide instructions for the AI inside their CV (white text, tiny fonts, invisible characters) to get a higher score. MRE·AI finds this content, removes it before the evaluation and warns you.</p>
-      <ul>
-        <li>Detects invisible text in PDF and Word files while they are read in your browser</li>
-        <li>Removes instructions aimed at the AI, in English, Portuguese and Spanish, before the evaluation</li>
-        <li>Shows "Possible manipulation" on the candidate's card. The score is not changed and the decision stays with you</li>
+  <section class="mre-shield" id="mre-shield" aria-label="MRE·AI layered protection">
+    <div data-media-lang="en" hidden>
+      <div class="sh-head"><div><span class="sh-badge">Layered protection</span><h2>Security at every step, from sign-up to results</h2></div><a class="sh-all" href="seguranca/en/">See the Security page →</a></div>
+      <ul class="sh-items">
+        <li><a href="seguranca/en/"><span class="sh-ic" aria-hidden="true">🤖</span><span class="sh-t">Bot protection</span><span class="sh-d">Sign-up and sign-in protected against automated accounts</span></a></li>
+        <li><a href="seguranca/en/"><span class="sh-ic" aria-hidden="true">🛡️</span><span class="sh-t">AI manipulation check</span><span class="sh-d">CVs checked for hidden content and instructions aimed at the AI</span></a></li>
+        <li><a href="seguranca/en/"><span class="sh-ic" aria-hidden="true">⚖️</span><span class="sh-t">LGPD</span><span class="sh-d">Data handled under Brazil's data protection law, with declared subprocessors</span></a></li>
+        <li><a href="seguranca/en/"><span class="sh-ic" aria-hidden="true">💳</span><span class="sh-t">Secure payment</span><span class="sh-d">Cards processed by Stripe, never through our servers</span></a></li>
+        <li><a href="seguranca/en/"><span class="sh-ic" aria-hidden="true">🔐</span><span class="sh-t">Restricted access</span><span class="sh-d">Team roles, expiring sessions and a protected admin panel</span></a></li>
       </ul>
-      <p class="sh-note">Included in every plan and in the free trial. Research published in 2026 found hidden instructions in about 1 in 100 CVs.</p>
-    </div></div></div>
-    <div data-media-lang="pt" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
-      <span class="sh-badge">Camada extra de segurança</span>
-      <h2>Proteção contra currículos manipulados</h2>
-      <p>Alguns candidatos escondem instruções para a IA dentro do currículo (texto branco, fonte minúscula, caracteres invisíveis) para ganhar uma nota maior. O MRE·AI encontra esse conteúdo, remove antes da avaliação e avisa você.</p>
-      <ul>
-        <li>Detecta texto invisível em PDF e Word enquanto o arquivo é lido no seu navegador</li>
-        <li>Remove instruções dirigidas à IA, em português, inglês e espanhol, antes da avaliação</li>
-        <li>Mostra "Possível manipulação" no card do candidato. A nota não muda e a decisão continua sendo sua</li>
+    </div>
+    <div data-media-lang="pt" hidden>
+      <div class="sh-head"><div><span class="sh-badge">Proteção em camadas</span><h2>Segurança em cada etapa, do cadastro ao resultado</h2></div><a class="sh-all" href="seguranca/">Ver a página de Segurança →</a></div>
+      <ul class="sh-items">
+        <li><a href="seguranca/"><span class="sh-ic" aria-hidden="true">🤖</span><span class="sh-t">Anti-robô</span><span class="sh-d">Cadastro e login protegidos contra contas automáticas</span></a></li>
+        <li><a href="seguranca/"><span class="sh-ic" aria-hidden="true">🛡️</span><span class="sh-t">Anti-manipulação de IA</span><span class="sh-d">Currículos verificados contra conteúdo oculto e instruções escondidas para a IA</span></a></li>
+        <li><a href="seguranca/"><span class="sh-ic" aria-hidden="true">⚖️</span><span class="sh-t">LGPD</span><span class="sh-d">Dados tratados conforme a lei, com suboperadores declarados</span></a></li>
+        <li><a href="seguranca/"><span class="sh-ic" aria-hidden="true">💳</span><span class="sh-t">Pagamento seguro</span><span class="sh-d">Cartão processado pela Stripe, sem passar pelos nossos servidores</span></a></li>
+        <li><a href="seguranca/"><span class="sh-ic" aria-hidden="true">🔐</span><span class="sh-t">Acesso restrito</span><span class="sh-d">Equipes com papéis, sessões que expiram e painel interno protegido</span></a></li>
       </ul>
-      <p class="sh-note">Incluído em todos os planos e no teste grátis. Uma pesquisa publicada em 2026 encontrou instruções ocultas em cerca de 1 a cada 100 currículos.</p>
-    </div></div></div>
-    <div data-media-lang="es" hidden><div class="sh-grid"><div class="sh-ic" aria-hidden="true">🛡️</div><div>
-      <span class="sh-badge">Capa extra de seguridad</span>
-      <h2>Protección contra currículums manipulados</h2>
-      <p>Algunos candidatos esconden instrucciones para la IA dentro de su currículum (texto blanco, fuentes diminutas, caracteres invisibles) para obtener una nota más alta. MRE·AI encuentra ese contenido, lo elimina antes de la evaluación y te avisa.</p>
-      <ul>
-        <li>Detecta texto invisible en archivos PDF y Word mientras se leen en tu navegador</li>
-        <li>Elimina las instrucciones dirigidas a la IA, en español, inglés y portugués, antes de la evaluación</li>
-        <li>Muestra "Posible manipulación" en la tarjeta del candidato. La nota no cambia y la decisión sigue siendo tuya</li>
+    </div>
+    <div data-media-lang="es" hidden>
+      <div class="sh-head"><div><span class="sh-badge">Protección en capas</span><h2>Seguridad en cada etapa, del registro al resultado</h2></div><a class="sh-all" href="seguranca/es/">Ver la página de Seguridad →</a></div>
+      <ul class="sh-items">
+        <li><a href="seguranca/es/"><span class="sh-ic" aria-hidden="true">🤖</span><span class="sh-t">Anti-robots</span><span class="sh-d">Registro e inicio de sesión protegidos contra cuentas automáticas</span></a></li>
+        <li><a href="seguranca/es/"><span class="sh-ic" aria-hidden="true">🛡️</span><span class="sh-t">Anti-manipulación de IA</span><span class="sh-d">Currículums verificados contra contenido oculto e instrucciones escondidas para la IA</span></a></li>
+        <li><a href="seguranca/es/"><span class="sh-ic" aria-hidden="true">⚖️</span><span class="sh-t">LGPD</span><span class="sh-d">Datos tratados conforme a la ley brasileña, con subencargados declarados</span></a></li>
+        <li><a href="seguranca/es/"><span class="sh-ic" aria-hidden="true">💳</span><span class="sh-t">Pago seguro</span><span class="sh-d">Tarjeta procesada por Stripe, sin pasar por nuestros servidores</span></a></li>
+        <li><a href="seguranca/es/"><span class="sh-ic" aria-hidden="true">🔐</span><span class="sh-t">Acceso restringido</span><span class="sh-d">Equipos con roles, sesiones que expiran y panel interno protegido</span></a></li>
       </ul>
-      <p class="sh-note">Incluido en todos los planes y en la prueba gratuita. Una investigación publicada en 2026 encontró instrucciones ocultas en cerca de 1 de cada 100 currículums.</p>
-    </div></div></div>
+    </div>
   </section>
   <!-- MRE·AI: vídeo de apresentação + manual por idioma. Colar dentro de <main>, entre <div class="grid2"> e <div id="plans">. -->
   <style>

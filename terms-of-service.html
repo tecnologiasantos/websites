@@ -506,6 +506,8 @@ function setLang(lang) {
         ? navigator.languages
         : [navigator.language || 'pt'];
     let detected = 'pt';
+    const asked = new URLSearchParams(location.search).get('lang');   // ?lang=en|es|pt (links from other pages)
+    if (supported.includes(asked)) { setLang(asked); return; }
     for (const bl of browserLangs) {
         const prefix = bl.toLowerCase().split('-')[0];
         if (supported.includes(prefix)) { detected = prefix; break; }

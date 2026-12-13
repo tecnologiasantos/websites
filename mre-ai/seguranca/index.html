@@ -8,6 +8,10 @@
 <title>Segurança e LGPD · MRE·AI · Tecnologia Santos</title>
 <meta name="description" content="Como o MRE·AI protege os dados dos candidatos e a integridade das avaliações: camadas de proteção, onde ficam os dados, suboperadores, pagamento e LGPD.">
 <link rel="canonical" href="https://tecnologiasantos.com/mre-ai/seguranca/">
+<link rel="alternate" hreflang="pt-BR" href="https://tecnologiasantos.com/mre-ai/seguranca/">
+<link rel="alternate" hreflang="en" href="https://tecnologiasantos.com/mre-ai/seguranca/en/">
+<link rel="alternate" hreflang="es" href="https://tecnologiasantos.com/mre-ai/seguranca/es/">
+<link rel="alternate" hreflang="x-default" href="https://tecnologiasantos.com/mre-ai/seguranca/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a56db'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tecnologia Santos">
@@ -15,45 +19,20 @@
 <meta property="og:description" content="Como o MRE·AI protege os dados dos candidatos e a integridade das avaliações, em várias camadas.">
 <meta property="og:url" content="https://tecnologiasantos.com/mre-ai/seguranca/">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
 <meta property="og:image" content="https://tecnologiasantos.com/mre-ai/og-pt.jpg">
 <link rel="stylesheet" href="../trial.css?v=20261128e">
-<style>
-  .sec-wrap{max-width:920px;margin:0 auto;padding:40px 24px 64px}
-  .sec-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
-  .sec-wrap h1{font-size:2rem;line-height:1.2;margin:8px 0 12px}
-  .sec-lead{font-size:1.1rem;color:var(--muted);margin:0 0 8px}
-  .sec-wrap h2{font-size:1.35rem;margin:40px 0 12px}
-  .sec-wrap p,.sec-wrap li{color:var(--text)}
-  .sec-muted{color:var(--muted);font-size:.95rem}
-  .layers{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
-  .layer{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
-  .layer .ic{width:44px;height:44px;border-radius:10px;background:var(--blue-light);display:grid;place-items:center;font-size:22px}
-  .layer h3{margin:0 0 4px;font-size:1.05rem}
-  .layer .step{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
-  .layer p{margin:4px 0 0}
-  .layer ul{margin:6px 0 0;padding-left:20px}
-  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 0;font-size:.9rem;color:var(--muted)}
-  .flow span{background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px 12px;color:var(--text);font-weight:600}
-  table.subp{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:.95rem}
-  table.subp th,table.subp td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
-  table.subp th{background:var(--bg);font-size:.85rem;color:var(--muted)}
-  table.subp tr:last-child td{border-bottom:0}
-  .box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
-  .box ul{margin:0;padding-left:20px}
-  .box li+li{margin-top:6px}
-  .layers+.sec-muted{margin-top:14px}
-  .sec-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-  .sec-cta a{display:inline-flex;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--white)}
-  .sec-cta a.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-  footer{text-align:center;padding:24px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
-  @media (max-width:640px){.sec-wrap h1{font-size:1.6rem}.layer{grid-template-columns:1fr}.subp-wide{display:none}}
-</style>
+<link rel="stylesheet" href="security.css?v=20261213a">
 </head>
 <body>
 <nav class="nav">
   <a class="logo" href="../../"><span class="logo-mark">TS</span><span class="txt">Tecnologia Santos</span></a>
   <div class="nav-right">
     <a class="btn btn-ghost btn-sm" href="../?lang=pt">MRE·AI</a>
+    <div class="langs" role="group" aria-label="Idioma">
+      <a href="./" class="on" aria-current="page" hreflang="pt-BR">PT</a><a href="en/" hreflang="en">EN</a><a href="es/" hreflang="es">ES</a>
+    </div>
   </div>
 </nav>
 
@@ -61,7 +40,7 @@
   <div class="sec-label">MRE·AI · Segurança e LGPD</div>
   <h1>Como o MRE·AI protege seus dados e suas avaliações</h1>
   <p class="sec-lead">O MRE·AI protege os dados dos candidatos e a integridade das avaliações em várias camadas, do cadastro ao resultado.</p>
-  <p class="sec-muted">Esta página resume como o serviço funciona hoje. Os detalhes legais estão na <a href="../../privacy-policy.html">Política de Privacidade</a> e nos <a href="../../terms-of-service.html">Termos de Uso do MRE·AI</a>, que prevalecem em caso de dúvida. Última atualização: 13/12/2026.</p>
+  <p class="sec-muted">Esta página resume como o serviço funciona hoje. Os detalhes legais estão na <a href="../../privacy-policy.html?lang=pt">Política de Privacidade</a> e nos <a href="../../terms-of-service.html?lang=pt">Termos de Uso do MRE·AI</a>, que prevalecem em caso de dúvida. Última atualização: 13/12/2026.</p>
 
   <h2>As camadas de proteção</h2>
   <div class="flow" aria-hidden="true"><span>Entrada</span>→<span>Arquivo</span>→<span>IA</span>→<span>Acesso</span>→<span>Administração</span></div>
@@ -131,10 +110,10 @@
   <p>O cartão é digitado na página da Stripe e processado por ela: o número do cartão não passa pelos servidores da Tecnologia Santos. Guardamos só a bandeira e os 4 últimos dígitos.</p>
 
   <h2>LGPD</h2>
-  <p>Tratamos os dados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). O titular dos dados pode pedir confirmação, acesso, correção, anonimização, eliminação, portabilidade e informação sobre compartilhamento, e pode reclamar à ANPD. O MRE·AI apoia a triagem; a decisão sobre cada candidato é sempre da sua equipe.</p>
+  <p>Tratamos os dados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e, quando aplicável, o GDPR. O titular dos dados pode pedir confirmação, acesso, correção, anonimização, eliminação, portabilidade e informação sobre compartilhamento, e pode reclamar à ANPD ou à autoridade do seu país. O MRE·AI apoia a triagem; a decisão sobre cada candidato é sempre da sua equipe.</p>
   <div class="sec-cta">
-    <a href="../../privacy-policy.html">Política de Privacidade</a>
-    <a href="../../terms-of-service.html">Termos de Uso do MRE·AI</a>
+    <a href="../../privacy-policy.html?lang=pt">Política de Privacidade</a>
+    <a href="../../terms-of-service.html?lang=pt">Termos de Uso do MRE·AI</a>
     <a href="mailto:support@tecnologiasantos.com?subject=LGPD%20-%20MRE%C2%B7AI">Canal do titular: support@tecnologiasantos.com</a>
   </div>
 
@@ -149,7 +128,7 @@
   </div>
 </main>
 
-<footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html">Política de Privacidade</a> · <a href="../../terms-of-service.html">Termos de Uso</a> · support@tecnologiasantos.com</footer>
+<footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html?lang=pt">Política de Privacidade</a> · <a href="../../terms-of-service.html?lang=pt">Termos de Uso</a> · support@tecnologiasantos.com</footer>
 <!-- Cloudflare Web Analytics: contador de acessos, sem cookies --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37addfb7d31c49ccbc1c5a655f27c424"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

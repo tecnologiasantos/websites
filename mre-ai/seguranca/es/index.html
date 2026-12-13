@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Seguridad y protección de datos · MRE·AI · Tecnologia Santos</title>
+<meta name="description" content="Cómo MRE·AI protege los datos de los candidatos y la integridad de las evaluaciones: capas de protección, dónde se guardan los datos, subencargados, pago y protección de datos (LGPD).">
+<link rel="canonical" href="https://tecnologiasantos.com/mre-ai/seguranca/es/">
+<link rel="alternate" hreflang="pt-BR" href="https://tecnologiasantos.com/mre-ai/seguranca/">
+<link rel="alternate" hreflang="en" href="https://tecnologiasantos.com/mre-ai/seguranca/en/">
+<link rel="alternate" hreflang="es" href="https://tecnologiasantos.com/mre-ai/seguranca/es/">
+<link rel="alternate" hreflang="x-default" href="https://tecnologiasantos.com/mre-ai/seguranca/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a56db'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tecnologia Santos">
+<meta property="og:title" content="Seguridad y protección de datos en MRE·AI">
+<meta property="og:description" content="Cómo MRE·AI protege los datos de los candidatos y la integridad de las evaluaciones, en varias capas.">
+<meta property="og:url" content="https://tecnologiasantos.com/mre-ai/seguranca/es/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:image" content="https://tecnologiasantos.com/mre-ai/og-es.jpg">
+<link rel="stylesheet" href="../../trial.css?v=20261128e">
+<link rel="stylesheet" href="../security.css?v=20261213a">
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="../../../?lang=es"><span class="logo-mark">TS</span><span class="txt">Tecnologia Santos</span></a>
+  <div class="nav-right">
+    <a class="btn btn-ghost btn-sm" href="../../?lang=es">MRE·AI</a>
+    <div class="langs" role="group" aria-label="Idioma">
+      <a href="../" hreflang="pt-BR">PT</a><a href="../en/" hreflang="en">EN</a><a href="./" class="on" aria-current="page" hreflang="es">ES</a>
+    </div>
+  </div>
+</nav>
+
+<main class="sec-wrap">
+  <div class="sec-label">MRE·AI · Seguridad y protección de datos</div>
+  <h1>Cómo MRE·AI protege tus datos y tus evaluaciones</h1>
+  <p class="sec-lead">MRE·AI protege los datos de los candidatos y la integridad de las evaluaciones en varias capas, desde el registro hasta el resultado.</p>
+  <p class="sec-muted">Esta página resume cómo funciona el servicio hoy. Los detalles legales están en la <a href="../../../privacy-policy.html?lang=es">Política de Privacidad</a> y en los <a href="../../../terms-of-service.html?lang=es">Términos de Uso de MRE·AI</a>, que prevalecen en caso de duda. Última actualización: 13/12/2026.</p>
+
+  <h2>Las capas de protección</h2>
+  <div class="flow" aria-hidden="true"><span>Entrada</span>→<span>Archivo</span>→<span>IA</span>→<span>Acceso</span>→<span>Administración</span></div>
+  <ol class="layers">
+    <li class="layer"><div class="ic" aria-hidden="true">🤖</div><div>
+      <div class="step">1 · Entrada</div>
+      <h3>Protección anti-robots</h3>
+      <p>El registro, el inicio de sesión y el formulario de contacto pasan por una verificación anti-robots (Cloudflare Turnstile), sin imágenes de tipo "captcha". Solo se pueden enviar currículums después de iniciar sesión.</p>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">📄</div><div>
+      <div class="step">2 · Archivo</div>
+      <h3>Currículums anonimizados y verificados</h3>
+      <ul>
+        <li>Los currículums se leen y se anonimizan en el navegador de quien hace la comparación, antes de pasar a la evaluación. Esto vale también para los currículums recibidos por correo electrónico, cuando la empresa activa esa opción.</li>
+        <li>Cada currículum se revisa en busca de contenido oculto (texto invisible, por ejemplo) y de instrucciones escondidas para la IA. Lo que se encuentre se retira antes de la evaluación.</li>
+        <li>El candidato con posible manipulación aparece marcado, con un informe de lo encontrado. La nota no cambia: la decisión sigue siendo de tu equipo.</li>
+      </ul>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">🧠</div><div>
+      <div class="step">3 · IA</div>
+      <h3>Llamadas a la IA monitoreadas y con límite de uso</h3>
+      <p>La evaluación la hace Claude, de Anthropic. Las llamadas pasan por un gateway en la infraestructura de Cloudflare que registra el uso y el costo de cada operación, sin guardar el texto enviado. Los límites de uso evitan abusos y gastos fuera de lo normal. El texto completo de los currículums no se almacena.</p>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">👥</div><div>
+      <div class="step">4 · Acceso</div>
+      <h3>Equipos con roles y sesiones que expiran</h3>
+      <ul>
+        <li>Inicio de sesión con un enlace enviado a tu correo, sin contraseña que se pueda filtrar.</li>
+        <li>Roles por equipo: titular, administrador y reclutador. El reclutador ve solo sus propias comparaciones; el total de evaluaciones y el registro de actividades son para el titular y los administradores.</li>
+        <li>La sesión expira tras 24 horas sin uso y, como máximo, 7 días después de iniciar sesión.</li>
+      </ul>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">🔐</div><div>
+      <div class="step">5 · Administración</div>
+      <h3>Panel interno con acceso restringido</h3>
+      <p>El panel administrativo de Tecnologia Santos está detrás de una verificación adicional de identidad, además del control de acceso del propio panel. Solo entran personas autorizadas del equipo.</p>
+    </div></li>
+  </ol>
+  <p class="sec-muted">Publicamos el diseño de las capas, no las reglas de detección: así siguen siendo eficaces. Ningún sistema está totalmente libre de riesgos, y revisamos las protecciones continuamente.</p>
+
+  <h2>Tus datos</h2>
+  <div class="box">
+    <ul>
+      <li><strong>Quién decide sobre los datos:</strong> tu empresa es la responsable de los datos de los candidatos; Tecnologia Santos actúa como encargada del tratamiento y trata esos datos solo para generar el ranking.</li>
+      <li><strong>Dónde se guardan:</strong> las cuentas y los rankings se guardan en la infraestructura de Cloudflare (Workers y la base de datos D1). Algunos proveedores procesan datos fuera de Brasil (por ejemplo, en Estados Unidos), con las salvaguardas del art. 33 de la ley brasileña de protección de datos (LGPD).</li>
+      <li><strong>Por cuánto tiempo:</strong> los rankings, que incluyen fragmentos cortos de los currículums, se guardan 30 días después de los últimos currículums añadidos. El registro de actividades (accesos, comparaciones, invitaciones, cambios de rol y eliminaciones) se guarda 180 días. La cuenta se elimina tras 12 meses sin uso.</li>
+      <li><strong>Currículums recibidos por correo:</strong> cuando la empresa activa esta opción, los adjuntos se guardan cifrados durante 30 días como máximo y se borran en cuanto se usan en una comparación o se descartan.</li>
+      <li><strong>Cómo pedir la eliminación:</strong> en cualquier momento, con el botón "Eliminar mi cuenta" de la app. El acceso de una persona se elimina al instante; la cuenta completa de la empresa se elimina 7 días después de que el titular confirme la solicitud por correo, y el titular puede cancelarla hasta entonces.</li>
+    </ul>
+  </div>
+
+  <h2>Subencargados</h2>
+  <p>Empresas que tratan datos para que MRE·AI funcione, cada una solo en la medida del servicio que presta:</p>
+  <table class="subp">
+    <thead><tr><th>Empresa</th><th>Para qué</th><th class="subp-wide">Qué recibe</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare</td><td>Infraestructura, base de datos, verificación anti-robots y gateway de las llamadas a la IA</td><td class="subp-wide">Datos de la cuenta y rankings; datos técnicos de acceso</td></tr>
+      <tr><td>Anthropic (Claude)</td><td>Evaluación de los currículums y chat de ayuda</td><td class="subp-wide">Descripción de la vacante y texto anonimizado de los currículums; mensajes del chat</td></tr>
+      <tr><td>Digiti y Huawei Cloud</td><td>Análisis de la descripción de la vacante</td><td class="subp-wide">Solo el texto de la vacante, nunca currículums</td></tr>
+      <tr><td>Resend</td><td>Correos de MRE·AI, avisos a los candidatos y recepción de correos</td><td class="subp-wide">Destinatario y contenido de los correos; mensajes al soporte; currículums reenviados a la dirección de recepción, cuando la empresa la activa</td></tr>
+      <tr><td>EmailJS</td><td>Correos de la prueba gratuita (enlace de acceso y avisos)</td><td class="subp-wide">Destinatario y contenido de los correos</td></tr>
+      <tr><td>Stripe</td><td>Pagos con tarjeta</td><td class="subp-wide">Datos de facturación y de la tarjeta</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Pago</h2>
+  <p>La tarjeta se escribe en la página de Stripe y la procesa Stripe: el número de la tarjeta no pasa por los servidores de Tecnologia Santos. Guardamos solo la marca y los 4 últimos dígitos.</p>
+
+  <h2>Protección de datos (LGPD)</h2>
+  <p>Tratamos los datos conforme a la Ley General de Protección de Datos de Brasil (Ley n.º 13.709/2018, LGPD) y, cuando corresponde, al RGPD. El titular de los datos puede pedir confirmación, acceso, corrección, anonimización, eliminación, portabilidad e información sobre el intercambio de datos, y puede reclamar ante la autoridad brasileña (ANPD) o la de su país. MRE·AI apoya la preselección; la decisión sobre cada candidato es siempre de tu equipo.</p>
+  <div class="sec-cta">
+    <a href="../../../privacy-policy.html?lang=es">Política de Privacidad</a>
+    <a href="../../../terms-of-service.html?lang=es">Términos de Uso de MRE·AI</a>
+    <a href="mailto:support@tecnologiasantos.com?subject=Protecci%C3%B3n%20de%20datos%20-%20MRE%C2%B7AI">Canal del titular: support@tecnologiasantos.com</a>
+  </div>
+
+  <h2>Informar un fallo de seguridad</h2>
+  <div class="box">
+    <p>¿Encontraste un posible fallo? Escribe a <a href="mailto:support@tecnologiasantos.com?subject=Seguridad%20-%20MRE%C2%B7AI">support@tecnologiasantos.com</a> con el asunto "Seguridad", describiendo el problema y cómo reproducirlo. Respondemos en un plazo de 5 días hábiles y te mantenemos informado hasta la corrección. Te pedimos que no accedas a datos de otras personas ni divulgues el fallo antes de que se corrija.</p>
+    <p class="sec-muted">También publicamos el contacto en <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+  </div>
+
+  <div class="sec-cta" style="margin-top:32px">
+    <a class="primary" href="../../?lang=es">Probar MRE·AI gratis</a>
+  </div>
+</main>
+
+<footer>© 2026 Tecnologia Santos · <a href="../../../privacy-policy.html?lang=es">Política de Privacidad</a> · <a href="../../../terms-of-service.html?lang=es">Términos de Uso</a> · support@tecnologiasantos.com</footer>
+<!-- Cloudflare Web Analytics: contador de visitas, sin cookies --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37addfb7d31c49ccbc1c5a655f27c424"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

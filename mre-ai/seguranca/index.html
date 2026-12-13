@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Segurança e LGPD · MRE·AI · Tecnologia Santos</title>
+<meta name="description" content="Como o MRE·AI protege os dados dos candidatos e a integridade das avaliações: camadas de proteção, onde ficam os dados, suboperadores, pagamento e LGPD.">
+<link rel="canonical" href="https://tecnologiasantos.com/mre-ai/seguranca/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a56db'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tecnologia Santos">
+<meta property="og:title" content="Segurança e LGPD no MRE·AI">
+<meta property="og:description" content="Como o MRE·AI protege os dados dos candidatos e a integridade das avaliações, em várias camadas.">
+<meta property="og:url" content="https://tecnologiasantos.com/mre-ai/seguranca/">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="https://tecnologiasantos.com/mre-ai/og-pt.jpg">
+<link rel="stylesheet" href="../trial.css?v=20261128e">
+<style>
+  .sec-wrap{max-width:920px;margin:0 auto;padding:40px 24px 64px}
+  .sec-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+  .sec-wrap h1{font-size:2rem;line-height:1.2;margin:8px 0 12px}
+  .sec-lead{font-size:1.1rem;color:var(--muted);margin:0 0 8px}
+  .sec-wrap h2{font-size:1.35rem;margin:40px 0 12px}
+  .sec-wrap p,.sec-wrap li{color:var(--text)}
+  .sec-muted{color:var(--muted);font-size:.95rem}
+  .layers{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+  .layer{display:grid;grid-template-columns:44px 1fr;gap:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .layer .ic{width:44px;height:44px;border-radius:10px;background:var(--blue-light);display:grid;place-items:center;font-size:22px}
+  .layer h3{margin:0 0 4px;font-size:1.05rem}
+  .layer .step{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+  .layer p{margin:4px 0 0}
+  .layer ul{margin:6px 0 0;padding-left:20px}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 0;font-size:.9rem;color:var(--muted)}
+  .flow span{background:var(--white);border:1px solid var(--border);border-radius:999px;padding:4px 12px;color:var(--text);font-weight:600}
+  table.subp{width:100%;border-collapse:collapse;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:.95rem}
+  table.subp th,table.subp td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.subp th{background:var(--bg);font-size:.85rem;color:var(--muted)}
+  table.subp tr:last-child td{border-bottom:0}
+  .box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+  .box ul{margin:0;padding-left:20px}
+  .box li+li{margin-top:6px}
+  .layers+.sec-muted{margin-top:14px}
+  .sec-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .sec-cta a{display:inline-flex;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--white)}
+  .sec-cta a.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  footer{text-align:center;padding:24px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
+  @media (max-width:640px){.sec-wrap h1{font-size:1.6rem}.layer{grid-template-columns:1fr}.subp-wide{display:none}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="logo" href="../../"><span class="logo-mark">TS</span><span class="txt">Tecnologia Santos</span></a>
+  <div class="nav-right">
+    <a class="btn btn-ghost btn-sm" href="../?lang=pt">MRE·AI</a>
+  </div>
+</nav>
+
+<main class="sec-wrap">
+  <div class="sec-label">MRE·AI · Segurança e LGPD</div>
+  <h1>Como o MRE·AI protege seus dados e suas avaliações</h1>
+  <p class="sec-lead">O MRE·AI protege os dados dos candidatos e a integridade das avaliações em várias camadas, do cadastro ao resultado.</p>
+  <p class="sec-muted">Esta página resume como o serviço funciona hoje. Os detalhes legais estão na <a href="../../privacy-policy.html">Política de Privacidade</a> e nos <a href="../../terms-of-service.html">Termos de Uso do MRE·AI</a>, que prevalecem em caso de dúvida. Última atualização: 13/12/2026.</p>
+
+  <h2>As camadas de proteção</h2>
+  <div class="flow" aria-hidden="true"><span>Entrada</span>→<span>Arquivo</span>→<span>IA</span>→<span>Acesso</span>→<span>Administração</span></div>
+  <ol class="layers">
+    <li class="layer"><div class="ic" aria-hidden="true">🤖</div><div>
+      <div class="step">1 · Entrada</div>
+      <h3>Proteção anti-robô</h3>
+      <p>O cadastro, o login e o formulário de contato passam por uma verificação anti-robô (Cloudflare Turnstile), sem imagens do tipo "captcha". O envio de currículos só é possível depois do login.</p>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">📄</div><div>
+      <div class="step">2 · Arquivo</div>
+      <h3>Currículos anonimizados e verificados</h3>
+      <ul>
+        <li>Os currículos são lidos e anonimizados no navegador de quem faz a comparação, antes de seguirem para a avaliação. Isso vale também para os currículos recebidos por e-mail, quando a empresa ativa essa opção.</li>
+        <li>Cada currículo é verificado contra conteúdo oculto (texto invisível, por exemplo) e contra instruções escondidas para a IA. O que for encontrado é retirado antes da avaliação.</li>
+        <li>O candidato com possível manipulação aparece marcado, com um relatório do que foi encontrado. A nota não é alterada: a decisão continua sendo da sua equipe.</li>
+      </ul>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">🧠</div><div>
+      <div class="step">3 · IA</div>
+      <h3>Chamadas à IA monitoradas e com limite de uso</h3>
+      <p>A avaliação é feita pelo Claude, da Anthropic. As chamadas passam por um gateway na infraestrutura da Cloudflare que registra o uso e o custo de cada operação, sem guardar o texto enviado. Limites de uso evitam abusos e gastos fora do normal. O texto dos currículos não é armazenado na íntegra.</p>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">👥</div><div>
+      <div class="step">4 · Acesso</div>
+      <h3>Equipes com papéis e sessões que expiram</h3>
+      <ul>
+        <li>Entrada por link enviado ao seu e-mail, sem senha para vazar.</li>
+        <li>Papéis por equipe: titular, administrador e recrutador. O recrutador vê só as próprias comparações; o total de avaliações e o registro de atividades ficam com o titular e os administradores.</li>
+        <li>A sessão expira após 24 horas sem uso e, no máximo, 7 dias depois do login.</li>
+      </ul>
+    </div></li>
+    <li class="layer"><div class="ic" aria-hidden="true">🔐</div><div>
+      <div class="step">5 · Administração</div>
+      <h3>Painel interno com acesso restrito</h3>
+      <p>O painel administrativo da Tecnologia Santos fica atrás de uma verificação adicional de identidade, além do controle de acesso do próprio painel. Só pessoas autorizadas da equipe entram.</p>
+    </div></li>
+  </ol>
+  <p class="sec-muted">Publicamos o desenho das camadas, não as regras de detecção: assim elas continuam eficazes. Nenhum sistema é totalmente imune a riscos, e revisamos as proteções continuamente.</p>
+
+  <h2>Seus dados</h2>
+  <div class="box">
+    <ul>
+      <li><strong>Quem decide sobre os dados:</strong> a sua empresa é a controladora dos dados dos candidatos; a Tecnologia Santos atua como operadora e trata esses dados só para gerar o ranking.</li>
+      <li><strong>Onde ficam:</strong> contas e rankings ficam na infraestrutura da Cloudflare (Workers e banco de dados D1). Alguns prestadores processam dados fora do Brasil (por exemplo, nos Estados Unidos), com as salvaguardas do art. 33 da LGPD.</li>
+      <li><strong>Por quanto tempo:</strong> os rankings, que incluem trechos curtos dos currículos, ficam guardados por 30 dias após os últimos currículos adicionados. O registro de atividades (acessos, comparações, convites, mudanças de papel e exclusões) fica 180 dias. A conta é excluída após 12 meses sem uso.</li>
+      <li><strong>Currículos recebidos por e-mail:</strong> quando a empresa ativa essa opção, os anexos ficam guardados criptografados por no máximo 30 dias e são apagados assim que usados numa comparação ou descartados.</li>
+      <li><strong>Como pedir exclusão:</strong> a qualquer momento, pelo botão "Excluir minha conta" no app. O acesso de uma pessoa é excluído na hora; a conta inteira da empresa é excluída 7 dias depois de o titular confirmar o pedido pelo e-mail, e o titular pode cancelar até lá.</li>
+    </ul>
+  </div>
+
+  <h2>Suboperadores</h2>
+  <p>Empresas que tratam dados para o MRE·AI funcionar, cada uma só na medida do serviço que presta:</p>
+  <table class="subp">
+    <thead><tr><th>Empresa</th><th>Para quê</th><th class="subp-wide">O que recebe</th></tr></thead>
+    <tbody>
+      <tr><td>Cloudflare</td><td>Infraestrutura, banco de dados, anti-robô e gateway das chamadas à IA</td><td class="subp-wide">Dados da conta e rankings; dados técnicos de acesso</td></tr>
+      <tr><td>Anthropic (Claude)</td><td>Avaliação dos currículos e chat de ajuda</td><td class="subp-wide">Descrição da vaga e texto anonimizado dos currículos; mensagens do chat</td></tr>
+      <tr><td>Digiti e Huawei Cloud</td><td>Análise da descrição da vaga</td><td class="subp-wide">Só o texto da vaga, nunca currículos</td></tr>
+      <tr><td>Resend</td><td>E-mails do MRE·AI, avisos aos candidatos e recebimento de e-mails</td><td class="subp-wide">Destinatário e conteúdo dos e-mails; mensagens ao suporte; currículos encaminhados ao endereço de recepção, quando a empresa ativa</td></tr>
+      <tr><td>EmailJS</td><td>E-mails do teste grátis (link de acesso e avisos)</td><td class="subp-wide">Destinatário e conteúdo dos e-mails</td></tr>
+      <tr><td>Stripe</td><td>Pagamentos com cartão</td><td class="subp-wide">Dados de cobrança e do cartão</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Pagamento</h2>
+  <p>O cartão é digitado na página da Stripe e processado por ela: o número do cartão não passa pelos servidores da Tecnologia Santos. Guardamos só a bandeira e os 4 últimos dígitos.</p>
+
+  <h2>LGPD</h2>
+  <p>Tratamos os dados conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). O titular dos dados pode pedir confirmação, acesso, correção, anonimização, eliminação, portabilidade e informação sobre compartilhamento, e pode reclamar à ANPD. O MRE·AI apoia a triagem; a decisão sobre cada candidato é sempre da sua equipe.</p>
+  <div class="sec-cta">
+    <a href="../../privacy-policy.html">Política de Privacidade</a>
+    <a href="../../terms-of-service.html">Termos de Uso do MRE·AI</a>
+    <a href="mailto:support@tecnologiasantos.com?subject=LGPD%20-%20MRE%C2%B7AI">Canal do titular: support@tecnologiasantos.com</a>
+  </div>
+
+  <h2>Relatar uma falha de segurança</h2>
+  <div class="box">
+    <p>Encontrou uma possível falha? Escreva para <a href="mailto:support@tecnologiasantos.com?subject=Seguran%C3%A7a%20-%20MRE%C2%B7AI">support@tecnologiasantos.com</a> com o assunto "Segurança", descrevendo o problema e como reproduzi-lo. Respondemos em até 2 dias úteis e mantemos você informado até a correção. Pedimos que não acesse dados de outras pessoas nem divulgue a falha antes de corrigida.</p>
+    <p class="sec-muted">Também publicamos o contato em <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>
+  </div>
+
+  <div class="sec-cta" style="margin-top:32px">
+    <a class="primary" href="../?lang=pt">Testar o MRE·AI grátis</a>
+  </div>
+</main>
+
+<footer>© 2026 Tecnologia Santos · <a href="../../privacy-policy.html">Política de Privacidade</a> · <a href="../../terms-of-service.html">Termos de Uso</a> · support@tecnologiasantos.com</footer>
+<!-- Cloudflare Web Analytics: contador de acessos, sem cookies --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "37addfb7d31c49ccbc1c5a655f27c424"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

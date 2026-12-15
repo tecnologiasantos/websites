@@ -1,0 +1,111 @@
+/* MRE·AI app in the MIRA "Signal" look (Dec 2026): navy ink on a pale-blue ground, white cards with 20px corners,
+   one blue accent, Bricolage Grotesque titles and Figtree text. Loaded right after theme-app.css on the app pages only
+   (app/, s/, i/, u/); the sales page (/mre-ai/), the security pages and Raio-X da Vaga keep theme A.
+   The gradient is for the primary action only. To go back to theme A, remove this file's <link> from those pages. */
+:root{
+  --blue:#0A1F44;--blue-dark:#1B3466;--blue-light:#E4EEFF;
+  --bg:#EEF4FF;--border:#D6E2F5;--text:#0A1F44;--muted:#4A5E80;--white:#fff;
+  --accent:#0072FF;--ink:#0A1F44;--radius:20px;--shadow:none;
+  --ds-ink-tint:#0050B8;--ds-well:#F4F8FF;--ds-cyan:#00C6FF;
+  --ds-gradient:linear-gradient(100deg,#00C6FF 0%,#0072FF 55%,#0052D4 100%);
+  --ds-focus:0 0 0 4px rgba(0,198,255,.22);
+}
+body{font-family:Figtree,system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text)}
+h1,h2,h3,.nav .logo{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-weight:800}
+a{color:var(--ds-ink-tint)}
+:focus-visible{outline:none;box-shadow:var(--ds-focus)}
+
+/* top bar */
+.nav{background:#fff;border-bottom:1px solid var(--border)}
+.nav .logo{color:var(--ink)}
+.nav .logo-mark{background:var(--ink);color:#fff;border-radius:9px}
+.langs{border-radius:999px;border-color:var(--border)}
+.langs button.on,.langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* cards and labels */
+.card{background:#fff;border:0;border-radius:20px;box-shadow:none}
+.label,.md-h{font-family:Figtree,system-ui,sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* buttons: gradient pill for the primary action, pale tint for the others */
+.btn{border-radius:999px}
+.btn-sm{border-radius:999px}
+.btn-primary{background:var(--ds-gradient);color:#fff;box-shadow:none}
+.btn-primary:hover{background:var(--ds-gradient);filter:brightness(1.06);transform:none}
+a.btn-primary,button.btn-primary{color:#fff}
+.btn-ghost{background:var(--blue-light);color:var(--ds-ink-tint);border:1px solid transparent}
+.btn-ghost:hover{background:#D3E3FF;border-color:transparent;color:var(--ink)}
+.btn-ghost .spinner{border-color:rgba(0,80,184,.25);border-top-color:var(--ds-ink-tint)}
+
+/* fields */
+.field input,.field select,.field textarea,.wr-row select,.wr-row input,.md-tools select{background:var(--ds-well);border:1px solid var(--border);border-radius:14px;color:var(--text)}
+.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:var(--ds-focus);outline:none}
+.pm-row{border-radius:14px}
+.pm-row input,.field .cr-row input[type=checkbox]{accent-color:var(--accent)}
+
+/* tabs, chips, pills */
+.tabs{background:var(--blue-light);border:0;border-radius:999px}
+.tabs button{border-radius:999px;color:var(--ds-ink-tint)}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.chip,.bd-tabs button{border-color:var(--border);background:#fff}
+.chip.on,.bd-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill,.tg{background:var(--blue-light);color:var(--ds-ink-tint)}
+
+/* CV upload */
+.drop{border:1.5px dashed var(--border);border-radius:16px;background:var(--ds-well)}
+.drop.over{border-color:var(--accent);background:var(--blue-light)}
+.drop b{color:var(--ds-ink-tint)}
+
+/* ranking and board */
+.cand{border-radius:16px;border-color:var(--border)}
+.score{color:var(--accent);font-family:'Bricolage Grotesque',Figtree,sans-serif}
+.bd-col{background:var(--ds-well);border-color:var(--border);border-radius:16px}
+.bd-card{border-radius:14px}
+.bd-card:hover,.bd-card:focus{border-color:var(--accent)}
+.bd-col.drop{border-color:var(--accent);box-shadow:var(--ds-focus)}
+
+/* "Meu dia" */
+.md-msg{border-radius:14px}
+.rx-seal{background:var(--blue-light);color:var(--ds-ink-tint)}
+
+/* SantosBot and footer */
+.sb-fab{background:var(--accent);color:#fff}
+.sb-head,.sb-msg.user,.sb-send{background:var(--ink)}
+footer{background:var(--ink);color:#C9D6EE}
+footer a{color:#E1E9F8}
+.rx-cta{background:var(--ink);border-color:var(--ink)}
+.rx-cta .btn-primary{background:var(--ds-gradient);color:#fff}
+
+/* Sales page (/mre-ai/, body.landing): navy hero with the same faint grid, cyan in place of lime */
+body.landing{--blue:#0A1F44;--blue-dark:#1B3466;--blue-light:#E4EEFF;--bg:#EEF4FF;--border:#D6E2F5;--text:#0A1F44;--muted:#4A5E80;
+  --accent:#00C6FF;--ink:#0A1F44;--ink-line:#24406F;--ink-muted:#C9D6EE;font-family:Figtree,system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+.landing h1,.landing h2,.landing h3,.landing .nav .logo .txt{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif}
+.landing .nav .logo .logo-mark{background:var(--ink);color:#fff}
+.lp-links a.on{text-decoration-color:#0072FF}
+.lp-hero{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(0,198,255,.16) 0%,transparent 65%),
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/64px 64px,
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/64px 64px,#0A1F44}
+.lp-hero .label{font-family:Figtree,system-ui,sans-serif;font-weight:700}
+.lp-hero .label::before{box-shadow:0 0 8px rgba(0,198,255,.7)}
+.lp-hero .feats span{color:#C9D6EE}
+.lp-hero .feats .ic{background:var(--accent)!important;color:var(--ink)!important}
+.lp-hero .terms ol{color:#C9D6EE}
+.lp-hero .card{border-radius:20px;box-shadow:0 24px 60px rgba(4,12,32,.45)}
+.landing .card,.landing .mre-media{border-radius:20px}
+.landing .btn-primary,.landing .btn-primary:hover{background:var(--ds-gradient);color:#fff}
+.landing .mre-media .mm-btn.primary,.landing .mre-media .mm-btn.primary:hover{background:#0072FF;border-color:#0072FF}
+.landing main a:not(.btn):not(.mm-btn){color:var(--ds-ink-tint)}
+.landing footer{background:var(--ink);color:#C9D6EE}
+.landing footer a{color:#E1E9F8}
+.landing .sb-fab{background:#0072FF;color:#fff;box-shadow:0 8px 26px rgba(10,31,68,.35)}
+.landing .sb-head,.landing .sb-msg.user,.landing .sb-send{background:var(--ink)}
+
+/* Security pages (/mre-ai/seguranca/) */
+.sec-label,.layer .step{color:var(--ds-ink-tint)}
+.layer,.box{border:0;border-radius:20px}
+.layer .ic{border-radius:14px}
+table.subp{border:0;border-radius:20px;border-collapse:separate;border-spacing:0}
+table.subp th{background:var(--ds-well)}
+.sec-cta a{border-radius:999px}
+.sec-cta a.primary{background:var(--ds-gradient);border-color:transparent;color:#fff}
+.langs a.on{background:var(--ink)}

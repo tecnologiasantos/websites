@@ -131,3 +131,4 @@ body.has-side #app>.card+.card{margin-top:20px}
   .side-a{flex:0 0 auto;font-size:14px;min-height:40px}
 }
 @media print{.side{display:none!important}body.has-side #app:not([hidden]){display:block}}
+.nav .btn{white-space:nowrap}

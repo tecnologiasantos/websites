@@ -46,7 +46,7 @@ a.btn-primary,button.btn-primary{color:#fff}
 /* tabs, chips, pills */
 .tabs{background:var(--blue-light);border:0;border-radius:999px}
 .tabs button{border-radius:999px;color:var(--ds-ink-tint)}
-.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.tabs button.on,.lp-hero .card .tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
 .chip,.bd-tabs button{border-color:var(--border);background:#fff}
 .chip.on,.bd-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .pill,.tg{background:var(--blue-light);color:var(--ds-ink-tint)}

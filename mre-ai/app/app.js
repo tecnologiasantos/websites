@@ -2784,7 +2784,32 @@
     jobs = r.jobs || []; jobsMailbox = r.mailbox || null; canSetMailbox = !!r.can_set_mailbox;
     renderJobs();
     loadIntake().catch(() => {});
+    loadPublicPage();
   }
+
+  // ── Public job page (FEATURE_PUBLIC_JOBS; from Profissional; since 17 Dec 2026) ──
+  // GET /api/settings/public-page answers 404 (off) or 402 (plan): nothing shows.
+  let pubPg = null;
+  async function loadPublicPage() {
+    const box = $('pp');
+    try { pubPg = await api('GET', '/api/settings/public-page'); } catch (err) { pubPg = null; box.hidden = true; return; }
+    box.hidden = false; renderPublicPage(); renderJobs(true);
+  }
+  function renderPublicPage() {
+    $('pp-in').value = pubPg.slug || ''; $('pp-in').disabled = !pubPg.can_edit; $('pp-save').hidden = !pubPg.can_edit;
+    const link = $('pp-link'); link.textContent = '';
+    if (pubPg.url) {
+      const a = el('a', '', pubPg.url); a.href = pubPg.url; a.target = '_blank'; a.rel = 'noopener'; link.appendChild(a);
+      const cp = el('button', 'btn btn-ghost btn-sm', t('in_copy')); cp.type = 'button'; cp.addEventListener('click', e => copyText(pubPg.url, e.currentTarget));
+      link.appendChild(cp);
+    } else link.appendChild(el('span', 'muted', t('pp_none')));
+    $('pp-hint').textContent = pubPg.mailbox ? t('pp_hint') : t('pp_need_mailbox');
+  }
+  $('pp-save').addEventListener('click', async () => {
+    const v = $('pp-in').value.trim().toLowerCase();
+    try { pubPg = await api('POST', '/api/settings/public-page', { slug: v || null }); renderPublicPage(); renderJobs(true); showMsg($('pp-msg'), 'ok', t('pp_saved')); }
+    catch (err) { if (err.status === 401) return gate(); showMsg($('pp-msg'), 'err', err.message); }
+  });
 
   // ── CVs received by e-mail (intake) ──────────────────────────────────────
   // The recruiting mailbox forwards vagas+<job>@… to the company's reception address; the files wait here
@@ -2961,6 +2986,17 @@
       box.appendChild(top);
       if (j.address) box.appendChild(el('div', 'j-addr', j.address));
       else box.appendChild(el('div', 'muted small', t('j_no_addr')));
+      // On the public job page: open jobs with an address, when the page exists and the person may edit jobs.
+      if (pubPg && pubPg.slug && j.status === 'open' && j.address && (!me.perms || me.perms.jobs !== false)) {
+        const lab = el('label', 'small j-pub'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!j.public;
+        cb.addEventListener('change', async () => {
+          cb.disabled = true;
+          try { const r = await api('POST', '/api/jobs/public', { id: j.id, public: cb.checked }); j.public = r.public; }
+          catch (err) { if (err.status === 401) return gate(); cb.checked = !cb.checked; showMsg($('j-mb-msg'), 'err', err.message); }
+          finally { cb.disabled = false; }
+        });
+        lab.append(cb, el('span', '', t('pp_job'))); box.appendChild(lab);
+      }
       box.appendChild(el('div', 'muted small', t('j_by')(j.created_by_name || '—', fmtDate(j.created_at))));
       const acts = el('div', 'j-acts');
       if (feat('board')) {

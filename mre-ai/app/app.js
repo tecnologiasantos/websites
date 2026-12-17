@@ -1237,7 +1237,9 @@
         const l = el('label', 'small', ivForm.format === 'video' ? t('ivj_loc_video') : t('ivj_loc_addr')); l.htmlFor = 'iv-loc';
         const inp = el('input'); inp.id = 'iv-loc'; inp.maxLength = 400; inp.value = ivForm.location; if (ivForm.format === 'video') { inp.type = 'url'; inp.placeholder = 'https://meet.google.com/…'; }
         inp.addEventListener('input', () => { ivForm.location = inp.value.trim(); });
-        f.append(l, inp); opts.appendChild(f);
+        f.append(l, inp);
+        if (ivForm.format === 'video' && agenda && 'video_url' in agenda) f.appendChild(el('div', 'muted small', t('ivj_room_hint')));   // video rooms on
+        opts.appendChild(f);
       }
       const wr = el('div', 'ap-cfg-row'); wr.style.margin = '8px 0';
       wr.appendChild(el('span', 'small', t('ivj_who')));
@@ -1324,6 +1326,13 @@
     ts.value = a.timezone || ''; ts.addEventListener('change', () => { a.timezone = ts.value || null; });
     tw.appendChild(ts); grid.appendChild(tw);
     body.appendChild(grid);
+    // Fixed video room (FEATURE_VIDEO_ROOM; the Worker sends video_url only when it is on).
+    if ('video_url' in agenda) {
+      const vw = el('label', 'small ia-room'); vw.appendChild(el('span', '', t('iv_room')));
+      const vi = el('input'); vi.type = 'url'; vi.placeholder = 'https://meet.google.com/…'; vi.maxLength = 400; vi.id = 'ia-room';
+      vi.value = agenda.video_url || ''; vi.addEventListener('input', () => { agenda.video_url = vi.value.trim(); });
+      vw.appendChild(vi); vw.appendChild(el('span', 'muted', t('iv_room_hint'))); body.appendChild(vw);
+    }
     const bw = el('div', 'ia-blocked'); bw.appendChild(el('div', 'small', t('iv_blocked'))).style.fontWeight = '600';
     const chips = el('div', 'ia-chips');
     (a.blocked || []).forEach((d, i) => {
@@ -1342,8 +1351,10 @@
     const a = agenda.availability, btn = $('ia-save'); btn.disabled = true;
     const windows = Object.fromEntries(Object.entries(a.windows).filter(([, l]) => l.length));
     try {
-      agenda = await api('POST', '/api/interviews/availability', { windows, duration_min: a.duration_min, gap_min: a.gap_min, max_per_day: a.max_per_day,
-        min_notice_hours: a.min_notice_hours, max_days_ahead: a.max_days_ahead, blocked: a.blocked || [], timezone: a.timezone || null });
+      const body = { windows, duration_min: a.duration_min, gap_min: a.gap_min, max_per_day: a.max_per_day,
+        min_notice_hours: a.min_notice_hours, max_days_ahead: a.max_days_ahead, blocked: a.blocked || [], timezone: a.timezone || null };
+      if ('video_url' in agenda) body.video_url = agenda.video_url || '';
+      agenda = await api('POST', '/api/interviews/availability', body);
       renderAgenda(); showMsg($('ia-msg'), 'ok', t('iv_saved'));
     } catch (err) { if (err.status === 401) return gate(); showMsg($('ia-msg'), 'err', err.message); }
     finally { btn.disabled = false; }

@@ -1923,6 +1923,9 @@
     const card = (label, value, sub) => { const c = el('div', 'in-card'); c.appendChild(el('b', '', value)); c.appendChild(el('span', '', label)); if (sub) c.appendChild(el('span', 'muted small', sub)); grid.appendChild(c); };
     m.stage_days.forEach(x => card(`${t('mt_stage_days')} · ${t('st')[x.stage]}`, x.avg_days === null ? t('mt_few') : `${num(x.avg_days)} d`, ''));
     card(t('mt_tth'), m.time_to_hire.avg_days === null ? '—' : `${num(m.time_to_hire.avg_days)} d`, m.time_to_hire.avg_days === null ? t('mt_tth_none') : t('mt_tth_avg')(num(m.time_to_hire.avg_days)));
+    // Time to shortlist (board.js, FEATURE_TIME_TO_SHORTLIST; since 17 Dec 2026): median, "—" under 3 jobs.
+    const tts = m.time_to_shortlist;
+    if (tts) card(t('mt_tts'), tts.median_days === null ? '—' : `${num(tts.median_days)} d`, tts.median_days === null ? t('mt_tts_few') : t('mt_tts_sub')(num(tts.jobs)));
     const srcTot = m.sources.email + m.sources.upload;
     card(t('mt_sources'), num(srcTot), `${t('mt_src_email')}: ${num(m.sources.email)} · ${t('mt_src_upload')}: ${num(m.sources.upload)}`);
     if (m.interviews && feat('interviews')) card(t('mt_iv'), num(m.interviews.booked), t('mt_iv_sub')(num(m.interviews.booked), num(m.interviews.rescheduled), num(m.interviews.canceled), num(m.interviews.no_show), num(m.interviews.waiting)));
@@ -1931,6 +1934,10 @@
     if (m.time_to_hire.jobs.length) {
       const s = sec(t('mt_tth'));
       const ul = el('ul', 'in-list'); m.time_to_hire.jobs.forEach(j => ul.appendChild(el('li', '', `${j.title} · ${t('bd_days')(j.days)}`))); s.appendChild(ul);
+    }
+    if (tts && tts.months.length > 1) {
+      const s = sec(t('mt_tts_months'));
+      const ul = el('ul', 'in-list'); tts.months.forEach(x => ul.appendChild(el('li', '', `${x.month} · ${x.median_days === null ? t('mt_few') : `${num(x.median_days)} d`}`))); s.appendChild(ul);
     }
     if (m.per_recruiter && m.per_recruiter.length) {
       const s = sec(t('mt_people'));

@@ -23,7 +23,7 @@
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:image" content="https://tecnologiasantos.com/mre-ai/og-en.jpg">
 <link rel="stylesheet" href="../../trial.css?v=20261128e">
-<link rel="stylesheet" href="../security.css?v=20261213a">
+<link rel="stylesheet" href="../security.css?v=20261217a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../../theme-signal.css?v=20261215d">
 </head>
@@ -42,7 +42,7 @@
   <div class="sec-label">MRE·AI · Security and data protection</div>
   <h1>How MRE·AI protects your data and your evaluations</h1>
   <p class="sec-lead">MRE·AI protects candidate data and the integrity of evaluations in several layers, from sign-up to results.</p>
-  <p class="sec-muted">This page summarises how the service works today. The legal details are in the <a href="../../../privacy-policy.html?lang=en">Privacy Policy</a> and the <a href="../../../terms-of-service.html?lang=en">MRE·AI Terms of Service</a>, which prevail if in doubt. Last updated: 13 Dec 2026.</p>
+  <p class="sec-muted">This page summarises how the service works today. The legal details are in the <a href="../../../privacy-policy.html?lang=en">Privacy Policy</a> and the <a href="../../../terms-of-service.html?lang=en">MRE·AI Terms of Service</a>, which prevail if in doubt. Last updated: 17 Dec 2026.</p>
 
   <h2>The protection layers</h2>
   <div class="flow" aria-hidden="true"><span>Entry</span>→<span>File</span>→<span>AI</span>→<span>Access</span>→<span>Administration</span></div>
@@ -83,6 +83,20 @@
   </ol>
   <p class="sec-muted">We publish the design of the layers, not the detection rules, so they stay effective. No system is completely free of risk, and we keep reviewing the protections.</p>
   <div class="sec-cta"><a href="https://github.com/tecnologiasantos/mre-ai-security-architecture/blob/main/README.en.md" rel="noopener">Security architecture on GitHub: diagrams and the decision behind each layer</a></div>
+
+  <h2 id="how-the-ai-evaluates">How the AI evaluates</h2>
+  <p>MRE·AI ranks the candidates so your team can decide faster. This is how each candidate reaches the position shown:</p>
+  <div class="flow" aria-hidden="true"><span>Job</span>→<span>Criteria</span>→<span>Ratings with the CV excerpt</span>→<span>Final score</span>→<span>Team decision</span></div>
+  <ol class="how">
+    <li><strong>Job criteria.</strong> The AI suggests 3 to 8 criteria from the job description. The recruiter edits the list (up to 10 criteria), marks the required ones and sets the weight of each (1 to 3).</li>
+    <li><strong>One rating per criterion, with evidence.</strong> Each candidate gets a rating from 0 to 4 on each criterion, with the CV excerpt it rests on or what the CV lacked.</li>
+    <li><strong>Final score computed by MRE·AI.</strong> With criteria, the final score from 0 to 100 is computed by MRE·AI itself from those ratings and the weights, the same way in every batch, not by the AI. Without criteria, the AI gives the 0 to 100 score by comparing the CV with the job's requirements.</li>
+    <li><strong>Required criteria never rule anyone out on their own.</strong> A candidate rated 0 or 1 on a required criterion stays in the list, with the score capped at 49 and the criterion shown. Candidates who meet all of them get a seal.</li>
+    <li><strong>Data that never counts.</strong> The AI does not suggest age, gender, ethnicity, nationality, marital status, religion, disability, photo, address or "culture fit" as criteria, and the evaluation ignores this data.</li>
+    <li><strong>Anonymised CVs.</strong> CVs are anonymised in the browser before the evaluation; the AI sees "Candidate A", "Candidate B".</li>
+    <li><strong>Attempts to fool the AI.</strong> Hidden content or instructions for the AI inside a CV are removed before the evaluation and flagged to the team. The score is not changed because of it.</li>
+    <li><strong>Your team decides.</strong> MRE·AI does not reject or discard candidates: only the team moves a candidate to another stage, and the closing notice reaches a candidate only when the recruiter confirms it.</li>
+  </ol>
 
   <h2>Your data</h2>
   <div class="box">

@@ -5,11 +5,11 @@
 (function () {
   'use strict';
   const L = {
-    pt: { nav: 'Menu do MRE·AI', g1: 'Recrutamento', g2: 'Gestão', md: 'Meu dia', jobs: 'Vagas', board: 'Funil da vaga', ia: 'Agenda de entrevistas', new: 'Nova comparação', results: 'Ranking', history: 'Comparações anteriores', insights: 'Painel da liderança', team: 'Equipe', audit: 'Auditoria', billing: 'Plano e cobrança', referral: 'Indique e ganhe', bonus: 'Código promocional', account: 'Sua conta' },
-    en: { nav: 'MRE·AI menu', g1: 'Hiring', g2: 'Management', md: 'My day', jobs: 'Jobs', board: 'Job board', ia: 'Interview calendar', new: 'New comparison', results: 'Ranking', history: 'Previous comparisons', insights: 'Leadership dashboard', team: 'Team', audit: 'Audit log', billing: 'Plan and billing', referral: 'Refer and earn', bonus: 'Promo code', account: 'Your account' },
-    es: { nav: 'Menú de MRE·AI', g1: 'Reclutamiento', g2: 'Gestión', md: 'Mi día', jobs: 'Vacantes', board: 'Tablero de la vacante', ia: 'Agenda de entrevistas', new: 'Nueva comparación', results: 'Ranking', history: 'Comparaciones anteriores', insights: 'Panel de liderazgo', team: 'Equipo', audit: 'Auditoría', billing: 'Plan y facturación', referral: 'Recomienda y gana', bonus: 'Código promocional', account: 'Tu cuenta' }
+    pt: { nav: 'Menu do MRE·AI', g1: 'Recrutamento', g2: 'Gestão', md: 'Meu dia', jobs: 'Vagas', board: 'Funil da vaga', ia: 'Agenda de entrevistas', new: 'Nova comparação', results: 'Ranking', history: 'Comparações anteriores', insights: 'Painel da liderança', team: 'Equipe', audit: 'Auditoria', integrations: 'Integrações', billing: 'Plano e cobrança', referral: 'Indique e ganhe', bonus: 'Código promocional', account: 'Sua conta' },
+    en: { nav: 'MRE·AI menu', g1: 'Hiring', g2: 'Management', md: 'My day', jobs: 'Jobs', board: 'Job board', ia: 'Interview calendar', new: 'New comparison', results: 'Ranking', history: 'Previous comparisons', insights: 'Leadership dashboard', team: 'Team', audit: 'Audit log', integrations: 'Integrations', billing: 'Plan and billing', referral: 'Refer and earn', bonus: 'Promo code', account: 'Your account' },
+    es: { nav: 'Menú de MRE·AI', g1: 'Reclutamiento', g2: 'Gestión', md: 'Mi día', jobs: 'Vacantes', board: 'Tablero de la vacante', ia: 'Agenda de entrevistas', new: 'Nueva comparación', results: 'Ranking', history: 'Comparaciones anteriores', insights: 'Panel de liderazgo', team: 'Equipo', audit: 'Auditoría', integrations: 'Integraciones', billing: 'Plan y facturación', referral: 'Recomienda y gana', bonus: 'Código promocional', account: 'Tu cuenta' }
   };
-  const GROUPS = [['g1', ['md', 'jobs', 'board', 'ia', 'new', 'results', 'history']], ['g2', ['insights', 'team', 'audit', 'billing', 'referral', 'bonus', 'account']]];
+  const GROUPS = [['g1', ['md', 'jobs', 'board', 'ia', 'new', 'results', 'history']], ['g2', ['insights', 'team', 'audit', 'integrations', 'billing', 'referral', 'bonus', 'account']]];
 
   function start() {
     const app = document.getElementById('app');

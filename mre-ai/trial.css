@@ -364,6 +364,13 @@ footer a{color:inherit}
 .in-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .in-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:14px}
 .in-row .grow{flex:1;min-width:200px}
+.sv{background:var(--amber-light);border:1px solid #f6d58e;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.sv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sv-top span{flex:1;min-width:220px}
+.sv-items{display:grid;gap:6px;margin:10px 0;max-height:280px;overflow:auto}
+.sv-item{display:flex;gap:8px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+.sv-item input{margin-top:3px}
+.sv-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .in-row select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--white)}
 .j-new-cvs{background:#e6fffa;color:#234e52;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600}
 .in-job{background:#e6fffa;border:1px solid #81e6d9;border-radius:10px;padding:10px 12px;margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}

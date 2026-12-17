@@ -2769,6 +2769,61 @@
     await addFiles(files);
     renderIntakeBox();
   }
+  // ── CVs without a job, offered when a job is created or reopened (FEATURE_INTAKE_SUGGEST; since 17 Dec 2026) ──
+  // The recruiter picks which go to the job; they then appear in the "received for this job" box and are compared
+  // in the usual batches. Off (404), no permission or a plan without CVs by e-mail: nothing shows.
+  let svFor = null, svItems = [];
+  async function offerUnassigned(jobId) {
+    $('sv').hidden = true; svFor = null;
+    if (me && me.perms && me.perms.intake === false) return;
+    if (me && me.plan_limits && me.plan_limits.features && me.plan_limits.features.intake === false) return;
+    let r;
+    try { r = await api('GET', '/api/intake/unassigned'); } catch (err) { if (err.status === 401) return gate(); return; }
+    if (!r.count || !currentJob || currentJob.id !== jobId) return;
+    svFor = jobId; svItems = r.items || [];
+    $('sv-text').textContent = t('sv_text')(r.count, r.days);
+    $('sv-list').hidden = true; $('sv-list').textContent = '';
+    $('sv').hidden = false;
+  }
+  function renderSvList() {
+    const box = $('sv-list'); box.textContent = ''; box.hidden = false;
+    const list = el('div', 'sv-items');
+    svItems.forEach(it => {
+      const lab = el('label', 'sv-item'); const cb = el('input'); cb.type = 'checkbox'; cb.value = it.id; cb.checked = true;
+      lab.appendChild(cb);
+      lab.appendChild(el('span', '', `${fmtDate(it.received_at)} · ${it.subject || t('sv_no_subject')} · ${it.file_name}`));
+      list.appendChild(lab);
+    });
+    box.appendChild(list);
+    const acts = el('div', 'sv-acts');
+    const picked = () => [...list.querySelectorAll('input:checked')].map(x => x.value);
+    const move = el('button', 'btn btn-primary btn-sm', t('sv_move')); move.type = 'button';
+    move.addEventListener('click', () => svAssign(picked(), false, move));
+    const cmp = el('button', 'btn btn-ghost btn-sm', t('sv_compare')); cmp.type = 'button';
+    cmp.addEventListener('click', () => {
+      const ids = picked(); if (!ids.length) return showMsg($('run-msg'), 'err', t('sv_need'));
+      askConfirm({ title: t('sv_compare'), text: t('sv_cost')(ids.length, Math.ceil(ids.length / BATCH)), ok: t('sv_compare_ok'),
+        action: () => svAssign(ids, true, cmp) });
+    });
+    acts.append(move, cmp, el('span', 'muted small', t('sv_note')));
+    box.appendChild(acts);
+  }
+  async function svAssign(ids, compare, btn) {
+    if (!ids.length) return showMsg($('run-msg'), 'err', t('sv_need'));
+    if (!svFor) return;
+    btn.disabled = true;
+    try {
+      await api('POST', '/api/intake/assign', { ids, job_id: svFor });
+      $('sv').hidden = true; svFor = null;
+      await loadIntake();
+      if (compare) await addIntakeCvs();   // the files join this comparison; it runs only when the recruiter clicks Compare
+      else showMsg($('run-msg'), 'ok', t('sv_moved')(ids.length));
+    } catch (err) { if (err.status === 401) return gate(); showMsg($('run-msg'), 'err', err.message); }
+    finally { btn.disabled = false; }
+  }
+  $('sv-review').addEventListener('click', () => ($('sv-list').hidden ? renderSvList() : ($('sv-list').hidden = true)));
+  $('sv-close').addEventListener('click', () => { $('sv').hidden = true; svFor = null; });
+
   // After a comparison: the received files it read are deleted from the server.
   function intakeUsed(list) {
     const ids = list.filter(c => c.intakeId && c.status === 'ok').map(c => c.intakeId);
@@ -2880,15 +2935,17 @@
     const title = $('j-title').value.trim(), job_text = $('j-desc').value.trim(), slug = slugify($('j-slug').value);
     if (title.length < 3 || job_text.length < 50) return showMsg($('j-msg'), 'err', t('j_need'));
     const btn = $('j-save'); btn.disabled = true;
+    let created = null;
     try {
       let pick = null;
       if (editingJob === 'new') {
         const body = { title, job_text };
         if (slug) body.slug = slug;
         for (const [k, v] of Object.entries(jobMoreValues())) if (v) body[k] = v;
-        const created = (await api('POST', '/api/jobs', body)).job;
-        pick = created.id;
-        editingJob = created;   // saved: a retry after an approval error must not create it twice
+        const createdJob = (await api('POST', '/api/jobs', body)).job;
+        created = createdJob.id;
+        pick = createdJob.id;
+        editingJob = createdJob;   // saved: a retry after an approval error must not create it twice
       } else {
         const body = { id: editingJob.id, title, job_text, ...jobMoreValues() };
         if (slug && slug !== editingJob.slug) body.slug = slug;
@@ -2902,6 +2959,7 @@
       await loadJobs();
       // The new comparison follows the job just saved, unless a round is half-way.
       if (pick && !pending && !cvs.length) await useJob(pick, null, false);
+      if (created && currentJob && currentJob.id === created) offerUnassigned(created);
     } catch (err) { if (err.status === 401) return gate(); showMsg($('j-msg'), 'err', err.message); }
     finally { btn.disabled = false; }
   }
@@ -2918,6 +2976,7 @@
         setCurrentJob(null); $('job').value = ''; $('job').dispatchEvent(new Event('input')); criteria = []; renderCriteria();
       }
       await loadJobs();
+      if (status === 'open' && currentJob && currentJob.id === j.id) offerUnassigned(j.id);   // reopened job in use
     } catch (err) { if (err.status === 401) return gate(); showMsg($('j-mb-msg'), 'err', err.message); }
   }
 

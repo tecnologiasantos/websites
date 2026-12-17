@@ -704,7 +704,7 @@ const T = {
     cr_add: '+ Add criterion', cr_ph: 'e.g. Fluent English', cr_required: 'Required', cr_w: { 1: 'Normal', 2: 'Important', 3: 'Essential' },
     cr_remove: 'Remove', cr_need_job: 'Paste the job description first.', cr_max: n => `At most ${n} criteria.`,
     cr_locked: 'This comparison keeps the criteria it started with.', cr_done: 'Review the criteria: rename, mark what is required, adjust the weights.',
-    r_ko: names => `Does not meet a required criterion: ${names}`, r_criteria: 'Criteria',
+    r_ko: names => `Does not meet a required criterion: ${names}`, r_ko_ok: 'Meets all required criteria', r_ko_only: 'Only those who meet the required criteria', r_criteria: 'Criteria',
     cr_r: ['Not met', 'Weak evidence', 'Partly meets', 'Meets', 'Exceeds'],
     sh_max: n => `Choose at most ${n} candidates.`,
   }, { 'settings.retention': 'Changed how long comparisons are kept', 'candidate.stage': 'Changed a candidate’s stage', 'scorecard.save': 'Filled in an interview scorecard', 'scorecard.delete': 'Deleted an interview scorecard', 'evaluation.questions': 'Edited interview questions', 'evaluation.append': 'Added CVs to a comparison', 'job.criteria': 'Got criteria suggested for a job' }, {
@@ -762,7 +762,7 @@ const T = {
     cr_add: '+ Adicionar critério', cr_ph: 'ex.: Inglês fluente', cr_required: 'Obrigatório', cr_w: { 1: 'Normal', 2: 'Importante', 3: 'Essencial' },
     cr_remove: 'Remover', cr_need_job: 'Cole a descrição da vaga primeiro.', cr_max: n => `No máximo ${n} critérios.`,
     cr_locked: 'Esta comparação mantém os critérios com que começou.', cr_done: 'Revise os critérios: renomeie, marque o que é obrigatório e ajuste os pesos.',
-    r_ko: names => `Não atende critério obrigatório: ${names}`, r_criteria: 'Critérios',
+    r_ko: names => `Não atende critério obrigatório: ${names}`, r_ko_ok: 'Atende todos os obrigatórios', r_ko_only: 'Só quem atende os obrigatórios', r_criteria: 'Critérios',
     cr_r: ['Não atende', 'Evidência fraca', 'Atende em parte', 'Atende', 'Supera'],
     sh_max: n => `Escolha no máximo ${n} candidatos.`,
   }, { 'settings.retention': 'Mudou o tempo de guarda das comparações', 'candidate.stage': 'Mudou a etapa de um candidato', 'scorecard.save': 'Preencheu uma ficha de entrevista', 'scorecard.delete': 'Excluiu uma ficha de entrevista', 'evaluation.questions': 'Editou perguntas da entrevista', 'evaluation.append': 'Adicionou currículos a uma comparação', 'job.criteria': 'Pediu sugestão de critérios da vaga' }, {
@@ -820,7 +820,7 @@ const T = {
     cr_add: '+ Agregar criterio', cr_ph: 'ej.: Inglés fluido', cr_required: 'Obligatorio', cr_w: { 1: 'Normal', 2: 'Importante', 3: 'Esencial' },
     cr_remove: 'Quitar', cr_need_job: 'Pega primero la descripción de la vacante.', cr_max: n => `Como máximo ${n} criterios.`,
     cr_locked: 'Esta comparación mantiene los criterios con que empezó.', cr_done: 'Revisa los criterios: renómbralos, marca lo obligatorio y ajusta los pesos.',
-    r_ko: names => `No cumple un criterio obligatorio: ${names}`, r_criteria: 'Criterios',
+    r_ko: names => `No cumple un criterio obligatorio: ${names}`, r_ko_ok: 'Cumple todos los obligatorios', r_ko_only: 'Solo quienes cumplen los obligatorios', r_criteria: 'Criterios',
     cr_r: ['No cumple', 'Evidencia débil', 'Cumple en parte', 'Cumple', 'Supera'],
     sh_max: n => `Elige como máximo ${n} candidatos.`,
   }, { 'settings.retention': 'Cambió el tiempo de guarda de las comparaciones', 'candidate.stage': 'Cambió la etapa de un candidato', 'scorecard.save': 'Completó una ficha de entrevista', 'scorecard.delete': 'Eliminó una ficha de entrevista', 'evaluation.questions': 'Editó preguntas de la entrevista', 'evaluation.append': 'Agregó CVs a una comparación', 'job.criteria': 'Pidió sugerencia de criterios de la vacante' }, {

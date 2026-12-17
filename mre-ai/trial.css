@@ -114,6 +114,7 @@ details.terms ol{margin:10px 0 0 18px;display:grid;gap:6px}
 .score{font-size:26px;font-weight:800;color:var(--blue);min-width:56px;text-align:right}
 .track{height:8px;background:#edf2f7;border-radius:99px;margin:10px 0 12px;overflow:hidden}
 .track i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#3b82f6);border-radius:99px}
+.brief{margin:0 0 10px;font-size:14px;line-height:1.5;color:var(--text);background:var(--bg);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:8px 12px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:700px){.cols{grid-template-columns:1fr}}
 .cols h4{font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}

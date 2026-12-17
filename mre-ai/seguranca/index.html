@@ -23,7 +23,7 @@
 <meta property="og:locale:alternate" content="es_ES">
 <meta property="og:image" content="https://tecnologiasantos.com/mre-ai/og-pt.jpg">
 <link rel="stylesheet" href="../trial.css?v=20261128e">
-<link rel="stylesheet" href="security.css?v=20261213a">
+<link rel="stylesheet" href="security.css?v=20261217a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..800&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../theme-signal.css?v=20261215d">
 </head>
@@ -42,7 +42,7 @@
   <div class="sec-label">MRE·AI · Segurança e LGPD</div>
   <h1>Como o MRE·AI protege seus dados e suas avaliações</h1>
   <p class="sec-lead">O MRE·AI protege os dados dos candidatos e a integridade das avaliações em várias camadas, do cadastro ao resultado.</p>
-  <p class="sec-muted">Esta página resume como o serviço funciona hoje. Os detalhes legais estão na <a href="../../privacy-policy.html?lang=pt">Política de Privacidade</a> e nos <a href="../../terms-of-service.html?lang=pt">Termos de Uso do MRE·AI</a>, que prevalecem em caso de dúvida. Última atualização: 13/12/2026.</p>
+  <p class="sec-muted">Esta página resume como o serviço funciona hoje. Os detalhes legais estão na <a href="../../privacy-policy.html?lang=pt">Política de Privacidade</a> e nos <a href="../../terms-of-service.html?lang=pt">Termos de Uso do MRE·AI</a>, que prevalecem em caso de dúvida. Última atualização: 17/12/2026.</p>
 
   <h2>As camadas de proteção</h2>
   <div class="flow" aria-hidden="true"><span>Entrada</span>→<span>Arquivo</span>→<span>IA</span>→<span>Acesso</span>→<span>Administração</span></div>
@@ -83,6 +83,20 @@
   </ol>
   <p class="sec-muted">Publicamos o desenho das camadas, não as regras de detecção: assim elas continuam eficazes. Nenhum sistema é totalmente imune a riscos, e revisamos as proteções continuamente.</p>
   <div class="sec-cta"><a href="https://github.com/tecnologiasantos/mre-ai-security-architecture" rel="noopener">Arquitetura de segurança no GitHub: diagramas e decisões de cada camada</a></div>
+
+  <h2 id="como-a-ia-avalia">Como a IA avalia</h2>
+  <p>O MRE·AI ordena os candidatos para a sua equipe decidir mais rápido. Veja como cada candidato chega à posição em que aparece:</p>
+  <div class="flow" aria-hidden="true"><span>Vaga</span>→<span>Critérios</span>→<span>Notas com o trecho do currículo</span>→<span>Nota final</span>→<span>Decisão da equipe</span></div>
+  <ol class="how">
+    <li><strong>Critérios da vaga.</strong> A IA sugere de 3 a 8 critérios a partir da descrição da vaga. O recrutador edita a lista (até 10 critérios), marca os obrigatórios e define o peso de cada um (1 a 3).</li>
+    <li><strong>Uma nota por critério, com evidência.</strong> Cada candidato recebe uma nota de 0 a 4 em cada critério, com o trecho do currículo que a justifica ou o que faltou nele.</li>
+    <li><strong>Nota final calculada pelo MRE·AI.</strong> Com critérios, a nota final de 0 a 100 é calculada pelo próprio MRE·AI a partir dessas notas e dos pesos, do mesmo jeito em todos os lotes, e não pela IA. Sem critérios, a IA dá a nota de 0 a 100 comparando o currículo com os requisitos da vaga.</li>
+    <li><strong>Obrigatórios não eliminam ninguém sozinhos.</strong> Quem tira 0 ou 1 em um critério obrigatório continua na lista, com nota limitada a 49 e o critério indicado. Quem atende a todos recebe um selo.</li>
+    <li><strong>Dados que nunca contam.</strong> A IA não sugere como critério idade, gênero, etnia, nacionalidade, estado civil, religião, deficiência, foto, endereço ou "fit cultural", e a avaliação ignora esses dados.</li>
+    <li><strong>Currículos anonimizados.</strong> Os currículos são anonimizados no navegador antes da avaliação; a IA vê "Candidato A", "Candidato B".</li>
+    <li><strong>Tentativas de enganar a IA.</strong> Conteúdo escondido ou instruções para a IA dentro do currículo são retirados antes da avaliação e sinalizados para a equipe. A nota não é alterada por isso.</li>
+    <li><strong>A decisão é da sua equipe.</strong> O MRE·AI não reprova nem descarta candidatos: só a equipe muda um candidato de etapa, e o aviso de encerramento ao candidato só é enviado quando o recrutador confirma.</li>
+  </ol>
 
   <h2>Seus dados</h2>
   <div class="box">

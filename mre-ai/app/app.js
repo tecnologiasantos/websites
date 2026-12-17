@@ -1847,6 +1847,7 @@
     // Managers see the company dashboard; with the board on, recruiters see the indicators of their own comparisons.
     box.hidden = !(feat('leadership') && (isManager() || feat('board')));
     if (box.hidden) return;
+    if (!mvMonth) loadMonth();
     const per = $('in-period'); per.textContent = '';
     const choices = feat('board') ? [30, 90, 365, 'custom'] : [30, 90];
     choices.forEach(d => {
@@ -1886,6 +1887,81 @@
     } catch (err) { if (err.status === 401) return gate(); box.hidden = true; }
   }
   const num = n => (n === null || n === undefined ? '—' : Number(n).toLocaleString(LANG === 'en' ? 'en' : LANG === 'pt' ? 'pt-BR' : 'es'));
+
+  // ── Visão do mês (GET /api/insights/month, FEATURE_MONTH; since 17 Dec 2026) ──
+  // Off (404) or not allowed: the block stays hidden. Counts of people under `few` come as null → "—".
+  let mvMonth = '';
+  const monthName = ym => { const [y, m] = ym.split('-').map(Number); const s = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(LANG === 'pt' ? 'pt-BR' : LANG, { month: 'long', year: 'numeric', timeZone: 'UTC' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const monthShort = ym => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(LANG === 'pt' ? 'pt-BR' : LANG, { month: 'short', timeZone: 'UTC' }).replace('.', ''); };
+  async function loadMonth(month) {
+    const box = $('mv');
+    try {
+      const r = await api('GET', '/api/insights/month' + (month ? '?month=' + encodeURIComponent(month) : ''));
+      mvMonth = r.month; renderMonth(r); box.hidden = false;
+    } catch (err) { if (err.status === 401) return gate(); box.hidden = true; mvMonth = 'off'; }
+  }
+  function renderMonth(r) {
+    const sel = $('mv-month'); sel.textContent = '';
+    const latest = sel.dataset.latest || r.month; sel.dataset.latest = latest;   // first answer = the current month
+    for (let i = 0; i < 12; i++) {
+      const [y, m] = latest.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 - i, 1));
+      const ym = d.toISOString().slice(0, 7); const o = el('option', '', monthName(ym)); o.value = ym; sel.appendChild(o);
+    }
+    sel.value = r.month;
+    const body = $('mv-body'); body.textContent = '';
+    if (r.own_only) body.appendChild(el('div', 'muted small', t('mv_own')));
+    const grid = el('div', 'in-cards'); body.appendChild(grid);
+    const card = (label, value, sub) => { const c = el('div', 'in-card'); c.appendChild(el('b', '', value)); c.appendChild(el('span', '', label)); if (sub) c.appendChild(el('span', 'muted small', sub)); grid.appendChild(c); };
+    const k = r.cards;
+    card(t('mv_cvs'), num(k.cvs), t('mv_cvs_sub'));
+    if (k.notices) card(t('mv_notices'), num(k.notices), t('mv_notices_sub'));
+    card(t('mv_adv'), num(k.advanced), t('mv_adv_sub'));
+    card(t('mv_prog'), num(k.in_progress), t('mv_prog_sub'));
+    card(t('mv_saved'), num(k.hours_saved) + ' h', t('mv_saved_sub')(k.minutes_per_cv));
+    if ('time_to_shortlist' in k) card(t('mv_tts'), k.time_to_shortlist === null ? '—' : `${num(k.time_to_shortlist)} d`, t('mv_tts_sub'));
+    const cols = el('div', 'mv-cols'); body.appendChild(cols);
+    // Volume by month: CVs and people who reached interview, the chosen month highlighted.
+    if (r.series) {
+      const s = el('div', 'mt-sec'); s.appendChild(el('h4', '', t('mv_volume')));
+      const leg = el('div', 'mv-legend small');
+      leg.appendChild(el('span', 'mv-k mv-k-cvs', t('mv_vol_cvs'))); leg.appendChild(el('span', 'mv-k mv-k-adv', t('mv_vol_adv'))); s.appendChild(leg);
+      const top = Math.max(1, ...r.series.map(x => x.cvs));
+      const chart = el('div', 'mv-chart'); chart.setAttribute('role', 'img');
+      chart.setAttribute('aria-label', r.series.map(x => `${monthName(x.month)}: ${num(x.cvs)} ${t('mv_vol_cvs')}, ${num(x.advanced)} ${t('mv_vol_adv')}`).join('; '));
+      r.series.forEach(x => {
+        const col = el('div', 'mv-col' + (x.month === r.month ? ' on' : ''));
+        const bars = el('div', 'mv-bars');
+        [['b-cvs', x.cvs], ['b-adv', x.advanced || 0]].forEach(([cls, v]) => { const b = el('i', cls); b.style.height = (v ? Math.max(3, Math.round((v / top) * 100)) : 0) + '%'; b.title = num(v); bars.appendChild(b); });
+        col.appendChild(el('span', 'mv-n', `${num(x.cvs)} · ${num(x.advanced)}`));
+        col.appendChild(bars); col.appendChild(el('span', 'mv-m', monthShort(x.month)));
+        chart.appendChild(col);
+      });
+      s.appendChild(chart); cols.appendChild(s);
+    }
+    // Current stage
+    const cs = el('div', 'mt-sec'); cs.appendChild(el('h4', '', t('mv_stage')));
+    const stages = [['screening', t('st').screening], ['interview', t('st').interview], ['offer', t('st').offer], ['hired', t('st').hired], ['closed', t('mv_closed')]];
+    const most = Math.max(1, ...stages.map(([key]) => r.current[key] || 0));
+    stages.forEach(([key, label]) => {
+      const row = el('div', 'mt-bar'); row.appendChild(el('span', 'mt-l', label));
+      const tr = el('span', 'mt-track'); const bar = el('i'); bar.style.width = (r.current[key] ? Math.max(2, Math.round((r.current[key] / most) * 100)) : 0) + '%';
+      tr.appendChild(bar); row.appendChild(tr); row.appendChild(el('span', 'mt-v', num(r.current[key]))); cs.appendChild(row);
+    });
+    cols.appendChild(cs);
+    if (r.highlights) {
+      const s = el('div', 'mt-sec'); s.appendChild(el('h4', '', t('mv_hot'))); s.appendChild(el('div', 'muted small', t('mv_hot_sub')));
+      if (!r.highlights.length) s.appendChild(el('div', 'muted small', t('mv_hot_none')));
+      const ul = el('ul', 'in-list'); r.highlights.forEach(h => ul.appendChild(el('li', '', `${h.title} · ${h.moves === null ? t('mt_few') : num(h.moves) + ' ' + t('mv_moves')}`))); s.appendChild(ul);
+      body.appendChild(s);
+    }
+    if (r.locked) {
+      const lk = el('div', 'msg info mt-locked'); lk.appendChild(document.createTextNode(t('mv_locked') + ' '));
+      const a = el('a', '', t('mt_plans')); a.href = '#plans'; a.addEventListener('click', e => { e.preventDefault(); const p = $('plans'); if (p) { p.hidden = false; p.scrollIntoView({ behavior: 'smooth' }); } });
+      lk.appendChild(a); body.appendChild(lk);
+    }
+    body.appendChild(el('p', 'muted small', t('mv_note')(r.few)));
+  }
+  $('mv-month').addEventListener('change', () => loadMonth($('mv-month').value));
   // Hiring indicators (board.js on the Worker): counts only, "few data" under 3 people.
   let mtJob = '', mtQuery = '';
   function renderMetrics(m) {

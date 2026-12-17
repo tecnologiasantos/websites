@@ -66,6 +66,7 @@
       if (crit.length && c.criteria && c.criteria.length) {
         const nm = id => (crit.find(k => k.id === id) || {}).name || id;
         if (c.knockout_failed && c.knockout_failed.length) card.appendChild(el('div', 'ko', '⚠ ' + t('r_ko')(c.knockout_failed.map(nm).join(', '))));
+        else if (crit.some(k => k.required)) card.appendChild(el('div', 'ko-ok', '✓ ' + t('r_ko_ok')));   // since 17 Dec 2026
         const box = el('div', 'crit-list');
         c.criteria.forEach(r => {
           const k = crit.find(x => x.id === r.id); if (!k) return;

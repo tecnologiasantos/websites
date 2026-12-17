@@ -372,10 +372,10 @@
   // ── Hiring stage per candidate ──────────────────────────────────────────
   // screening (default) → interview → offer → hired, or rejected / withdrew. Filter chips above the list.
   const STAGES = ['screening', 'interview', 'offer', 'hired', 'rejected', 'withdrew'];
-  let stagesMap = {}, stagesFor = null, stageFilter = 'all';
+  let stagesMap = {}, stagesFor = null, stageFilter = 'all', koOnly = false;
   const stageOf = id => (stagesMap[id] && stagesMap[id].stage) || 'screening';
   async function loadStages(ev) {
-    if (stagesFor !== ev.id) { stagesMap = {}; stagesFor = ev.id; stageFilter = 'all'; }
+    if (stagesFor !== ev.id) { stagesMap = {}; stagesFor = ev.id; stageFilter = 'all'; koOnly = false; }
     renderStages();
     try { const r = await api('GET', '/api/stages?evaluation_id=' + encodeURIComponent(ev.id)); if (stagesFor === ev.id) { stagesMap = r.stages || {}; renderStages(); if (aps) renderApprovals(); } }
     catch (err) { if (err.status === 401) return gate(); }
@@ -409,8 +409,22 @@
       b.addEventListener('click', () => { stageFilter = v; renderStages(); });
       bar.appendChild(b);
     });
-    bar.hidden = Object.keys(counts).length <= 2;   // only "all" and "screening": nothing to filter yet
-    document.querySelectorAll('#res-list .cand').forEach(card => { card.hidden = stageFilter !== 'all' && stageOf(card.dataset.cand) !== stageFilter; });
+    // "Only those who meet the required criteria": shown when some candidates meet them and some do not.
+    const crit = current.ranking.criteria || [];
+    const meets = new Set(current.ranking.candidates.filter(c => meetsRequired(crit, c)).map(c => c.id));
+    const koUseful = meets.size > 0 && meets.size < counts.all;
+    if (!koUseful) koOnly = false;
+    if (koUseful) {
+      const b = el('button', 'chip ko-chip' + (koOnly ? ' on' : ''), `✓ ${t('r_ko_only')} (${meets.size})`); b.type = 'button';
+      b.setAttribute('aria-pressed', String(koOnly));
+      b.addEventListener('click', () => { koOnly = !koOnly; renderStages(); });
+      bar.appendChild(b);
+    }
+    bar.hidden = Object.keys(counts).length <= 2 && !koUseful;   // only "all" and "screening", no seal split: nothing to filter yet
+    document.querySelectorAll('#res-list .cand').forEach(card => {
+      const id = card.dataset.cand;
+      card.hidden = (stageFilter !== 'all' && stageOf(id) !== stageFilter) || (koOnly && !meets.has(id));
+    });
   }
 
   // ── Interview scorecards ────────────────────────────────────────────────
@@ -692,11 +706,15 @@
     cvs = []; criteria = []; renderCvs(); renderCriteria(); $('job').focus();
   }
 
+  // "Meets all required criteria" seal (since 17 Dec 2026): the comparison has at least one
+  // required criterion, the candidate was rated on the criteria and failed none of the required ones.
+  const meetsRequired = (list, c) => !!(list && list.some(k => k.required) && c.criteria && c.criteria.length && !(c.knockout_failed || []).length);
   // Criteria ratings and knock-outs of a candidate (comparisons with criteria only).
   function criteriaBlock(card, list, c, restore = s => s) {
     if (!list || !list.length || !c.criteria) return;
     const name = id => (list.find(k => k.id === id) || {}).name || id;
     if (c.knockout_failed && c.knockout_failed.length) card.appendChild(el('div', 'ko', '⚠ ' + t('r_ko')(c.knockout_failed.map(name).join(', '))));
+    else if (meetsRequired(list, c)) card.appendChild(el('div', 'ko-ok', '✓ ' + t('r_ko_ok')));
     const box = el('div', 'crit-list'); box.setAttribute('aria-label', t('r_criteria'));
     c.criteria.forEach(r => {
       const k = list.find(x => x.id === r.id); if (!k) return;

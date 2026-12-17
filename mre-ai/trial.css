@@ -251,6 +251,8 @@ footer a{color:inherit}
 .cr-row .x{flex:0 0 auto;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:0 6px}
 .cr-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ko{margin-top:10px;font-size:13px;font-weight:700;color:var(--danger);background:var(--danger-light);border-radius:8px;padding:6px 10px}
+.ko-ok{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:#046c4e;background:var(--teal-light);border-radius:8px;padding:6px 10px}
+.chip.ko-chip.on{background:var(--teal);border-color:var(--teal)}
 .crit-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .crit{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;background:var(--white);color:var(--text)}
 .crit .dots{letter-spacing:1px;color:var(--blue)}

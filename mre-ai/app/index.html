@@ -367,6 +367,21 @@
       <p class="muted small" id="invite-hint"></p>
     </section>
 
+    <section class="card no-print" id="integrations" hidden>
+      <h2 data-t="wh_title">Integrations</h2>
+      <p class="muted small" data-t="wh_lead">Webhooks: MRE·AI notifies your system when something happens.</p>
+      <div id="wh-list"></div>
+      <div id="wh-secret" class="msg info" hidden></div>
+      <details class="wh-add" id="wh-add">
+        <summary data-t="wh_add">Add a webhook</summary>
+        <div class="field"><label for="wh-url" data-t="wh_url">Address (https)</label><input id="wh-url" type="url" maxlength="500" placeholder="https://"></div>
+        <div id="wh-events" class="wh-events"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="wh-create" data-t="wh_create">Add</button>
+      </details>
+      <details class="wh-help"><summary data-t="wh_help">How to check the signature</summary><p class="small" id="wh-help-text"></p></details>
+      <div id="wh-msg" class="msg" hidden></div>
+    </section>
+
     <section class="card no-print" id="audit" hidden>
       <div class="bar" style="margin-bottom:6px">
         <h2 style="margin:0" data-t="audit_title">Audit log</h2>

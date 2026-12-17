@@ -1271,6 +1271,94 @@
       location: now.format === 'phone' ? null : (now.location || null), note: now.note || null });
   }
 
+  // ── Integrations: outgoing webhooks (FEATURE_WEBHOOKS; Equipe and Agência; managers) ──
+  // GET /api/webhooks answers 404 (off), 402 (plan) or 403 (role): the section stays hidden.
+  let wh = null;
+  const WH_EVENTS = ['candidate.stage_changed', 'shortlist.answered', 'interview.booked', 'approval.decided'];
+  async function loadWebhooks() {
+    const box = $('integrations');
+    if (!isManager()) { box.hidden = true; return; }
+    try { wh = await api('GET', '/api/webhooks'); } catch (err) { if (err.status === 401) return gate(); box.hidden = true; return; }
+    box.hidden = false; renderWebhooks();
+  }
+  function whEventBoxes(holder, chosen) {
+    holder.textContent = '';
+    WH_EVENTS.forEach(ev => {
+      const lab = el('label', 'wh-ev'); const cb = el('input'); cb.type = 'checkbox'; cb.value = ev; cb.checked = chosen.includes(ev);
+      lab.append(cb, el('span', '', t('wh_ev')[ev]), el('code', 'muted', ev)); holder.appendChild(lab);
+    });
+  }
+  const whPicked = holder => [...holder.querySelectorAll('input:checked')].map(x => x.value);
+  function whShowSecret(secret) {
+    const b = $('wh-secret'); b.textContent = ''; b.hidden = false;
+    b.appendChild(el('div', '', t('wh_secret_once')));
+    const code = el('code', 'wh-secret-code', secret); b.appendChild(code);
+    const cp = el('button', 'btn btn-ghost btn-sm', t('in_copy')); cp.type = 'button'; cp.addEventListener('click', e => copyText(secret, e.currentTarget));
+    b.appendChild(cp);
+  }
+  async function whCall(path, body, okMsg) {
+    try { const r = await api('POST', path, body); if (okMsg) showMsg($('wh-msg'), 'ok', okMsg); await loadWebhooks(); return r; }
+    catch (err) { if (err.status === 401) return gate(); showMsg($('wh-msg'), 'err', err.message); return null; }
+  }
+  function renderWebhooks() {
+    const list = $('wh-list'); list.textContent = '';
+    $('wh-help-text').textContent = t('wh_help_text');
+    if (!wh.webhooks.length) list.appendChild(el('p', 'muted small', t('wh_none')));
+    wh.webhooks.forEach(w => {
+      const card = el('div', 'wh-item' + (w.active ? '' : ' off'));
+      const top = el('div', 'wh-top');
+      top.appendChild(el('code', 'wh-url', w.url));
+      top.appendChild(el('span', 'wh-state ' + (w.active ? 'on' : 'off'), w.active ? t('wh_on') : (w.disabled_reason === 'failures' ? t('wh_off_failures') : t('wh_off'))));
+      card.appendChild(top);
+      card.appendChild(el('div', 'muted small', w.events.map(e => t('wh_ev')[e] || e).join(' · ')));
+      const acts = el('div', 'wh-acts');
+      const btn = (label, fn, cls = 'btn btn-ghost btn-sm') => { const b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); return b; };
+      btn(t('wh_test'), async e => {
+        const b = e.currentTarget; b.disabled = true;
+        try { const r = await api('POST', '/api/webhooks/test', { id: w.id }); showMsg($('wh-msg'), r.ok ? 'ok' : 'err', r.ok ? t('wh_test_ok')(r.status) : t('wh_test_fail')(r.status || r.error)); }
+        catch (err) { if (err.status === 401) return gate(); showMsg($('wh-msg'), 'err', err.message); }
+        finally { b.disabled = false; }
+      });
+      btn(w.active ? t('wh_turn_off') : t('wh_turn_on'), () => whCall('/api/webhooks/update', { id: w.id, active: !w.active }));
+      btn(t('wh_edit_events'), () => {
+        const ed = el('div', 'wh-events'); whEventBoxes(ed, w.events);
+        const save = el('button', 'btn btn-primary btn-sm', t('wh_save')); save.type = 'button';
+        save.addEventListener('click', () => whCall('/api/webhooks/update', { id: w.id, events: whPicked(ed) }, t('wh_saved')));
+        ed.appendChild(save); card.appendChild(ed);
+      });
+      btn(t('wh_rotate'), () => askConfirm({ title: t('wh_rotate'), text: t('wh_rotate_text'), ok: t('wh_rotate'),
+        action: async () => { const r = await whCall('/api/webhooks/rotate', { id: w.id }); if (r && r.secret) whShowSecret(r.secret); } }));
+      btn(t('wh_delete'), () => askConfirm({ title: t('wh_delete'), text: t('wh_delete_text'), ok: t('wh_delete'), danger: true,
+        action: () => whCall('/api/webhooks/delete', { id: w.id }, t('wh_deleted')) }));
+      card.appendChild(acts);
+      if (w.recent && w.recent.length) {
+        const d = el('details', 'wh-recent'); d.appendChild(el('summary', 'small', t('wh_recent')));
+        const tb = el('table', 'mt-table'); const hr = el('tr');
+        [t('wh_col_when'), t('wh_col_event'), t('wh_col_result')].forEach(h => hr.appendChild(el('th', '', h))); tb.appendChild(hr);
+        w.recent.forEach(x => {
+          const tr = el('tr');
+          const res = x.status === 'ok' ? `✓ ${x.last_status}` : x.status === 'pending' ? t('wh_pending')(x.attempts, x.last_status || x.last_error || '') : `✗ ${x.last_status || x.last_error || ''}`;
+          [fmtDate(x.created_at) + ' ' + new Date(x.created_at).toLocaleTimeString(LANG === 'pt' ? 'pt-BR' : LANG, { hour: '2-digit', minute: '2-digit' }), x.event, res]
+            .forEach(v => tr.appendChild(el('td', '', v)));
+          tb.appendChild(tr);
+        });
+        d.appendChild(tb); card.appendChild(d);
+      }
+      list.appendChild(card);
+    });
+    $('wh-add').hidden = wh.webhooks.length >= wh.max;
+    if (!$('wh-events').childNodes.length) whEventBoxes($('wh-events'), WH_EVENTS);
+  }
+  $('wh-create').addEventListener('click', async () => {
+    const url = $('wh-url').value.trim(), events = whPicked($('wh-events'));
+    if (!/^https:\/\//i.test(url)) return showMsg($('wh-msg'), 'err', t('wh_need_url'));
+    if (!events.length) return showMsg($('wh-msg'), 'err', t('wh_need_events'));
+    const btn = $('wh-create'); btn.disabled = true;
+    const r = await whCall('/api/webhooks', { url, events }, t('wh_created'));
+    btn.disabled = false;
+    if (r && r.secret) { $('wh-url').value = ''; $('wh-add').open = false; whShowSecret(r.secret); }
+  });
+
   // ── My interview calendar (each recruiter, once) ─────────────────────────
   // GET/POST /api/interviews/availability
   let agenda = null;
@@ -3099,6 +3187,7 @@
     loadInsights();
     loadAgenda();
     loadToday();
+    loadWebhooks();
     if (billingFlag === 'success') afterCheckout();
   }
 

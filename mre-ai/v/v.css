@@ -1,0 +1,23 @@
+/* MRE·AI public job page (/mre-ai/v/?a=<name>). Variables come from ../trial.css. */
+.pv-wrap{max-width:860px;margin:0 auto;padding:40px 24px 64px}
+.pv-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pv-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.pv-wrap h1{font-size:2rem;line-height:1.2;margin:10px 0 6px}
+.pv-lead{color:var(--muted);margin:0 0 20px}
+.pv-job{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin:0 0 14px}
+.pv-job h2{font-size:1.2rem;margin:0 0 6px}
+.pv-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.pv-tags span{font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+.pv-job details{margin:6px 0 12px}
+.pv-job summary{cursor:pointer;font-weight:600;font-size:14px}
+.pv-desc{white-space:pre-wrap;font-size:14px;line-height:1.55;margin-top:8px}
+.pv-apply{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.pv-mail{font-size:12px;color:var(--muted);margin-top:6px;word-break:break-all}
+.pv-empty,.pv-how{color:var(--muted);font-size:14px}
+.langs{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.langs button{background:var(--white);border:0;padding:6px 10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.langs button+button{border-left:1px solid var(--border)}
+.langs button.on{background:var(--blue);color:#fff}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
+footer a{color:inherit}
+@media (max-width:640px){.pv-wrap h1{font-size:1.6rem}}

@@ -364,6 +364,11 @@ footer a{color:inherit}
 .in-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .in-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:14px}
 .in-row .grow{flex:1;min-width:200px}
+.pp{margin:0 0 14px;padding:12px;border:1px dashed var(--border);border-radius:10px;display:grid;gap:6px}
+.pp label{font-weight:600;font-size:14px}
+.pp input{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;min-width:160px}
+.pp-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;word-break:break-all}
+.j-pub{display:flex;gap:6px;align-items:center;margin:4px 0}
 .wh-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:0 0 10px;display:grid;gap:6px}
 .wh-item.off{background:var(--bg)}
 .wh-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

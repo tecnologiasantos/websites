@@ -489,6 +489,8 @@ footer a{color:inherit}
 .ia-range input{border:0;padding:2px}
 .ia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
 .ia-opt{display:flex;flex-direction:column;gap:4px}
+.ia-room{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;max-width:520px}
+.ia-room input{border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px}
 .ia-blocked{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ia-blocked>div{flex:1 0 100%}
 .ia-chips{display:flex;flex-wrap:wrap;gap:4px}

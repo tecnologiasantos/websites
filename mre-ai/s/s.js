@@ -60,6 +60,7 @@
       top.appendChild(el('div', 'score', String(c.score)));
       card.appendChild(top);
       const tr = el('div', 'track'); const bar = el('i'); bar.style.width = Math.max(2, c.score) + '%'; tr.appendChild(bar); card.appendChild(tr);
+      if (c.brief) card.appendChild(el('p', 'brief', restore(c, c.brief)));   // short summary (since 17 Dec 2026)
       if (c.security_flag) card.appendChild(el('div', 'sec', '⚠ ' + t('sp_shield_flag')));
       // Criteria ratings and knock-outs (comparisons with criteria only)
       const crit = data.criteria || [];

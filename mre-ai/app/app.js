@@ -340,6 +340,8 @@
       top.appendChild(el('div', 'score', String(c.score)));
       card.appendChild(top);
       const tr = el('div', 'track'); const bar = el('i'); bar.style.width = Math.max(2, c.score) + '%'; tr.appendChild(bar); card.appendChild(tr);
+      // Short summary (FEATURE_BRIEF, since 17 Dec 2026); older comparisons have none.
+      if (c.brief) card.appendChild(el('p', 'brief', restore(c.brief)));
       // Hidden content or instructions aimed at the AI found in this CV (server: shield.js). Score unchanged.
       if (c.security && c.security.findings && c.security.findings.length) {
         const sec = el('div', 'sec');

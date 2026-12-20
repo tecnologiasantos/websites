@@ -18,6 +18,10 @@
 .langs button{background:var(--white);border:0;padding:6px 10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
 .langs button+button{border-left:1px solid var(--border)}
 .langs button.on{background:var(--blue);color:#fff}
+.pv-langs{display:flex;gap:8px;align-items:center}
+.pv-clang{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--white);border:1px solid var(--border);border-radius:8px;padding:5px 8px;cursor:pointer}
+.pv-auto{font-size:12px;color:var(--muted);margin:0 0 8px}
+.pv-switch{font:inherit;font-size:12px;color:var(--blue);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 footer{text-align:center;padding:24px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--border)}
 footer a{color:inherit}
 @media (max-width:640px){.pv-wrap h1{font-size:1.6rem}}

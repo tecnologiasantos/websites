@@ -64,6 +64,7 @@
         website: $('hp-website').value, email2: $('hp-email2').value, cfToken, ref: ref || undefined,
       });
       try { localStorage.removeItem(REF_KEY); } catch (e) {}
+      try { if (window.mreAdsSignup) window.mreAdsSignup(); } catch (e) {} // Google Ads conversion, only with cookie consent (ads.js)
       done(r.status === 'pending_approval' ? t('ok_pending') : r.status === 'pending_team' ? t('ok_pending_team') : t('ok_check'));
     } catch (err) {
       showMsg(msg, 'err', err.message);

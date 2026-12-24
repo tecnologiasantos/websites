@@ -7,7 +7,7 @@
   const TXT = {
     pt: {
       s_label: 'MRE·AI · Recrutamento com IA',
-      s_title: 'Da triagem à contratação, numa só plataforma',
+      s_title: 'Triagem de currículos com IA, do ranking à contratação',
       s_lead: 'O MRE·AI ranqueia os currículos com IA na sua vaga e conduz o resto do processo: shortlist para o gestor, aprovações, entrevistas agendadas pelo candidato e indicadores. Feito para RH e consultorias que precisam contratar rápido e mostrar resultado ao cliente.',
       f1_t: 'Teste grátis por 14 dias', f1_d: '3 comparações com até 5 currículos cada, sem cartão de crédito. Sua equipe conhece a plataforma na própria vaga.',
       f2_t: 'Privacidade desde o começo', f2_d: 'Nome, e-mail, telefone, CPF e links saem do currículo no seu navegador, antes de qualquer envio. Os rankings ficam 30 dias e depois são apagados.',

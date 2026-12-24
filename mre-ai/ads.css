@@ -1,0 +1,14 @@
+/* MRE·AI landing: cookie notice for Google Ads measurement (see ads.js) */
+.ck-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 99999; max-width: 720px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 16px 18px; border-radius: 12px;
+  background: #0b1b3f; color: #e8eefc; border: 1px solid #33477a; box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+  font-size: 14px; line-height: 1.5; }
+.ck-bar[hidden] { display: none; }
+.ck-bar p { flex: 1 1 260px; margin: 0; color: inherit; font-size: inherit; }
+.ck-bar a { color: #7dd3fc; text-decoration: underline; }
+.ck-btns { display: flex; gap: 8px; }
+.ck-btns button { min-height: 44px; padding: 8px 18px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.ck-no { background: transparent; color: #e8eefc; border: 1px solid #8fa3d1; }
+.ck-yes { background: #fff; color: #0b1b3f; border: 1px solid #fff; }
+.ck-btns button:focus-visible, .ck-prefs:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+.ck-prefs { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
